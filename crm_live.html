@@ -1096,18 +1096,66 @@ function renderFinanceDonut(monthStr) {
 }
 
 /* ─── JOBS ─── */
-function renderJobs() {
-  const sorted=state.jobs
+function filteredJobs() {
+  return state.jobs
     .filter(j=>state.jobFilter==='All'||j.status===state.jobFilter)
     .sort((a,b)=>(a.scheduledDate||'').localeCompare(b.scheduledDate||''));
+}
+
+function exportJobsXlsx() {
+  if(typeof XLSX==='undefined'){ toast('⚠️ Excel export needs an internet connection — reload the page and try again.'); return; }
+  const jobs=filteredJobs();
+  if(!jobs.length){ toast('No jobs to export'); return; }
+  const rows=jobs.map(j=>{
+    const c=state.clients.find(x=>x.id===j.clientId)||{};
+    const d=j.scheduledDate?new Date(j.scheduledDate+'T00:00:00'):null;
+    const amount=jobEarning(j);
+    return {
+      'Date':d,
+      'Time':j.scheduledTime?fmtTime(j.scheduledTime):'',
+      'Client':j.clientName||c.name||'',
+      'Phone':c.phone||'',
+      'Address':j.address||c.address||'',
+      'Service':j.serviceType||'',
+      'Status':j.status||'',
+      'Frequency':j.frequency||'',
+      'Hours':j.hours!==''&&j.hours!=null?(parseFloat(j.hours)||0):'',
+      'Rate per hour':j.ratePerHour!==''&&j.ratePerHour!=null?(parseFloat(j.ratePerHour)||0):'',
+      'Amount':amount||0,
+      'Lead source':j.leadSource||c.leadSource||'',
+      'Invoice no.':j.invoiceNo||'',
+      'Notes':j.notes||''
+    };
+  });
+  const ws=XLSX.utils.json_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy'});
+  ws['!cols']=[{wch:12},{wch:9},{wch:24},{wch:15},{wch:36},{wch:20},{wch:11},{wch:12},{wch:7},{wch:13},{wch:10},{wch:14},{wch:12},{wch:50}];
+  // Show money columns as dollars
+  const range=XLSX.utils.decode_range(ws['!ref']);
+  for(let r=1;r<=range.e.r;r++) for(const col of [9,10]){
+    const cell=ws[XLSX.utils.encode_cell({r,c:col})];
+    if(cell&&cell.t==='n') cell.z='$#,##0.00';
+  }
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Jobs');
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const label=state.jobFilter==='All'?'all':state.jobFilter.toLowerCase().replace(/\s+/g,'-');
+  downloadBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`jobs-${label}-${today()}.xlsx`);
+  toast(`Exported ${jobs.length} job${jobs.length!==1?'s':''} ✓`);
+}
+
+function renderJobs() {
+  const sorted=filteredJobs();
+  const exportBtn=sorted.length?`<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="exportJobsXlsx()">⬇️ Export ${state.jobFilter==='All'?'all':esc(state.jobFilter)} jobs to Excel (${sorted.length})</button>
+  </div>`:'';
   const chips=`<div class="filter-row">
     ${['All',...STATUSES].map(f=>{
       const cnt=f==='All'?state.jobs.length:state.jobs.filter(j=>j.status===f).length;
       return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.7;font-size:10px;">(${cnt})</span>`:''}</button>`;
     }).join('')}
   </div>`;
-  if(sorted.length===0) return chips+`<div class="empty"><div class="empty-icon">🗂️</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
-  if(state.jobFilter!=='All') return chips+`<div class="item-list">${sorted.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
+  if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">🗂️</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
+  if(state.jobFilter!=='All') return exportBtn+chips+`<div class="item-list">${sorted.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
   // Grouped by status
   const groupsHtml=STATUSES.map(s=>{
     const grp=sorted.filter(j=>j.status===s);
@@ -1118,7 +1166,7 @@ function renderJobs() {
     </div>
     <div class="item-list" style="margin-bottom:8px;">${grp.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
   }).join('');
-  return chips+groupsHtml;
+  return exportBtn+chips+groupsHtml;
 }
 
 function jobCardHtml(j,ctx) {
