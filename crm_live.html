@@ -1390,11 +1390,30 @@ function renderSettings() {
     <!-- AI Import -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">AI Import</div>
-      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">"Analyse with AI" uses your own Anthropic API key (from console.anthropic.com). It is stored only in this browser and sent only to Anthropic. Each import is billed to your API account. Status: <strong>${getApiKey()?'key saved ✓':'no key yet'}</strong></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="api-key-input" type="password" class="form-input" autocomplete="off" placeholder="${getApiKey()?'Enter a new key to replace it, or leave blank and Save to remove':'sk-ant-…'}" style="flex:1;min-width:200px;max-width:360px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
+      ${(()=>{
+        const p=getAiProvider(), isOA=p==='openai', has=!!getApiKey();
+        const models=getOpenAiModels(), cur=lsRead('vc_openaiModel');
+        const radio=(val,label)=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:16px;">
+          <input type="radio" name="ai-provider" value="${val}" ${p===val?'checked':''} onchange="setAiProvider('${val}')"> ${label}</label>`;
+        return `<p style="font-size:12.5px;color:var(--text2);margin:0 0 10px;">"Analyse with AI" reads screenshots, PDFs, pasted text and Excel/Word files. It needs an <strong>API key</strong> from the AI company you choose. The key is stored only in this browser and sent only to that company. Each analysis is billed to your API account (usually a few cents).</p>
+      <div style="margin-bottom:10px;">${radio('openai','ChatGPT (OpenAI)')}${radio('anthropic','Claude (Anthropic)')}</div>
+      <p style="font-size:12px;color:var(--text2);margin:0 0 10px;">${isOA
+        ?'Get a key at <strong>platform.openai.com → API keys</strong> and add credit under Billing. A ChatGPT Plus subscription does <em>not</em> include API use.'
+        :'Get a key at <strong>console.anthropic.com → API Keys</strong> and add credit under Billing. A Claude Pro/Max subscription does <em>not</em> include API use.'}
+        Status: <strong>${has?'key saved ✓':'no key yet'}</strong></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="api-key-input" type="password" class="form-input" autocomplete="off" placeholder="${has?'Paste a new key to replace the saved one':(isOA?'sk-…':'sk-ant-…')}" style="flex:1;min-width:200px;max-width:360px;">
+        <button type="button" class="btn btn-primary btn-sm" id="api-key-save" onclick="saveApiKey()">${has&&isOA?'Save / refresh models':'Save'}</button>
+        ${has?`<button type="button" class="btn btn-ghost btn-sm" onclick="removeApiKey()">Remove key</button>`:''}
       </div>
+      ${isOA&&has&&models.length?`<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label for="openai-model-select" style="font-size:12.5px;font-weight:600;color:var(--text2);">Model</label>
+        <select id="openai-model-select" class="form-input" style="max-width:260px;" onchange="saveOpenAiModel(this)">
+          ${models.map(m=>`<option value="${esc(m)}" ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}
+        </select>
+        <span style="font-size:11.5px;color:var(--text3);">Pick one that can read images and PDFs (any recent "gpt-" model).</span>
+      </div>`:''}`;
+      })()}
     </div>
   </div>`;
 }
@@ -2638,12 +2657,12 @@ async function openImportClientModal() {
 
         <!-- Screenshot panel (multiple images) -->
         <div id="ai-panel-img">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload one or more screenshots from Mable, Care Vicinity, ACNA, your contacts app, or any source.</p>
+          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload one or more screenshots or PDFs from Mable, Care Vicinity, ACNA, your contacts app, or any source.</p>
           <label id="ai-drop-zone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ai-img-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose images</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP · multiple OK</span>
-            <input type="file" id="ai-img-input" accept="image/*" multiple style="display:none;">
+            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
+            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
+            <input type="file" id="ai-img-input" accept="image/*,application/pdf" multiple style="display:none;">
           </label>
           <!-- Thumbnail grid for selected images -->
           <div id="ai-thumbs" style="display:none;margin-top:12px;"></div>
@@ -2746,10 +2765,10 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
   function renderThumbs() {
     if(imageBlobs.length===0){ thumbsEl.style.display='none'; thumbsEl.innerHTML=''; return; }
     thumbsEl.style.display='block';
-    thumbsEl.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600;">${imageBlobs.length} image${imageBlobs.length>1?'s':''} selected</div>
+    thumbsEl.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600;">${imageBlobs.length} file${imageBlobs.length>1?'s':''} selected</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         ${imageBlobs.map((b,i)=>`<div style="position:relative;display:inline-block;">
-          <img src="${URL.createObjectURL(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);display:block;">
+          <img src="${fileThumbSrc(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);display:block;">
           <button onclick="removeThumb(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;border:none;font-size:11px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
           <div style="font-size:10px;color:var(--text3);text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${esc(b.name||'img'+(i+1))}</div>
         </div>`).join('')}
@@ -2770,11 +2789,11 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
   };
 
   function addFiles(files) {
-    const imgs=[...files].filter(f=>f.type.startsWith('image/'));
-    if(imgs.length===0){ statusEl.textContent='⚠️ Please choose image files (PNG, JPG, WEBP).'; return; }
+    const imgs=[...files].filter(f=>f.type.startsWith('image/')||f.type==='application/pdf');
+    if(imgs.length===0){ statusEl.textContent='⚠️ Please choose screenshots (PNG, JPG, WEBP) or PDF files.'; return; }
     imageBlobs=[...imageBlobs,...imgs];
     renderThumbs();
-    statusEl.textContent=`${imageBlobs.length} image${imageBlobs.length>1?'s':''} ready — click "Analyse with AI".`;
+    statusEl.textContent=`${imageBlobs.length} file${imageBlobs.length>1?'s':''} ready — click "Analyse with AI".`;
     checkReady();
   }
 
@@ -3387,12 +3406,12 @@ async function openImportJobsModal() {
 
         <!-- Screenshot panel -->
         <div id="ji-panel-img">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload screenshots showing past job records, invoices, or notes for this client.</p>
+          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload screenshots or PDFs showing past job records, invoices, or notes for this client.</p>
           <label id="ji-drop-zone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ji-img-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose images</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP · multiple OK</span>
-            <input type="file" id="ji-img-input" accept="image/*" multiple style="display:none;">
+            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
+            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
+            <input type="file" id="ji-img-input" accept="image/*,application/pdf" multiple style="display:none;">
           </label>
           <div id="ji-thumbs" style="display:none;margin-top:12px;"></div>
         </div>
@@ -3508,7 +3527,7 @@ async function openImportJobsModal() {
     thumbEl.style.flexWrap='wrap';
     thumbEl.style.gap='8px';
     thumbEl.innerHTML=imageBlobs.map((b,i)=>`<div style="position:relative;width:72px;height:72px;">
-      <img src="${URL.createObjectURL(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);">
+      <img src="${fileThumbSrc(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);">
       <button onclick="event.stopPropagation();jiRemoveImg(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;">✕</button>
     </div>`).join('');
     checkReady();
@@ -3524,7 +3543,7 @@ async function openImportJobsModal() {
   dropZone.addEventListener('dragleave',()=>{dropZone.style.borderColor='var(--border)';dropZone.style.background='';});
   dropZone.addEventListener('drop',e=>{
     e.preventDefault();dropZone.style.borderColor='var(--border)';dropZone.style.background='';
-    for(const f of e.dataTransfer.files) if(f.type.startsWith('image/')) imageBlobs.push(f);
+    for(const f of e.dataTransfer.files) if(f.type.startsWith('image/')||f.type==='application/pdf') imageBlobs.push(f);
     renderThumbs();
   });
 
@@ -4607,6 +4626,10 @@ function blobToDataUrl(blob) {
 }
 
 // Re-encode an image as a JPEG data URL no larger than maxDim px on its longest side.
+// Thumbnail for an AI-import file: the image itself, or a PDF icon for PDFs
+const PDF_THUMB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" fill="#f1f5f9"/><path d="M24 14h18l10 10v34H24z" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M42 14v10h10" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="20" y="40" width="32" height="13" rx="3" fill="#dc2626"/><text x="36" y="50" font-family="Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>');
+function fileThumbSrc(b){ return b&&b.type==='application/pdf'?PDF_THUMB:URL.createObjectURL(b); }
+
 async function shrinkImage(blob, maxDim, quality) {
   try {
     const bmp=await createImageBitmap(blob);
@@ -4623,20 +4646,99 @@ async function shrinkImage(blob, maxDim, quality) {
   }
 }
 
-/* AI import: calls the Anthropic API directly with the user's own key (stored only in this browser). */
+/* AI import: calls OpenAI (ChatGPT) or Anthropic (Claude) directly with the user's own key.
+   Keys are stored only in this browser and sent only to that provider. */
 const AI_MODEL='claude-opus-5-5';
-function getApiKey(){ try{ return localStorage.getItem('vc_anthropicKey')||''; }catch(e){ return ''; } }
+function lsRead(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function lsWrite(k,v){ if(v) localStorage.setItem(k,v); else localStorage.removeItem(k); }
+function getAiProvider(){
+  const p=lsRead('vc_aiProvider');
+  if(p==='openai'||p==='anthropic') return p;
+  return lsRead('vc_anthropicKey')&&!lsRead('vc_openaiKey')?'anthropic':'openai';
+}
+function getApiKey(){ return getAiProvider()==='openai'?lsRead('vc_openaiKey'):lsRead('vc_anthropicKey'); }
+function getOpenAiModels(){ try{ const a=JSON.parse(lsRead('vc_openaiModels')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+
+// Choose a sensible default from the models the user's OpenAI account can use:
+// the newest plain "gpt-N" model, else the newest "gpt-N-mini", else the first one listed.
+function pickDefaultOpenAiModel(ids){
+  const ver=id=>parseFloat((/^gpt-(\d+(?:\.\d+)?)/.exec(id)||[])[1]||'0');
+  const best=re=>ids.filter(id=>re.test(id)).sort((a,b)=>ver(b)-ver(a))[0];
+  return best(/^gpt-\d+(\.\d+)?$/)||best(/^gpt-\d+(\.\d+)?-mini$/)||ids[0]||'';
+}
+async function fetchOpenAiModels(key){
+  const res=await fetch('https://api.openai.com/v1/models',{headers:{'Authorization':'Bearer '+key}});
+  const data=await res.json().catch(()=>null);
+  if(res.status===401) throw new Error('OpenAI rejected this key — check you copied the whole key.');
+  if(!res.ok) throw new Error((data&&data.error&&data.error.message)||('OpenAI error '+res.status));
+  const skip=/audio|realtime|tts|transcribe|image|embedding|search|moderation|whisper|dall-e|davinci|babbage|instruct|codex/;
+  return (data.data||[]).map(m=>m.id).filter(id=>/^(gpt-|o\d|chatgpt-)/.test(id)&&!skip.test(id)).sort().reverse();
+}
+
+// Turn the selected screenshots / PDFs into {kind, mime, b64, dataUrl, name} parts
+async function prepareAiFiles(files){
+  const parts=[];
+  for(const f of (files||[])){
+    if(f.type==='application/pdf'){
+      const dataUrl=await blobToDataUrl(f);
+      parts.push({kind:'pdf',mime:'application/pdf',dataUrl,b64:dataUrl.split(',')[1],name:f.name||'document.pdf'});
+    } else {
+      const dataUrl=await shrinkImage(f,1568,0.85);
+      const m=/^data:([^;]+);base64,(.*)$/.exec(dataUrl);
+      if(!m) throw new Error('Could not read one of the images.');
+      parts.push({kind:'image',mime:m[1],dataUrl,b64:m[2],name:f.name||'image'});
+    }
+  }
+  return parts;
+}
+
+async function callOpenAi(key, model, prompt, parts){
+  const content=parts.map(p=>p.kind==='pdf'
+    ? {type:'input_file',filename:p.name,file_data:p.dataUrl}
+    : {type:'input_image',image_url:p.dataUrl});
+  content.push({type:'input_text',text:prompt});
+  let res;
+  try {
+    res=await fetch('https://api.openai.com/v1/responses',{
+      method:'POST',
+      headers:{'content-type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model,max_output_tokens:16000,input:[{role:'user',content}]})
+    });
+  } catch(e) {
+    throw new Error('Could not reach OpenAI — check your internet connection.');
+  }
+  const data=await res.json().catch(()=>null);
+  if(!res.ok) {
+    if(res.status===401) throw new Error('Your OpenAI API key was rejected — check it under Maintenance → AI Import.');
+    if(res.status===429) throw new Error('OpenAI says you are over your limit or out of credit — check billing at platform.openai.com.');
+    throw new Error((data&&data.error&&data.error.message)||('OpenAI error '+res.status));
+  }
+  let text=typeof data.output_text==='string'?data.output_text:'';
+  let refusal='';
+  if(!text) for(const item of (data.output||[])) for(const c of (item.content||[])) {
+    if(c.type==='output_text') text+=c.text||'';
+    else if(c.type==='refusal') refusal=c.refusal||'declined';
+  }
+  if(!text&&refusal) throw new Error('The AI declined to process this content.');
+  if(data.status==='incomplete') throw new Error('The AI response was cut off — try fewer items at once.');
+  if(!text) throw new Error('OpenAI returned an empty answer — try again.');
+  return {text};
+}
+
 function getAiSampler() {
+  const provider=getAiProvider();
   const key=getApiKey();
   if(!key) return null;
   async function sample(prompt, opts={}) {
-    const content=[];
-    for(const img of (opts.images||[])) {
-      const dataUrl=await shrinkImage(img,1568,0.85);
-      const m=/^data:([^;]+);base64,(.*)$/.exec(dataUrl);
-      if(!m) throw new Error('Could not read one of the images.');
-      content.push({type:'image',source:{type:'base64',media_type:m[1],data:m[2]}});
+    const parts=await prepareAiFiles(opts.images);
+    if(provider==='openai'){
+      const model=lsRead('vc_openaiModel');
+      if(!model) throw new Error('Pick an OpenAI model under Maintenance → AI Import.');
+      return callOpenAi(key, model, prompt, parts);
     }
+    const content=parts.map(p=>p.kind==='pdf'
+      ? {type:'document',source:{type:'base64',media_type:'application/pdf',data:p.b64}}
+      : {type:'image',source:{type:'base64',media_type:p.mime,data:p.b64}});
     content.push({type:'text',text:prompt});
     let res;
     try {
@@ -4668,13 +4770,51 @@ function getAiSampler() {
   return sample;
 }
 
-function saveApiKey() {
+function setAiProvider(p) {
+  try{ lsWrite('vc_aiProvider',p); }catch(e){}
+  render();
+}
+
+async function saveApiKey() {
+  const provider=getAiProvider();
   const inp=document.getElementById('api-key-input');
-  const v=(inp&&inp.value||'').trim();
+  const typed=(inp&&inp.value||'').trim();
+  const modelSel=document.getElementById('openai-model-select');
+  const btn=document.getElementById('api-key-save');
   try {
-    if(v) localStorage.setItem('vc_anthropicKey',v); else localStorage.removeItem('vc_anthropicKey');
-  } catch(e){ toast('Could not save key: '+e.message); return; }
-  toast(v?'API key saved ✓':'API key removed');
+    if(provider==='anthropic') {
+      if(typed) lsWrite('vc_anthropicKey',typed);
+      toast(typed?'Claude API key saved ✓':'Nothing to save — paste a key first');
+      render(); return;
+    }
+    // OpenAI: check the key and load the models this account can use
+    const key=typed||lsRead('vc_openaiKey');
+    if(!key){ toast('Paste your OpenAI API key first'); return; }
+    if(btn){ btn.disabled=true; btn.textContent='Checking…'; }
+    const models=await fetchOpenAiModels(key);
+    if(!models.length) throw new Error('This key has no usable chat models.');
+    lsWrite('vc_openaiKey',key);
+    lsWrite('vc_openaiModels',JSON.stringify(models));
+    const chosen=(modelSel&&!typed&&models.includes(modelSel.value))?modelSel.value
+      :(models.includes(lsRead('vc_openaiModel'))?lsRead('vc_openaiModel'):pickDefaultOpenAiModel(models));
+    lsWrite('vc_openaiModel',chosen);
+    toast(`OpenAI key saved ✓ — using ${chosen}`);
+  } catch(e) {
+    toast('⚠️ '+((e&&e.message)||e));
+  }
+  render();
+}
+
+function saveOpenAiModel(sel) {
+  try{ lsWrite('vc_openaiModel',sel.value); toast('Model set to '+sel.value); }catch(e){}
+}
+
+function removeApiKey() {
+  const provider=getAiProvider();
+  if(!confirm(`Remove the saved ${provider==='openai'?'OpenAI':'Claude'} API key from this browser?`)) return;
+  if(provider==='openai'){ lsWrite('vc_openaiKey',''); lsWrite('vc_openaiModels',''); lsWrite('vc_openaiModel',''); }
+  else lsWrite('vc_anthropicKey','');
+  toast('API key removed');
   render();
 }
 
