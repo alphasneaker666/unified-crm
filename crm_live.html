@@ -689,24 +689,52 @@ function googleCalLink(j, useNextDate=false) {
 }
 
 
+// Sessions still to come for this job's client, starting at this job:
+// the client's real open jobs (Enquiry / Quote / To Do) from this date on, plus any sessions
+// of a fixed-size package that haven't been created as jobs yet. Completed jobs are left out.
 function calSessionDates(j) {
-  // Calculate all session dates from job record, falling back to client record
   if (!j.scheduledDate) return [];
   const cl = state.clients ? state.clients.find(c => c.id === j.clientId) : null;
+  const clientJobs = j.clientId ? state.jobs.filter(x => x.clientId === j.clientId) : [j];
+  const open = clientJobs
+    .filter(x => x.scheduledDate && OPEN_STATUSES.includes(x.status) && x.scheduledDate >= j.scheduledDate)
+    .sort((a,b) => (a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')));
+  const sessions = open.map(x => ({ date:x.scheduledDate, time:x.scheduledTime||'', job:x }));
+  // Fixed package (e.g. 4 cleanings) with sessions not yet booked as jobs: add those too
   const tc = j.totalCleanings || (cl && cl.totalCleanings) || '';
-  const freq = j.frequency || (cl && cl.frequency) || '';
-  const freqDays = j.frequencyDays || (cl && cl.frequencyDays) || '';
-  const count = /^\d+$/.test(tc) ? parseInt(tc) : 1;
-  if (count <= 1) {
-    return [{ date: j.scheduledDate, time: j.scheduledTime||'' }];
+  const days = freqIntervalDays(j, cl);
+  if (/^\d+$/.test(tc) && days) {
+    const missing = parseInt(tc) - clientJobs.length;
+    const last = clientJobs.map(x => x.scheduledDate||'').sort().pop() || j.scheduledDate;
+    for (let i = 1; i <= missing; i++) sessions.push({ date:addDays(last, days*i), time:j.scheduledTime||'', job:j, projected:true });
   }
-  const intervalDays = ({'Weekly':7,'Fortnightly':14,'Monthly':30,'Custom':parseInt(freqDays)||7})[freq] || 0;
-  if (!intervalDays) return [{ date: j.scheduledDate, time: j.scheduledTime||'' }];
-  const sessions = [];
-  for (let i = 0; i < count; i++) {
-    sessions.push({ date: addDays(j.scheduledDate, intervalDays * i), time: j.scheduledTime||'' });
-  }
+  if (!sessions.length) sessions.push({ date:j.scheduledDate, time:j.scheduledTime||'', job:j });
   return sessions;
+}
+
+// One .ics file with every session, so they can all be added to a calendar at once
+function sessionsIcs(sessions) {
+  const pad=n=>String(n).padStart(2,'0');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const escIcs=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const events=sessions.map((s,i)=>{
+    const job=s.job||{};
+    const ds=s.date.replace(/-/g,'');
+    let when;
+    if(s.time){
+      const [h,m]=s.time.split(':').map(Number);
+      const end=h*60+(m||0)+Math.round((parseFloat(job.hours)||2)*60);
+      when=`DTSTART:${ds}T${pad(h)}${pad(m||0)}00\r\nDTEND:${ds}T${pad(Math.floor(end/60)%24)}${pad(end%60)}00`;
+    } else {
+      when=`DTSTART;VALUE=DATE:${ds}\r\nDTEND;VALUE=DATE:${addDays(s.date,1).replace(/-/g,'')}`;
+    }
+    return ['BEGIN:VEVENT',`UID:${(job.id||'job')}-${ds}-${i}@unified-crm`,`DTSTAMP:${stamp}`,when,
+      `SUMMARY:${escIcs(`${job.serviceType||'Job'} – ${job.clientName||''}`)}`,
+      job.address?`LOCATION:${escIcs(job.address)}`:'',
+      `DESCRIPTION:${escIcs([job.serviceType,job.notes?`Notes: ${job.notes}`:''].filter(Boolean).join('\n'))}`,
+      'END:VEVENT'].filter(Boolean).join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Unified CRM//EN','CALSCALE:GREGORIAN',...events,'END:VCALENDAR'].join('\r\n');
 }
 
 function gcalUrlForSession(j, dateStr, timeStr) {
@@ -733,19 +761,11 @@ function showCalDropdown(e, jobId, btn) {
   if (existing) { existing.remove(); return; }
   const j = state.jobs.find(x => x.id === jobId);
   if (!j || !j.scheduledDate) return;
-  const cl = state.clients ? state.clients.find(c => c.id === j.clientId) : null;
-  const dbg = document.createElement('div');
-  dbg.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:99999;background:#1e1e2e;color:#cdd6f4;font-family:monospace;font-size:13px;padding:16px 20px;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);min-width:340px;white-space:pre;';
-  dbg.textContent = `📋 CAL DEBUG\njob.totalCleanings : ${JSON.stringify(j.totalCleanings)}\njob.frequency      : ${JSON.stringify(j.frequency)}\njob.frequencyDays  : ${JSON.stringify(j.frequencyDays)}\nclient.totalClean  : ${JSON.stringify(cl&&cl.totalCleanings)}\nclient.frequency   : ${JSON.stringify(cl&&cl.frequency)}\nclient.frequencyDays: ${JSON.stringify(cl&&cl.frequencyDays)}`;
-  const closeBtn = document.createElement('button');
-  closeBtn.textContent='✕'; closeBtn.style.cssText='position:absolute;top:8px;right:10px;background:none;border:none;color:#cdd6f4;cursor:pointer;font-size:16px;';
-  closeBtn.onclick=()=>dbg.remove(); dbg.appendChild(closeBtn);
-  document.body.appendChild(dbg);
-  setTimeout(()=>dbg.remove(),8000);
   const sessions = calSessionDates(j);
   // Single session — open directly
   if (sessions.length <= 1) {
-    const url = googleCalLink(j);
+    const s = sessions[0];
+    const url = s ? gcalUrlForSession(s.job||j, s.date, s.time) : googleCalLink(j);
     if (url) window.open(url, '_blank');
     return;
   }
@@ -758,21 +778,30 @@ function showCalDropdown(e, jobId, btn) {
   dd.style.cssText = `position:fixed;z-index:9999;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;min-width:270px;max-width:320px;top:${top}px;left:${left}px;`;
   const todayStr = today();
   dd.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <span style="font-size:12px;font-weight:600;color:var(--text2);">📅 ${sessions.length} Sessions · ${esc(j.serviceType||'Job')}</span>
+    <span style="font-size:12px;font-weight:600;color:var(--text2);">📅 ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
     <button onclick="document.getElementById('cal-sessions-dropdown').remove()" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;color:var(--text2);padding:0 4px;">&times;</button>
   </div>
-  <div style="display:flex;flex-direction:column;gap:4px;">${sessions.map((s, i) => {
-    const url = gcalUrlForSession(j, s.date, s.time);
+  <div style="font-size:11.5px;color:var(--text3);margin:-4px 0 8px;">Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
+  <div style="display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;">${sessions.map((s) => {
+    const url = gcalUrlForSession(s.job||j, s.date, s.time);
     const isPast = s.date < todayStr;
     return `<a href="${url}" target="_blank" rel="noopener"
-      onclick="document.getElementById('cal-sessions-dropdown')?.remove();event.stopPropagation();"
+      onclick="event.stopPropagation();this.style.opacity='.55';this.querySelector('.cal-added').textContent=' · opened';"
       style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:8px;background:var(--surface2);text-decoration:none;gap:8px;border:1px solid transparent;transition:border-color .15s;"
       onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='transparent'">
-      <span style="font-size:12.5px;color:${isPast?'var(--text3)':'var(--text)'};">Session ${i+1} · ${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' ✓':''}</span>
+      <span style="font-size:12.5px;color:${isPast?'var(--accent)':'var(--text)'};">${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' (overdue)':''}${s.projected?' · not yet booked':''}<span class="cal-added" style="color:var(--text3);"></span></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
     </a>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+  <button type="button" id="cal-all-ics" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;">⬇️ Add all ${sessions.length} at once (.ics file)</button>
+  <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">On a phone, open the downloaded file to add them all. On a computer: Google Calendar → Settings → Import.</div>`;
   document.body.appendChild(dd);
+  dd.querySelector('#cal-all-ics').addEventListener('click', ev => {
+    ev.stopPropagation();
+    const ics = sessionsIcs(sessions);
+    downloadBlob(new Blob([ics], {type:'text/calendar;charset=utf-8'}), `${(j.clientName||'sessions').replace(/[^\w-]+/g,'_')}-sessions.ics`);
+    toast(`Calendar file with ${sessions.length} sessions downloaded`);
+  });
   setTimeout(() => {
     function outside(ev) { if (!dd.contains(ev.target)) { dd.remove(); document.removeEventListener('click', outside); } }
     document.addEventListener('click', outside);
@@ -811,8 +840,40 @@ function waJobMsg(j) {
   return `🆕 *NEW JOB ALERT*\n\n${SVC_EMOJI[j.serviceType]||'🔧'} *${j.serviceType||'Job'}*\n\n👤 Client: ${j.clientName||'Unknown'}\n📱 Phone: ${phone}\n📍 Address: ${j.address||client.address||'—'}\n🗓 Date: ${j.scheduledDate?fmtDate(j.scheduledDate):'TBC'}${time}\n${freq}${hours}${total}${notes}`;
 }
 
+const OPEN_STATUSES=['Enquiry','Quote','To Do'];
+function freqIntervalDays(job, client) {
+  const freq=job.frequency||(client&&client.frequency)||'';
+  if(freq==='Custom') return parseInt(job.frequencyDays||(client&&client.frequencyDays))||7;
+  return {'Weekly':7,'Fortnightly':14,'Monthly':28}[freq]||0;
+}
+
+// "Ongoing" clients: when a job is done, book the next one (one ahead), unless one is already booked
+async function scheduleNextOngoingJob(savedJob, client) {
+  const days=freqIntervalDays(savedJob, client);
+  if(!days) return; // One-off or no frequency: nothing to repeat
+  const clientJobs=state.jobs.filter(j=>j.clientId===savedJob.clientId);
+  const alreadyBooked=clientJobs.some(j=>j.id!==savedJob.id&&OPEN_STATUSES.includes(j.status)&&(j.scheduledDate||'')>=(savedJob.scheduledDate||''));
+  if(alreadyBooked) return;
+  const lastDate=clientJobs.map(j=>j.scheduledDate||'').sort().pop()||savedJob.scheduledDate||today();
+  const newJob={
+    id:uid(), clientId:savedJob.clientId, clientName:savedJob.clientName,
+    serviceType:savedJob.serviceType, leadSource:savedJob.leadSource||'',
+    scheduledDate:addDays(lastDate,days), scheduledTime:savedJob.scheduledTime||'',
+    frequency:savedJob.frequency||(client&&client.frequency)||'', frequencyDays:savedJob.frequencyDays||null,
+    status:'To Do', totalCleanings:'Ongoing',
+    hours:savedJob.hours||'', ratePerHour:savedJob.ratePerHour||'',
+    address:savedJob.address||'', notes:'', nextJobDate:'',
+    createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+  };
+  await dbSet('jobs',newJob.id,newJob);
+  state.jobs=[...state.jobs,newJob];
+  toast(`📅 Next session booked for ${fmtDate(newJob.scheduledDate)}`);
+  render();
+}
+
 async function scheduleRemainingJobs(savedJob, client) {
   const tc = savedJob.totalCleanings || (client && client.totalCleanings) || '';
+  if (tc === 'Ongoing') return scheduleNextOngoingJob(savedJob, client);
   if (!/^\d+$/.test(tc)) return;
   const total = parseInt(tc);
   const allClientJobs = state.jobs.filter(j => j.clientId === savedJob.clientId);
