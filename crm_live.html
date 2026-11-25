@@ -1639,9 +1639,16 @@ function renderSettings() {
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Backup &amp; Restore</div>
       <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer. You'll be reminded the first time you open the CRM each day.</p>
-      <p style="font-size:12.5px;margin:0 0 12px;">Last backup: <strong>${lastBackupText()}</strong></p>
+      <p style="font-size:12.5px;margin:0 0 6px;">Last backup: <strong>${lastBackupText()}</strong>${lsRead('vc_lastBackupWhere')?` · saved to your ${esc(lsRead('vc_lastBackupWhere'))}`:''}</p>
+      <div style="font-size:12.5px;margin:0 0 12px;padding:8px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>📁 Backups save to: <strong>${lsRead('vc_backupFolderName')?`"${esc(lsRead('vc_backupFolderName'))}" folder`:'Downloads folder'}</strong></span>
+        ${canPickFolder
+          ?`<button type="button" class="btn btn-ghost btn-sm" onclick="chooseBackupFolder()">${lsRead('vc_backupFolderName')?'Change folder…':'Choose folder…'}</button>
+            ${lsRead('vc_backupFolderName')?'<button type="button" class="btn btn-ghost btn-sm" onclick="forgetBackupFolder()">Use Downloads instead</button>':''}`
+          :'<span style="color:var(--text3);">(open the CRM in Chrome or Edge to choose a folder)</span>'}
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">⬇️ Download backup</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">💾 Save backup now</button>
         <label class="btn btn-ghost btn-sm" style="cursor:pointer;">⬆️ Restore from backup…
           <input type="file" accept="application/json,.json" style="display:none;" onchange="restoreBackupFile(this)">
         </label>
@@ -5655,7 +5662,7 @@ function removeApiKey() {
 }
 
 /* Backup & restore */
-function exportBackup() {
+async function exportBackup(silent=false) {
   const data={
     exportedAt:new Date().toISOString(), version:1,
     clients:state.clients, jobs:state.jobs, payments:state.payments, expenses:state.expenses, assets:state.assets, contractorPayouts:state.contractorPayouts,
@@ -5665,10 +5672,53 @@ function exportBackup() {
     defaultHours:state.defaultHours, defaultRatePerHour:state.defaultRatePerHour,
     contractorRates:state.contractorRates||[]
   };
-  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`crm-backup-${today()}.json`);
-  try{ localStorage.setItem('vc_lastBackupAt',new Date().toISOString()); }catch(e){}
-  toast('Backup downloaded ✓');
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const name=`crm-backup-${today()}.json`;
+  // Save straight into the chosen backup folder when the browser allows it
+  let savedTo=null;
+  try { savedTo=await saveToBackupFolder(blob,name,{ask:!silent}); } catch(e){ console.warn('Backup folder save failed',e); }
+  if(!savedTo){
+    if(silent) return false;
+    downloadBlob(blob,name);
+  }
+  try{
+    localStorage.setItem('vc_lastBackupAt',new Date().toISOString());
+    localStorage.setItem('vc_lastBackupWhere',savedTo?`${savedTo} folder`:'Downloads folder');
+  }catch(e){}
+  toast(savedTo?`Backup saved to your "${savedTo}" folder ✓`:'Backup downloaded to your Downloads folder ✓');
   if(state.tab==='settings') render();
+  return true;
+}
+
+/* Backup folder (Chrome / Edge): the user picks a folder once, e.g. the CRM folder.
+   The browser remembers it; it may ask "allow" again on a later day. */
+const canPickFolder=typeof window.showDirectoryPicker==='function';
+async function getBackupFolder(){ try{ return await LocalStore.get('backupDirHandle'); }catch(e){ return null; } }
+async function chooseBackupFolder(){
+  if(!canPickFolder){ toast('This browser can only download to your Downloads folder — use Chrome or Edge to pick a folder'); return; }
+  try {
+    const dir=await window.showDirectoryPicker({id:'crm-backups',mode:'readwrite',startIn:'downloads'});
+    await LocalStore.put('backupDirHandle',dir);
+    try{ localStorage.setItem('vc_backupFolderName',dir.name); }catch(e){}
+    toast(`Backups will be saved to "${dir.name}" ✓`);
+    render();
+  } catch(e){ if(e&&e.name!=='AbortError') toast('Could not use that folder: '+e.message); }
+}
+async function forgetBackupFolder(){
+  try{ await LocalStore.put('backupDirHandle',null); localStorage.removeItem('vc_backupFolderName'); }catch(e){}
+  toast('Backups will download to your Downloads folder'); render();
+}
+// Returns the folder name if saved there, or null (no folder chosen / not allowed)
+async function saveToBackupFolder(blob, name, {ask}={}){
+  const dir=await getBackupFolder();
+  if(!dir||!dir.getFileHandle) return null;
+  let perm=await dir.queryPermission({mode:'readwrite'});
+  if(perm!=='granted'&&ask) perm=await dir.requestPermission({mode:'readwrite'});
+  if(perm!=='granted') return null;
+  const fh=await dir.getFileHandle(name,{create:true});
+  const w=await fh.createWritable();
+  await w.write(blob); await w.close();
+  return dir.name;
 }
 
 /* Daily backup reminder: the first time the CRM is opened each day, if no backup was
@@ -5681,23 +5731,27 @@ function lastBackupText() {
   const days=Math.round((new Date(today()+'T00:00:00')-new Date(day+'T00:00:00'))/86400000);
   return `${fmtDate(day)} at ${fmtTime(`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)}${days===0?' (today)':days===1?' (yesterday)':` (${days} days ago)`}`;
 }
-function maybeShowBackupReminder() {
+async function maybeShowBackupReminder() {
   const t=today();
   const at=lsRead('vc_lastBackupAt');
   if(at&&localYmd(new Date(at))===t) return;              // already backed up today
   if(lsRead('vc_backupReminderShown')===t) return;        // already reminded today
   if(!state.clients.length&&!state.jobs.length) return;   // nothing to back up yet
+  // Folder chosen and still allowed: save today's backup there without asking
+  try { if(await exportBackup(true)) return; } catch(e){}
   if(document.querySelector('#modal-container .modal')) { setTimeout(maybeShowBackupReminder,3000); return; }
   try{ localStorage.setItem('vc_backupReminderShown',t); }catch(e){}
+  const folder=lsRead('vc_backupFolderName');
   openModal(`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:420px;">
       <div class="modal-header"><span class="modal-title">💾 Daily backup</span><button class="modal-close" onclick="closeModal()">✕</button></div>
       <div style="padding:4px 20px 20px;">
-        <p style="font-size:13.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Download today's backup so nothing is lost if the browser or computer has a problem.</p>
-        <p style="font-size:12.5px;color:var(--text3);margin:0 0 16px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
+        <p style="font-size:13.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Save today's backup so nothing is lost if the browser or computer has a problem.</p>
+        <p style="font-size:12.5px;color:var(--text3);margin:0 0 6px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
+        <p style="font-size:12.5px;color:var(--text3);margin:0 0 16px;">Saves to: <strong>${folder?`your "${esc(folder)}" folder`:'your Downloads folder'}</strong>${!folder&&canPickFolder?' — choose a folder in Maintenance → Backup & Restore':''}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Remind me tomorrow</button>
-          <button type="button" class="btn btn-primary" onclick="exportBackup();closeModal();">⬇️ Download backup now</button>
+          <button type="button" class="btn btn-primary" onclick="closeModal();exportBackup();">💾 Save backup now</button>
         </div>
       </div>
     </div></div>`);

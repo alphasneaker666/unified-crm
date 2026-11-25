@@ -1,0 +1,2 @@
+# Daily CRM backups contain client personal data and change every day — keep them out of Git
+crm-backup-*.json
