@@ -575,7 +575,50 @@ function openModal(html) {
   c.innerHTML=html;
   c.querySelector('.modal-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 }
-function closeModal() { document.getElementById('modal-container').innerHTML=''; }
+function closeModal() {
+  // If this was a job form from a multi-client import, move on to the next client
+  const wasQueued=!!document.querySelector('#modal-container #job-form[data-queued]');
+  document.getElementById('modal-container').innerHTML='';
+  if(wasQueued&&jobQueue.items.length){ jobQueue.idx++; setTimeout(openQueuedJob,250); }
+}
+
+/* After importing several clients at once, open a pre-filled job form for each one in turn. */
+const jobQueue={items:[],idx:0};
+function startJobQueue(items) {
+  jobQueue.items=items||[]; jobQueue.idx=0;
+  if(jobQueue.items.length) setTimeout(openQueuedJob,300);
+}
+function openQueuedJob() {
+  if(jobQueue.idx>=jobQueue.items.length){
+    if(jobQueue.items.length>1) toast('✓ Done — all imported clients reviewed');
+    jobQueue.items=[]; jobQueue.idx=0; return;
+  }
+  const it=jobQueue.items[jobQueue.idx], n=jobQueue.items.length;
+  openJobModal(it.prefill);
+  const form=document.getElementById('job-form');
+  if(!form) return;
+  form.dataset.queued='1';
+  const banner=document.createElement('div');
+  banner.style.cssText='margin:0 20px 12px;padding:10px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px;color:var(--text2);line-height:1.5;';
+  banner.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span><strong style="color:var(--text);">Client ${jobQueue.idx+1} of ${n}: ${esc(it.clientName)}</strong></span>
+      <span style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="skipQueuedJob()">Skip (no job)</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="stopJobQueue()">Stop</button>
+      </span>
+    </div>
+    ${it.missing.length
+      ?`<div style="margin-top:4px;">⚠️ Not found in the import: <strong style="color:var(--accent);">${it.missing.map(esc).join(', ')}</strong>. Fill in what you know below, then <strong>Add Job</strong>.${it.missing.some(m=>m==='phone')?' (Phone can be added later on the client.)':''}</div>`
+      :'<div style="margin-top:4px;">✓ All details found — check them, then <strong>Add Job</strong>.</div>'}`;
+  form.parentNode.insertBefore(banner,form);
+}
+function skipQueuedJob(){ closeModal(); }
+function stopJobQueue(){
+  const left=jobQueue.items.length-jobQueue.idx;
+  jobQueue.items=[]; jobQueue.idx=0;
+  closeModal();
+  toast(`Stopped — ${left} client${left!==1?'s':''} saved without a job`);
+}
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function parseJson(text) {
   const raw=(text||'').replace(/```json|```/g,'').trim();
@@ -3276,6 +3319,7 @@ Rules:
       analyseBtn.textContent='💾 Saving…';
       const src=document.getElementById('ai-src-select')?.value||getSources()[0]||'Private';
       let saved=0, failed=0;
+      const queue=[];
       for(const c of clients) {
         try {
           const clientData={
@@ -3289,28 +3333,36 @@ Rules:
           };
           await dbSet('clients',clientData.id,clientData);
           state.clients.unshift(clientData);
-          if(c.appointment?.date) {
-            const jobData={
-              id:uid(), clientId:clientData.id, clientName:clientData.name,
-              leadSource:src, address:clientData.address,
+          // Queue a pre-filled job form for this client, so missing details can be filled in one by one
+          const appt=c.appointment||{};
+          const missing=[];
+          if(!c.phone) missing.push('phone');
+          if(!c.address) missing.push('address');
+          if(c.rate==null) missing.push('hourly rate');
+          if(!appt.date) missing.push('appointment date');
+          else if(!appt.time) missing.push('appointment time');
+          if(appt.duration_hours==null) missing.push('hours');
+          if(!c.frequency) missing.push('frequency');
+          if(!(c.serviceTypes||[]).length) missing.push('service');
+          queue.push({
+            clientName:clientData.name, missing,
+            prefill:{
+              clientId:clientData.id, clientName:clientData.name, leadSource:src,
               serviceType:(c.serviceTypes||[])[0]||state.serviceTypes[0]||'Domestic Cleaning',
-              scheduledDate:c.appointment.date,
-              scheduledTime:c.appointment.time||'09:00',
-              hours:c.appointment.duration_hours!=null?String(c.appointment.duration_hours):'',
+              scheduledDate:appt.date||today(), scheduledTime:appt.time||'09:00',
+              address:clientData.address,
+              hours:appt.duration_hours!=null?String(appt.duration_hours):'',
               ratePerHour:c.rate!=null?String(c.rate):'',
-              frequency:c.frequency||'One-off',
-              status:'To Do', notes:'',
-              createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
-            };
-            await dbSet('jobs',jobData.id,jobData);
-            state.jobs.unshift(jobData);
-          }
+              frequency:c.frequency||'One-off', status:'To Do', notes:''
+            }
+          });
           saved++;
         } catch(e){ failed++; console.warn('Save failed:',e,c); }
       }
-      toast(`✓ ${saved} client${saved!==1?'s':''} saved${failed>0?` (${failed} failed)`:''}!`);
+      toast(`✓ ${saved} client${saved!==1?'s':''} saved${failed>0?` (${failed} failed)`:''} — now add a job for each`);
       closeModal();
       render();
+      startJobQueue(queue);
     },{once:true});
   }
 
