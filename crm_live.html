@@ -1703,6 +1703,16 @@ function clientCardHtml(c) {
         <span>${clientJobs.length} job${clientJobs.length!==1?'s':''}</span>
       </div>
     </div>
+    ${(()=>{ // Contractor for all of this client's jobs
+      const cur=contractorClientCurrent(c);
+      const names=[...new Set([...contractorNameOptions(),...(cur?[cur]:[])])].sort();
+      return `<label class="client-contractor-pick" data-clientcontractorwrap title="${c.archived?'Archived client — contractor not changed':'Contractor for all of this client\'s jobs'}" style="display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:12px;color:var(--text2);">
+        🔧<select class="form-input" data-clientcontractor="${c.id}" ${c.archived?'disabled':''} style="padding:4px 6px;font-size:12px;max-width:150px;height:auto;">
+          <option value="">No contractor</option>
+          ${names.map(n=>`<option value="${esc(n)}"${contractorKey(n)===contractorKey(cur)?' selected':''}>${esc(n)}${contractorRateFor(n)?` ($${contractorRateFor(n)}/hr)`:''}</option>`).join('')}
+          <option value="__new__">+ New contractor…</option>
+        </select></label>`;
+    })()}
     ${c.archived?'':`<button type="button" class="btn btn-ghost btn-sm" data-newjobfor="${c.id}" title="Add a job for ${esc(c.name)}" style="flex-shrink:0;white-space:nowrap;">➕ Job</button>`}
     <button class="btn-icon" title="Edit">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -1929,7 +1939,9 @@ function contractorDueForJob(job, name, perHourFallback, amountFallback, default
   const h=parseFloat(job.hours)||parseFloat(defaultHours)||0;
   const rate=contractorRateFor(name)||perHourFallback||0;
   if(rate&&h) return (Math.round(rate*h*100)/100).toFixed(2);
-  return amountFallback?String(amountFallback):(job.contractorDue||'');
+  if(amountFallback) return String(amountFallback);
+  // keep the amount only if it was already for this same contractor
+  return contractorKey(job.contractorName)===contractorKey(name)?(job.contractorDue||''):'';
 }
 async function applyClientContractor(clientId, name, opts={}) {
   const client=state.clients.find(c=>c.id===clientId);
@@ -1961,8 +1973,46 @@ async function applyClientContractor(clientId, name, opts={}) {
     await dbSet('clients',updC.id,updC);
     state.clients=state.clients.map(x=>x.id===updC.id?updC:x);
   }
-  if(changed) toast(`🔧 ${name} added to ${changed} other job${changed!==1?'s':''} for ${client.name}`);
+  if(changed) toast(`🔧 ${name} added to ${changed} ${src?'other ':''}job${changed!==1?'s':''} for ${client.name}`);
+  else if(!opts.quiet&&!src) toast(`🔧 ${name} set for ${client.name}`);
   return changed;
+}
+
+// Contractor picker on a client card (Clients tab)
+async function setClientContractorFromCard(clientId, value, sel) {
+  const client=state.clients.find(c=>c.id===clientId); if(!client) return;
+  const cur=contractorClientCurrent(client);
+  if(value==='__new__'){
+    const n=(prompt(`New contractor for ${client.name}:`)||'').trim();
+    if(!n){ render(); return; }
+    value=n;
+  }
+  try {
+    if(!value){
+      const affected=state.jobs.filter(j=>j.clientId===clientId&&contractorKey(j.contractorName)===contractorKey(cur)&&cur);
+      if(!cur){ render(); return; }
+      if(!confirm(`Remove ${cur} from ${client.name}?\n\nThis also removes them (and the "to pay contractor" amount) from ${affected.length} job${affected.length!==1?'s':''} of this client.`)){ render(); return; }
+      await clearClientContractor(clientId, cur);
+    } else {
+      await applyClientContractor(clientId, value, {prevName:cur});
+      if(!contractorRateFor(value)&&!state.jobs.some(j=>j.clientId===clientId&&contractorKey(j.contractorName)===contractorKey(value)&&parseFloat(j.contractorDue)>0))
+        toast(`Tip: set ${value}'s hourly rate in Maintenance → Contractor Rates so job amounts are worked out`);
+    }
+  } catch(err){ toast('Error: '+((err&&err.message)||err)); }
+  render();
+}
+async function clearClientContractor(clientId, name) {
+  const k=contractorKey(name);
+  for(const j of state.jobs.filter(j=>j.clientId===clientId&&contractorKey(j.contractorName)===k)){
+    const upd={...j,contractorName:'',contractorDue:'',updatedAt:new Date().toISOString()};
+    await dbSet('jobs',upd.id,upd);
+    state.jobs=state.jobs.map(x=>x.id===upd.id?upd:x);
+    for(const p of state.payments.filter(p=>p.jobId===upd.id))
+      await dbSet('payments',p.id,{...p,contractorName:'',contractorDue:'',updatedAt:new Date().toISOString()});
+  }
+  const client=state.clients.find(c=>c.id===clientId);
+  if(client){ const updC={...client,contractorName:'',updatedAt:new Date().toISOString()}; await dbSet('clients',updC.id,updC); state.clients=state.clients.map(x=>x.id===updC.id?updC:x); }
+  toast(`${name} removed from ${client?client.name:'client'}`);
 }
 
 function readContractorRateRows(){
@@ -4868,6 +4918,12 @@ function bindEvents() {
   }));
   document.querySelectorAll('[data-editclient]').forEach(el=>el.addEventListener('click',()=>{
     const c=state.clients.find(c=>c.id===el.dataset.editclient); if(c) openClientModal(c);
+  }));
+  document.querySelectorAll('[data-clientcontractorwrap]').forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));
+  document.querySelectorAll('[data-clientcontractor]').forEach(el=>el.addEventListener('change',e=>{
+    e.stopPropagation();
+    el.disabled=true;
+    setClientContractorFromCard(el.dataset.clientcontractor, el.value, el);
   }));
   document.querySelectorAll('[data-newjobfor]').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation(); // don't also open the client editor
