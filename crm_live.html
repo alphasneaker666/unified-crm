@@ -539,7 +539,9 @@ const state = {
 /* ─── Helpers ─── */
 function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function today() { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; }
-function addDays(dateStr,days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+// Format as YYYY-MM-DD in local time (toISOString() uses UTC, which is the previous day in Australia)
+function localYmd(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function addDays(dateStr,days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return localYmd(d); }
 // Revenue helper — supports both old (j.rate=$) and new (j.hours × j.ratePerHour) model
 function jobEarning(j){
   if(j.hours!=null&&j.hours!==''&&j.ratePerHour!=null&&j.ratePerHour!=='')
@@ -562,7 +564,7 @@ function fmtTime(t) {
 function fmtAUD(v) { return '$'+Number(v||0).toFixed(2); }
 function dateAdd(d,days) {
   const dt=new Date(d+'T00:00:00'); dt.setDate(dt.getDate()+days);
-  return dt.toISOString().slice(0,10);
+  return localYmd(dt);
 }
 function toast(msg) {
   const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
@@ -3197,7 +3199,7 @@ Rules:
     editBtn.onclick=()=>{
       closeModal();
       openClientModal({name:extracted.name||'',phone:extracted.phone||'',email:extracted.email||'',
-        address:extracted.address||'',defaultHours:'',serviceTypes:extracted.serviceTypes||[],notes:extracted.notes||''});
+        address:extracted.address||'',defaultHours:'',ratePerHour:extracted.rate!=null?String(extracted.rate):'',frequency:extracted.frequency||'',serviceTypes:extracted.serviceTypes||[],notes:extracted.notes||''});
     };
 
     analyseBtn.textContent='✅ Save Client & Add Job';
@@ -3213,7 +3215,7 @@ Rules:
         phone:extracted.phone||'', email:extracted.email||'',
         address:extracted.address||'', leadSource:src,
         serviceTypes:extracted.serviceTypes||[],
-        defaultHours:'', frequency:extracted.frequency||'One-off',
+        defaultHours:'', ratePerHour:extracted.rate!=null?String(extracted.rate):'', frequency:extracted.frequency||'One-off',
         notes:extracted.notes||'', tags:[],
         createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
       };
@@ -3237,6 +3239,7 @@ Rules:
         scheduledTime:appt.time||'09:00',
         address:clientData.address,
         hours:appt.duration_hours!=null?String(appt.duration_hours):'',
+        ratePerHour:extracted.rate!=null?String(extracted.rate):'',
         frequency:extracted.frequency||'One-off',
         status:'To Do',
         notes:''
@@ -3280,7 +3283,7 @@ Rules:
             phone:c.phone||'', email:c.email||'',
             address:c.address||'', leadSource:src,
             serviceTypes:c.serviceTypes||[],
-            defaultHours:'', frequency:c.frequency||'One-off',
+            defaultHours:'', ratePerHour:c.rate!=null?String(c.rate):'', frequency:c.frequency||'One-off',
             notes:c.notes||'', tags:[],
             createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
           };
@@ -5011,10 +5014,20 @@ async function init() {
         if(!Array.isArray(v)) v=[];
         if(useIdb&&v.length) LocalStore.put(c,v).catch(()=>{});
       }
+      // Clean up any record saved twice by an earlier version (same id → keep the latest copy)
+      const byId=new Map();
+      for(const item of v){ if(item&&item.id!=null) byId.set(item.id,item); }
+      const deduped=[...byId.values()].concat(v.filter(item=>!item||item.id==null));
+      if(deduped.length!==v.length){
+        console.info(`Removed ${v.length-deduped.length} duplicate ${c} record(s)`);
+        v=deduped;
+        if(useIdb) LocalStore.put(c,v).catch(()=>{}); else try{ localStorage.setItem('vc_'+c,JSON.stringify(v)); }catch(e){}
+      }
       cache[c]=v;
     }
     function lsGet(k){ return (cache[k]||[]).slice(); }
     function lsSet(k,v){
+      v=v.slice(); // never share the stored list with the on-screen list
       cache[k]=v;
       const p=useIdb?LocalStore.put(k,v):new Promise(r=>{ localStorage.setItem('vc_'+k,JSON.stringify(v)); r(); });
       return p.catch(err=>{ toast('⚠️ Could not save — '+((err&&err.message)||err)); throw err; });
@@ -5041,26 +5054,31 @@ async function init() {
       if(df.defaultHours!=null) state.defaultHours=df.defaultHours;
       if(df.defaultRatePerHour!=null) state.defaultRatePerHour=df.defaultRatePerHour;
     }}catch(e){}
+    // Behave like the original cloud database: save first, then refresh the on-screen
+    // lists from storage shortly after. Several save flows also add the new item to
+    // state themselves (as they did with the cloud version), so the lists must not be
+    // shared with storage, or the item ends up saved twice.
+    let syncTimer=null;
+    function syncStateFromStore(){
+      clearTimeout(syncTimer);
+      syncTimer=setTimeout(()=>{
+        state.clients=lsGet('clients'); state.jobs=lsGet('jobs'); state.payments=lsGet('payments');
+        state.expenses=lsGet('expenses'); state.assets=lsGet('assets');
+        render();
+      },0);
+    }
     window.dbSet=function(col,id,data){
       const arr=lsGet(col); const idx=arr.findIndex(x=>x.id===id);
       if(idx>=0) arr[idx]=data; else arr.push(data);
       const saved=lsSet(col,arr);
-      if(col==='clients') state.clients=arr;
-      else if(col==='jobs') state.jobs=arr;
-      else if(col==='payments') state.payments=arr;
-      else if(col==='expenses') state.expenses=arr;
-      else if(col==='assets') state.assets=arr;
-      render(); return saved;
+      saved.then(syncStateFromStore,syncStateFromStore);
+      return saved;
     };
     window.dbDel=function(col,id){
       const arr=lsGet(col).filter(x=>x.id!==id);
       const saved=lsSet(col,arr);
-      if(col==='clients') state.clients=arr;
-      else if(col==='jobs') state.jobs=arr;
-      else if(col==='payments') state.payments=arr;
-      else if(col==='expenses') state.expenses=arr;
-      else if(col==='assets') state.assets=arr;
-      render(); return saved;
+      saved.then(syncStateFromStore,syncStateFromStore);
+      return saved;
     };
     render(); checkNotifications(); setInterval(checkNotifications,15*60*1000);
     return;
