@@ -494,7 +494,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
     <a class="logo-mark" href="#">
       <div class="logo-icon">🧹</div>
       <div class="logo-text">
-        <span class="logo-name">ValueCare</span>
+        <span class="logo-name">Unified Solution(s)</span>
         <span class="logo-sub">Cleaning CRM</span>
       </div>
     </a>
@@ -3775,14 +3775,14 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
     const summary=`${appt.service||'Cleaning'} – ${name||'Client'}`;
     const uid2=`${Date.now()}@valuecare.crm`;
     return [
-      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ValueCare CRM//EN','CALSCALE:GREGORIAN',
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Unified Solution(s) CRM//EN','CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       `UID:${uid2}`,
       `DTSTART:${dtStart}`,
       `DTEND:${dtEnd}`,
       `SUMMARY:${summary}`,
       address?`LOCATION:${address.replace(/\n/g,', ')}`:'',
-      `DESCRIPTION:Imported via ValueCare CRM`,
+      `DESCRIPTION:Imported via Unified Solution(s) CRM`,
       `STATUS:CONFIRMED`,
       'END:VEVENT','END:VCALENDAR'
     ].filter(Boolean).join('\r\n');
@@ -3801,7 +3801,7 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
     const dtEnd=`${y}${pad(mo)}${d}T${pad(eh)}${pad(em)}00`;
     const title=encodeURIComponent(`${appt.service||'Cleaning'} – ${name||'Client'}`);
     const loc=encodeURIComponent(address||'');
-    const desc=encodeURIComponent(`Imported from ValueCare CRM`);
+    const desc=encodeURIComponent(`Imported from Unified Solution(s) CRM`);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dtStart}/${dtEnd}&location=${loc}&details=${desc}`;
   }
 
