@@ -1106,8 +1106,8 @@ function renderJobs() {
       return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.7;font-size:10px;">(${cnt})</span>`:''}</button>`;
     }).join('')}
   </div>`;
-  if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">🗂️</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
-  if(state.jobFilter!=='All') return exportBtn+chips+`<div class="item-list">${sorted.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
+  if(sorted.length===0) return chips+`<div class="empty"><div class="empty-icon">🗂️</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
+  if(state.jobFilter!=='All') return chips+`<div class="item-list">${sorted.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
   // Grouped by status
   const groupsHtml=STATUSES.map(s=>{
     const grp=sorted.filter(j=>j.status===s);
@@ -1118,7 +1118,7 @@ function renderJobs() {
     </div>
     <div class="item-list" style="margin-bottom:8px;">${grp.map(j=>jobCardHtml(j,'jobs')).join('')}</div>`;
   }).join('');
-  return exportBtn+chips+groupsHtml;
+  return chips+groupsHtml;
 }
 
 function jobCardHtml(j,ctx) {
