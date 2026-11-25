@@ -1638,7 +1638,8 @@ function renderSettings() {
     <!-- Backup & Restore -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Backup &amp; Restore</div>
-      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer.</p>
+      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer. You'll be reminded the first time you open the CRM each day.</p>
+      <p style="font-size:12.5px;margin:0 0 12px;">Last backup: <strong>${lastBackupText()}</strong></p>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">⬇️ Download backup</button>
         <label class="btn btn-ghost btn-sm" style="cursor:pointer;">⬆️ Restore from backup…
@@ -5665,7 +5666,41 @@ function exportBackup() {
     contractorRates:state.contractorRates||[]
   };
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`crm-backup-${today()}.json`);
+  try{ localStorage.setItem('vc_lastBackupAt',new Date().toISOString()); }catch(e){}
   toast('Backup downloaded ✓');
+  if(state.tab==='settings') render();
+}
+
+/* Daily backup reminder: the first time the CRM is opened each day, if no backup was
+   downloaded today, offer to download one. */
+function lastBackupText() {
+  const at=lsRead('vc_lastBackupAt');
+  if(!at) return 'never';
+  const d=new Date(at); if(isNaN(d)) return 'never';
+  const day=localYmd(d);
+  const days=Math.round((new Date(today()+'T00:00:00')-new Date(day+'T00:00:00'))/86400000);
+  return `${fmtDate(day)} at ${fmtTime(`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)}${days===0?' (today)':days===1?' (yesterday)':` (${days} days ago)`}`;
+}
+function maybeShowBackupReminder() {
+  const t=today();
+  const at=lsRead('vc_lastBackupAt');
+  if(at&&localYmd(new Date(at))===t) return;              // already backed up today
+  if(lsRead('vc_backupReminderShown')===t) return;        // already reminded today
+  if(!state.clients.length&&!state.jobs.length) return;   // nothing to back up yet
+  if(document.querySelector('#modal-container .modal')) { setTimeout(maybeShowBackupReminder,3000); return; }
+  try{ localStorage.setItem('vc_backupReminderShown',t); }catch(e){}
+  openModal(`<div class="modal-overlay center" id="modal-overlay">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header"><span class="modal-title">💾 Daily backup</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <div style="padding:4px 20px 20px;">
+        <p style="font-size:13.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Download today's backup so nothing is lost if the browser or computer has a problem.</p>
+        <p style="font-size:12.5px;color:var(--text3);margin:0 0 16px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Remind me tomorrow</button>
+          <button type="button" class="btn btn-primary" onclick="exportBackup();closeModal();">⬇️ Download backup now</button>
+        </div>
+      </div>
+    </div></div>`);
 }
 
 async function restoreBackupFile(input) {
@@ -5786,6 +5821,7 @@ async function init() {
       return saved;
     };
     render(); checkNotifications(); setInterval(checkNotifications,15*60*1000);
+    setTimeout(maybeShowBackupReminder,1200);
     return;
   }
 
