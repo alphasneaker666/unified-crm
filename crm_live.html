@@ -511,7 +511,9 @@ const EXP_CAT_COLOR = {
 
 const state = {
   tab:'dashboard',
-  clients:[],jobs:[],payments:[],expenses:[],assets:[],contractorPayouts:[],assetSearch:'',assetFilter:'All',assetStatusFilter:'All',
+  clients:[],jobs:[],payments:[],expenses:[],assets:[],contractorPayouts:[],
+  contractorRates:[{name:'Narinder + Kuldeep',rate:30}],
+  assetSearch:'',assetFilter:'All',assetStatusFilter:'All',
   expenseCategories:['Fuel','Cleaning Supplies','Equipment','Transport','Marketing','Phone & Internet','Insurance','Other'],
   expenseFilter:'All',expCatOpen:false,
   assetsApi:null,
@@ -1483,6 +1485,7 @@ function renderClients() {
 function saveSettings() {
   try{ localStorage.setItem('vc_clientTags', JSON.stringify(state.clientTags)); }catch(e){}
   try{ localStorage.setItem('vc_serviceTypes', JSON.stringify(state.serviceTypes)); }catch(e){}
+  try{ localStorage.setItem('vc_contractorRates', JSON.stringify(state.contractorRates||[])); }catch(e){}
   try{ localStorage.setItem('vc_defaults', JSON.stringify({
     defaultFrequency:state.defaultFrequency, defaultFrequencyDays:state.defaultFrequencyDays,
     defaultHours:state.defaultHours, defaultRatePerHour:state.defaultRatePerHour
@@ -1610,6 +1613,25 @@ function renderSettings() {
       <div style="display:flex;gap:8px;">
         <input id="tag-add-input" type="text" class="form-input" placeholder="New tag…" style="flex:1;max-width:260px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addClientTag();}">
         <button type="button" class="btn btn-primary btn-sm" id="tag-add-btn" onclick="addClientTag()">+ Add</button>
+      </div>
+    </div>
+
+    <!-- Contractor Rates -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Contractor Rates</div>
+      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">When a job uses one of these contractors, "To pay contractor" is worked out as rate × job hours (e.g. 2 hours × $30 = $60). You can still type a different amount on any job.</p>
+      <div id="contractor-rate-rows" style="display:flex;flex-direction:column;gap:8px;">
+        ${(state.contractorRates||[]).map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" data-crate-row>
+          <input class="form-input" data-crate-name placeholder="Contractor name" value="${esc(r.name||'')}" style="flex:1;min-width:160px;max-width:260px;">
+          <span style="font-size:13px;color:var(--text2);">$</span>
+          <input class="form-input" data-crate-rate type="number" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
+          <span style="font-size:13px;color:var(--text2);">per hour</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeContractorRate(${i})" title="Remove">✕</button>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="addContractorRate()">+ Add contractor</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveContractorRates()">Save rates</button>
       </div>
     </div>
 
@@ -1892,8 +1914,53 @@ function paymentContractorName(p){
   const j=p.jobId?state.jobs.find(x=>x.id===p.jobId):null;
   return (j&&j.contractorName)||p.contractorName||'';
 }
+function readContractorRateRows(){
+  return [...document.querySelectorAll('[data-crate-row]')].map(row=>({
+    name:row.querySelector('[data-crate-name]').value.trim(),
+    rate:parseFloat(row.querySelector('[data-crate-rate]').value)||0
+  }));
+}
+function addContractorRate(){ state.contractorRates=[...readContractorRateRows(),{name:'',rate:''}]; render(); }
+function removeContractorRate(i){ const rows=readContractorRateRows(); rows.splice(i,1); state.contractorRates=rows; saveSettings(); render(); toast('Contractor rate removed'); }
+function saveContractorRates(){
+  state.contractorRates=readContractorRateRows().filter(r=>r.name&&r.rate>0);
+  saveSettings(); render(); toast('Contractor rates saved ✓');
+}
+// Fixed hourly rate for a contractor (Maintenance → Contractor Rates), or 0 if none set
+function contractorRateFor(name){
+  const k=contractorKey(name); if(!k) return 0;
+  const r=(state.contractorRates||[]).find(x=>contractorKey(x.name)===k);
+  return r?parseFloat(r.rate)||0:0;
+}
+// Fill "To pay contractor" = rate × hours while the user hasn't typed their own amount
+function bindContractorRateCalc(nameEl, dueEl, getHours) {
+  if(!nameEl||!dueEl) return ()=>{};
+  const hint=document.createElement('div');
+  hint.style.cssText='font-size:11.5px;color:var(--text3);margin-top:3px;';
+  dueEl.after(hint);
+  const calc=()=>{ const r=contractorRateFor(nameEl.value), h=getHours(); return r&&h?Math.round(r*h*100)/100:0; };
+  let auto=!dueEl.value||parseFloat(dueEl.value)===calc();
+  let lastAuto=auto&&dueEl.value?dueEl.value:null; // the amount we filled in ourselves
+  function update(){
+    const r=contractorRateFor(nameEl.value), h=getHours();
+    if(!r){
+      hint.textContent='';
+      // a different contractor without a set rate: don't leave our calculated amount behind
+      if(auto&&lastAuto!==null&&dueEl.value===lastAuto){ dueEl.value=''; lastAuto=null; }
+      return;
+    }
+    hint.textContent=h?`$${r}/hr × ${h}h = ${fmtAUD(r*h)}${auto?'':' (you entered your own amount)'}`:`$${r}/hr — enter the hours to work it out`;
+    if(auto&&h){ dueEl.value=(Math.round(r*h*100)/100).toFixed(2); lastAuto=dueEl.value; }
+  }
+  dueEl.addEventListener('input',()=>{ auto=!dueEl.value; update(); });
+  nameEl.addEventListener('input',update);
+  nameEl.addEventListener('change',update);
+  update();
+  return update;
+}
 function contractorNameOptions(){
   const s=new Set();
+  (state.contractorRates||[]).forEach(r=>r.name&&s.add(r.name.trim()));
   state.jobs.forEach(j=>j.contractorName&&s.add(j.contractorName.trim()));
   state.payments.forEach(p=>p.contractorName&&s.add(p.contractorName.trim()));
   (state.contractorPayouts||[]).forEach(p=>p.contractor&&s.add(p.contractor.trim()));
@@ -2682,9 +2749,15 @@ function openPaymentModal(existing=null) {
     if(j.contractorDue) document.querySelector('#pay-form [name=contractorDue]').value=j.contractorDue;
     updateFeeHint();
     autoCalcFee();
+    updatePayContractorRate();
   }
   jobSel.addEventListener('change',e=>autoFillFromJob(e.target.value));
   if(p.jobId) jobSel.value=p.jobId;
+  // Contractor with a fixed hourly rate: work out "To pay contractor" from the linked job's hours
+  const updatePayContractorRate=bindContractorRateCalc(
+    document.querySelector('#pay-form [name=contractorName]'),
+    document.querySelector('#pay-form [name=contractorDue]'),
+    ()=>{ const jj=state.jobs.find(x=>x.id===jobSel.value); return parseFloat(jj&&jj.hours)||0; });
 
   function updateFeeHint() {
     const src2=document.querySelector('[name=leadSource]').value;
@@ -2885,6 +2958,16 @@ function openJobModal(existing=null) {
     </div>
   </div>`;
   openModal(html);
+
+  // Contractor with a fixed hourly rate: "To pay contractor" = rate × job hours
+  {
+    const jf=document.getElementById('job-form');
+    const hoursEl=jf.querySelector('[name=hours]');
+    const updateContractorPay=bindContractorRateCalc(jf.querySelector('[name=contractorName]'), jf.querySelector('[name=contractorDue]'), ()=>parseFloat(hoursEl.value)||0);
+    hoursEl.addEventListener('input',updateContractorPay);
+    // hours can be filled in from the client when one is picked
+    jf.querySelector('[name=clientId]')?.addEventListener('change',()=>setTimeout(updateContractorPay,0));
+  }
 
   // Live-update GCal link when date/time/client changes
   function refreshGCalLink() {
@@ -5450,7 +5533,8 @@ function exportBackup() {
     platformFees:state.platformFees, expenseCategories:state.expenseCategories,
     clientTags:state.clientTags, serviceTypes:state.serviceTypes,
     defaultFrequency:state.defaultFrequency, defaultFrequencyDays:state.defaultFrequencyDays,
-    defaultHours:state.defaultHours, defaultRatePerHour:state.defaultRatePerHour
+    defaultHours:state.defaultHours, defaultRatePerHour:state.defaultRatePerHour,
+    contractorRates:state.contractorRates||[]
   };
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`crm-backup-${today()}.json`);
   toast('Backup downloaded ✓');
@@ -5476,6 +5560,7 @@ async function restoreBackupFile(input) {
     if(data.defaultFrequencyDays) state.defaultFrequencyDays=data.defaultFrequencyDays;
     if(data.defaultHours!=null) state.defaultHours=data.defaultHours;
     if(data.defaultRatePerHour!=null) state.defaultRatePerHour=data.defaultRatePerHour;
+    if(Array.isArray(data.contractorRates)) state.contractorRates=data.contractorRates;
     savePlatformFees(); saveExpenseCategories(); saveSettings();
     render();
     toast('Backup restored ✓');
@@ -5539,6 +5624,7 @@ async function init() {
     try{ const ec=JSON.parse(localStorage.getItem('vc_expenseCategories')); if(Array.isArray(ec)&&ec.length>0) state.expenseCategories=ec; }catch(e){}
     try{ const ct=JSON.parse(localStorage.getItem('vc_clientTags')); if(Array.isArray(ct)&&ct.length>0) state.clientTags=ct; }catch(e){}
     try{ const st=JSON.parse(localStorage.getItem('vc_serviceTypes')); if(Array.isArray(st)&&st.length>0) state.serviceTypes=st; }catch(e){}
+    try{ const cr=JSON.parse(localStorage.getItem('vc_contractorRates')); if(Array.isArray(cr)) state.contractorRates=cr; }catch(e){}
     try{ const df=JSON.parse(localStorage.getItem('vc_defaults')); if(df){
       if(df.defaultFrequency) state.defaultFrequency=df.defaultFrequency;
       if(df.defaultFrequencyDays) state.defaultFrequencyDays=df.defaultFrequencyDays;
