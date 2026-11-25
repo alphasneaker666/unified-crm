@@ -1914,6 +1914,57 @@ function paymentContractorName(p){
   const j=p.jobId?state.jobs.find(x=>x.id===p.jobId):null;
   return (j&&j.contractorName)||p.contractorName||'';
 }
+/* A client's contractor applies to all of that client's jobs, past and future.
+   Each job's "To pay contractor" is worked out from its own hours: the contractor's
+   fixed rate if set (Maintenance → Contractor Rates), otherwise the same per-hour
+   amount as the job it was set on. Jobs given to a different contractor on purpose
+   are left alone. Archived clients are not changed. */
+function contractorClientCurrent(client){
+  if(!client) return '';
+  if(client.contractorName) return client.contractorName;
+  const withC=state.jobs.filter(j=>j.clientId===client.id&&j.contractorName).sort((a,b)=>(b.scheduledDate||'').localeCompare(a.scheduledDate||''));
+  return withC[0]?withC[0].contractorName:'';
+}
+function contractorDueForJob(job, name, perHourFallback, amountFallback, defaultHours){
+  const h=parseFloat(job.hours)||parseFloat(defaultHours)||0;
+  const rate=contractorRateFor(name)||perHourFallback||0;
+  if(rate&&h) return (Math.round(rate*h*100)/100).toFixed(2);
+  return amountFallback?String(amountFallback):(job.contractorDue||'');
+}
+async function applyClientContractor(clientId, name, opts={}) {
+  const client=state.clients.find(c=>c.id===clientId);
+  name=(name||'').trim();
+  if(!client||client.archived||!name) return 0;
+  const prev=contractorKey(opts.prevName||client.contractorName||'');
+  const src=opts.sourceJob||null;
+  // a job of this client already priced for this contractor gives the per-hour amount
+  const ref=src||state.jobs.find(x=>x.clientId===clientId&&contractorKey(x.contractorName)===contractorKey(name)&&parseFloat(x.contractorDue)>0&&parseFloat(x.hours)>0);
+  const srcHours=ref?parseFloat(ref.hours)||0:0;
+  const srcDue=ref?parseFloat(ref.contractorDue)||0:0;
+  const perHour=srcHours&&srcDue?srcDue/srcHours:0;
+  let changed=0;
+  for(const j of state.jobs.filter(x=>x.clientId===clientId&&(!src||x.id!==src.id))){
+    const cur=contractorKey(j.contractorName);
+    // leave jobs that were given to some other contractor on purpose
+    if(cur&&cur!==contractorKey(name)&&cur!==prev) continue;
+    const due=contractorDueForJob(j,name,perHour,srcHours?0:srcDue,client.defaultHours);
+    if(j.contractorName===name&&String(j.contractorDue||'')===String(due||'')) continue;
+    const upd={...j,contractorName:name,contractorDue:due,updatedAt:new Date().toISOString()};
+    await dbSet('jobs',upd.id,upd);
+    state.jobs=state.jobs.map(x=>x.id===upd.id?upd:x);
+    for(const p of state.payments.filter(p=>p.jobId===upd.id))
+      await dbSet('payments',p.id,{...p,contractorName:name,contractorDue:due,updatedAt:new Date().toISOString()});
+    changed++;
+  }
+  if(client.contractorName!==name){
+    const updC={...client,contractorName:name,updatedAt:new Date().toISOString()};
+    await dbSet('clients',updC.id,updC);
+    state.clients=state.clients.map(x=>x.id===updC.id?updC:x);
+  }
+  if(changed) toast(`🔧 ${name} added to ${changed} other job${changed!==1?'s':''} for ${client.name}`);
+  return changed;
+}
+
 function readContractorRateRows(){
   return [...document.querySelectorAll('[data-crate-row]')].map(row=>({
     name:row.querySelector('[data-crate-name]').value.trim(),
@@ -3009,6 +3060,10 @@ function openJobModal(existing=null) {
     // Frequency days
     const fdEl=form.querySelector('[name=frequencyDays]');
     if(fdEl&&cl.frequencyDays) fdEl.value=cl.frequencyDays;
+    // Client's contractor (only if blank); the pay is worked out once hours are in
+    const cnEl=form.querySelector('[name=contractorName]');
+    const clientContractor=cl.archived?'':contractorClientCurrent(cl);
+    if(cnEl&&!cnEl.value&&clientContractor){ cnEl.value=clientContractor; setTimeout(()=>cnEl.dispatchEvent(new Event('input',{bubbles:true})),0); }
     // Hours (only if blank)
     const hEl=form.querySelector('[name=hours]');
     if(hEl&&!hEl.value&&cl.defaultHours) hEl.value=cl.defaultHours;
@@ -3150,6 +3205,12 @@ function openJobModal(existing=null) {
       for(const p of state.payments.filter(p=>p.jobId===data.id)){
         if((p.contractorName||'')!==data.contractorName||String(p.contractorDue||'')!==String(data.contractorDue||''))
           await dbSet('payments',p.id,{...p,contractorName:data.contractorName,contractorDue:data.contractorDue,updatedAt:new Date().toISOString()});
+      }
+      // A contractor set on this job becomes the client's contractor for all their jobs
+      const clientNow=state.clients.find(c=>c.id===data.clientId);
+      if(data.contractorName&&clientNow&&!clientNow.archived&&
+         (contractorKey(clientNow.contractorName)!==contractorKey(data.contractorName)||contractorKey(j.contractorName)!==contractorKey(data.contractorName))){
+        await applyClientContractor(data.clientId, data.contractorName, {sourceJob:data, prevName:j.contractorName||clientNow.contractorName});
       }
       if(['Completed','Paid','Invoiced'].includes(data.status)){
         await scheduleRemainingJobs(data, client);
@@ -4410,6 +4471,11 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
             <input type="number" class="form-input" name="ratePerHour" placeholder="0" value="${c.ratePerHour||''}">
           </div>
           <div class="form-group">
+            <label class="form-label">Contractor (for all this client's jobs)</label>
+            <input type="text" class="form-input" name="contractorName" list="client-contractor-names" placeholder="e.g. Narinder + Kuldeep" value="${esc(copyMode?'':contractorClientCurrent(c))}">
+            <datalist id="client-contractor-names">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+          </div>
+          <div class="form-group">
             <label class="form-label">Total Cleanings</label>
             ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="client-tc-number" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
@@ -4474,6 +4540,7 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
       address:fd.get('address'), leadSource:fd.get('leadSource'),
       frequency:clientFreq, frequencyDays:clientFreq==='Custom'?parseInt(fd.get('frequencyDays'))||7:null,
       defaultHours:fd.get('defaultHours')||'', ratePerHour:fd.get('ratePerHour')||'',
+      contractorName:String(fd.get('contractorName')||'').trim(),
       totalCleanings,
       serviceTypes, notes:fd.get('notes'),
       serviceFinished:!!document.getElementById('client-sf-chk')?.checked,
@@ -4490,6 +4557,11 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
       pendingClientCancel=null;
       closeModal();
       if(!state.clients.some(x=>x.id===data.id)) state.clients.unshift(data);
+      // Contractor set on the client: apply it to all their jobs (not for archived clients)
+      if(data.contractorName&&!data.archived&&state.jobs.some(j=>j.clientId===data.id)){
+        state.clients=state.clients.map(x=>x.id===data.id?{...x,...data}:x);
+        await applyClientContractor(data.id, data.contractorName, {prevName:c.contractorName||contractorClientCurrent(c)});
+      }
       if(opts.afterSave) opts.afterSave(data);
       else if(!isEdit) askAddJobFor(data, opts.jobPrefill);
     } catch(err){ btn.disabled=false; btn.textContent=isEdit?'Save Changes':copyMode?'Create Copy':'Add Client'; toast('Error: '+err.message); }
