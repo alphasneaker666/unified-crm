@@ -903,14 +903,17 @@ function waJobMsg(j) {
     return `🆕 *NEW JOB ALERT*\n\n${emoji} *${j.serviceType||'Job'}*\n\n👤 Client: ${j.clientName||'Unknown'}\n📱 Phone: ${phone}\n📍 Address: ${j.address||client.address||'—'}\n🗓 Date: ${j.scheduledDate?fmtDate(j.scheduledDate):'TBC'}${time}\n${freq}${hours}${total}${notes}`;
   }
   // Repeat visit: "cleaning today" style message saying which session this is
-  const word=/clean/i.test(j.serviceType||'')?'CLEANING':'JOB';
+  // The heading names the service, so no separate service line is needed below it
+  const isCleaning=/clean/i.test(j.serviceType||'');
+  const word=isCleaning?'CLEANING':(j.serviceType||'Job').toUpperCase();
   const d=j.scheduledDate||'';
-  const when=d===today()?`${word} TODAY`:d===addDays(today(),1)?`${word} TOMORROW`:`UPCOMING ${word}`;
+  // Based on the day the message is copied: today's job → TODAY'S, a later date → UPCOMING
+  const when=d===today()?`TODAY'S ${word}`:d>today()?`UPCOMING ${word}`:word;
   const sessionLine=sess.total
     ?`🔢 Session: *${ordinal(sess.number)} of ${sess.total}*${sess.number===sess.total?' (last one)':''}`
-    :`🔢 Session: *${ordinal(sess.number)} ${word==='CLEANING'?'cleaning':'visit'}*${j.totalCleanings==='Ongoing'?' (ongoing)':''}`;
+    :`🔢 Session: *${ordinal(sess.number)} ${isCleaning?'cleaning':'visit'}*${j.totalCleanings==='Ongoing'?' (ongoing)':''}`;
   const lastVisit=sess.lastDone?`\n✅ Last visit: ${fmtDate(sess.lastDone.scheduledDate)}`:'';
-  return `${emoji} *${when}*\n\n${sessionLine}\n${emoji} ${j.serviceType||'Job'}\n\n👤 Client: ${j.clientName||'Unknown'}\n📱 Phone: ${phone}\n📍 Address: ${j.address||client.address||'—'}\n🗓 Date: ${d?fmtDate(d):'TBC'}${time}${hours}${lastVisit}${notes}`;
+  return `${emoji} *${when}*\n\n${sessionLine}\n\n👤 Client: ${j.clientName||'Unknown'}\n📱 Phone: ${phone}\n📍 Address: ${j.address||client.address||'—'}\n🗓 Date: ${d?fmtDate(d):'TBC'}${time}${hours}${lastVisit}${notes}`;
 }
 
 function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
