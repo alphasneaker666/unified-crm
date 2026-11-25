@@ -2671,6 +2671,7 @@ async function openImportClientModal() {
         <!-- Paste Text panel -->
         <div id="ai-panel-txt" style="display:none;">
           <p style="color:var(--text2);font-size:13px;margin:0 0 10px;">Paste anything — a client profile, a message, booking details, notes — and AI will extract what it can. You can also include appointment info to get calendar options.</p>
+          ${chatGptHelpBox('client')}
           <textarea id="ai-paste-input" class="form-input" rows="7" placeholder="e.g.
 Jane Smith
 📞 0412 345 678
@@ -3342,8 +3343,15 @@ Rules:
     calBtns.style.display='none';
     editBtn.style.display='none';
     try {
+      // ChatGPT answer pasted in? Read it directly — no API key needed.
+      const pastedClients=activeTab==='txt'?pastedClientsFrom(document.getElementById('ai-paste-input').value):null;
+      if(pastedClients){
+        if(pastedClients.length===1) handleExtracted(pastedClients[0]);
+        else handleMultipleExtracted(pastedClients);
+        return;
+      }
       const sample=getAiSampler();
-      if(!sample){ statusEl.textContent='⚠️ AI import needs your Anthropic API key — add it under Maintenance → AI Import, or add the client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI'; return; }
+      if(!sample){ statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, add a key under Maintenance → AI Import, or add the client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI'; return; }
       let result;
       if(activeTab==='img') {
         const lim=await sample.limits();
@@ -3419,6 +3427,7 @@ async function openImportJobsModal() {
         <!-- Paste Text panel -->
         <div id="ji-panel-txt" style="display:none;">
           <p style="color:var(--text2);font-size:13px;margin:0 0 10px;">Paste job history — dates, services, amounts, notes. AI will extract each job entry.</p>
+          ${chatGptHelpBox('jobs')}
           <textarea id="ji-paste-input" class="form-input" rows="8" placeholder="e.g.
 15 Jan 2026 – Domestic Cleaning – $120 – 3 hrs – All good
 22 Jan 2026 – Domestic Cleaning – $120 – windows done too
@@ -3670,11 +3679,15 @@ Rules:
     statusEl.textContent='Sending to AI… usually 5–20 seconds.';
     extractedEl.style.display='none';
     try {
-      const sample=getAiSampler();
-      if(!sample){statusEl.textContent='⚠️ AI import needs your Anthropic API key — add it under Maintenance → AI Import.';analyseBtn.disabled=false;analyseBtn.textContent='🔍 Analyse with AI';return;}
       let result;
       const clientContext=`\n\nClient name: ${selectedClient.name}`;
-      if(activeTab==='img') {
+      // ChatGPT answer pasted in? Read it directly — no API key needed.
+      const pastedJobs=activeTab==='txt'?pastedJobsFrom(document.getElementById('ji-paste-input').value):null;
+      const sample=pastedJobs?null:getAiSampler();
+      if(!pastedJobs&&!sample){statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, or add a key under Maintenance → AI Import.';analyseBtn.disabled=false;analyseBtn.textContent='🔍 Analyse with AI';return;}
+      if(pastedJobs) {
+        result={text:JSON.stringify({jobs:pastedJobs})};
+      } else if(activeTab==='img') {
         const lim=await sample.limits();
         if(!lim||!lim.images){
           analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI';
@@ -4626,6 +4639,123 @@ function blobToDataUrl(blob) {
 }
 
 // Re-encode an image as a JPEG data URL no larger than maxDim px on its longest side.
+/* ─── Free "ChatGPT copy & paste" import (no API key) ───
+   The user copies a prompt, runs it in their own ChatGPT with screenshots/PDFs,
+   and pastes ChatGPT's JSON answer into Paste Text. The CRM reads it directly. */
+function chatGptClientPrompt() {
+  return `You are helping me enter new clients into my home-services CRM (cleaning, lawn mowing, gardening). Read every attached screenshot/PDF carefully and extract ALL client and appointment details. There may be one or several clients.
+
+Return ONLY valid JSON (no explanation before or after), in exactly this format — one object per client:
+
+[
+  {
+    "name": "Full client name or null",
+    "phone": "Client's phone number or null",
+    "email": "Email address or null",
+    "address": "Full street address including suburb and postcode, or null",
+    "rate": 65,
+    "serviceTypes": ["Domestic Cleaning"],
+    "frequency": "One-off or Weekly or Fortnightly or Monthly or null",
+    "notes": "Everything else useful, or null",
+    "appointment": {
+      "date": "YYYY-MM-DD or null",
+      "time": "HH:MM (24-hour) or null",
+      "duration_hours": 2,
+      "service": "Service description or null"
+    }
+  }
+]
+
+Rules:
+- Always return an array, even for one client. Include EVERY client you find.
+- Use null for anything not shown. Never guess or invent details.
+- "rate" is the hourly rate as a number (e.g. 65, not "$65"), or null.
+- "serviceTypes" must only use: ${(state.serviceTypes&&state.serviceTypes.length?state.serviceTypes:['Domestic Cleaning','Lawn Mowing & Maintenance','Gardening','Other']).join(', ')}.
+- "frequency" must be one of: One-off, Weekly, Fortnightly, Monthly — or null.
+- "appointment" is null if no date/time is mentioned. Turn relative dates ("next Thursday") into a real date; today is ${today()}.
+- Dates in the screenshots are Australian format (DD/MM/YYYY).
+- Put everything else into "notes": referral source/agency, service period, number of units/hours approved, total number of cleanings, contact person or next of kin and their phone, GP, language, who the client lives with, pets, access instructions, preferences, and any follow-up notes.
+- Copy phone numbers exactly as written.`;
+}
+
+function chatGptJobsPrompt() {
+  return `You are helping me enter past job records into my home-services CRM (cleaning, lawn mowing, gardening). Read every attached screenshot/PDF carefully (timesheets, invoices, booking history, notes) and extract EVERY individual job/visit.
+
+Return ONLY valid JSON (no explanation before or after), in exactly this format:
+
+{
+  "jobs": [
+    {
+      "date": "YYYY-MM-DD or null",
+      "service": "Domestic Cleaning or Lawn Mowing & Maintenance or Gardening or Other",
+      "amount": 130,
+      "time": "HH:MM (24-hour) or null",
+      "duration_hours": 2,
+      "status": "Completed or Paid or Invoiced",
+      "notes": "Any notes or null"
+    }
+  ]
+}
+
+Rules:
+- One entry per visit. If the same client was visited on 5 dates, return 5 entries.
+- Use null for anything not shown. Never guess or invent details.
+- "date" must be YYYY-MM-DD. Dates in the screenshots are Australian format (DD/MM/YYYY). Today is ${today()}.
+- "amount" is the total dollar amount for that visit as a number (e.g. 130, not "$130"), or null. If only hours and an hourly rate are shown, multiply them.
+- "duration_hours" is a number (e.g. 2.5), or null.
+- "service": pick the closest of Domestic Cleaning, Lawn Mowing & Maintenance, Gardening, Other.
+- "status": "Paid" if it says paid, "Invoiced" if it says invoiced/billed, otherwise "Completed".
+- "notes": what was done, missed/rescheduled visits, issues, invoice numbers — or null.
+- If nothing can be found, return {"jobs": []}.`;
+}
+
+function chatGptHelpBox(kind) {
+  return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;color:var(--text2);line-height:1.5;">
+    <strong style="color:var(--text);">No API key? Use your own ChatGPT (free):</strong><br>
+    1. <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 10px;font-size:12px;" onclick="copyChatGptPrompt('${kind}',this)">📋 Copy ChatGPT prompt</button>
+    &nbsp;2. In ChatGPT, paste it and attach your screenshots/PDFs.
+    &nbsp;3. Copy ChatGPT's answer, paste it below and click <strong>Analyse</strong> — it's read straight in, no key needed.
+  </div>`;
+}
+
+async function copyChatGptPrompt(kind, btn) {
+  const text=kind==='jobs'?chatGptJobsPrompt():chatGptClientPrompt();
+  let ok=false;
+  try { await navigator.clipboard.writeText(text); ok=true; } catch(e) {
+    const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { ok=document.execCommand('copy'); } catch(e2){}
+    ta.remove();
+  }
+  if(ok){ toast('Prompt copied — paste it into ChatGPT'); if(btn){ const t=btn.textContent; btn.textContent='✓ Copied'; setTimeout(()=>btn.textContent=t,2000); } }
+  else toast('⚠️ Could not copy automatically — please try again');
+}
+
+// Read pasted JSON (with or without ```json fences or extra text around it). Returns undefined if it isn't JSON.
+function parsePastedJson(text) {
+  const raw=(text||'').replace(/```(?:json)?/gi,'').trim();
+  if(!raw) return undefined;
+  try { return JSON.parse(raw); } catch(e) {}
+  const starts=[raw.indexOf('['),raw.indexOf('{')].filter(i=>i>=0);
+  if(!starts.length) return undefined;
+  const s=Math.min(...starts);
+  const e=Math.max(raw.lastIndexOf(']'),raw.lastIndexOf('}'));
+  if(e<=s) return undefined;
+  try { return JSON.parse(raw.slice(s,e+1)); } catch(err) { return undefined; }
+}
+function pastedClientsFrom(text) {
+  const v=parsePastedJson(text);
+  const list=Array.isArray(v)?v:(v&&typeof v==='object'&&Array.isArray(v.clients)?v.clients:(v&&typeof v==='object'?[v]:null));
+  if(!list||!list.length) return null;
+  return list.every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&('name' in o||'phone' in o||'address' in o))?list:null;
+}
+function pastedJobsFrom(text) {
+  const v=parsePastedJson(text);
+  const list=v&&Array.isArray(v.jobs)?v.jobs:(Array.isArray(v)?v:null);
+  if(!list) return null;
+  return list.every(o=>o&&typeof o==='object'&&('date' in o||'service' in o||'amount' in o))?list:null;
+}
+
 // Thumbnail for an AI-import file: the image itself, or a PDF icon for PDFs
 const PDF_THUMB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><rect width="72" height="72" fill="#f1f5f9"/><path d="M24 14h18l10 10v34H24z" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M42 14v10h10" fill="none" stroke="#94a3b8" stroke-width="2"/><rect x="20" y="40" width="32" height="13" rx="3" fill="#dc2626"/><text x="36" y="50" font-family="Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>');
 function fileThumbSrc(b){ return b&&b.type==='application/pdf'?PDF_THUMB:URL.createObjectURL(b); }
