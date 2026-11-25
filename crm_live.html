@@ -1326,6 +1326,28 @@ function renderSettings() {
         <button type="button" class="btn btn-primary btn-sm" id="tag-add-btn" onclick="addClientTag()">+ Add</button>
       </div>
     </div>
+
+    <!-- Backup & Restore -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Backup &amp; Restore</div>
+      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">⬇️ Download backup</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">⬆️ Restore from backup…
+          <input type="file" accept="application/json,.json" style="display:none;" onchange="restoreBackupFile(this)">
+        </label>
+      </div>
+    </div>
+
+    <!-- AI Import -->
+    <div class="card" style="margin-bottom:16px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:6px;">AI Import</div>
+      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">"Analyse with AI" uses your own Anthropic API key (from console.anthropic.com). It is stored only in this browser and sent only to Anthropic. Each import is billed to your API account. Status: <strong>${getApiKey()?'key saved ✓':'no key yet'}</strong></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="api-key-input" type="password" class="form-input" autocomplete="off" placeholder="${getApiKey()?'Enter a new key to replace it, or leave blank and Save to remove':'sk-ant-…'}" style="flex:1;min-width:200px;max-width:360px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
+      </div>
+    </div>
   </div>`;
 }
 
@@ -1958,12 +1980,11 @@ function openExpenseModal(existing=null) {
           <div class="form-group full">
             <label class="form-label">Receipt</label>
             <div id="receipt-preview">${receiptThumb}</div>
-            ${state.assetsApi?`<label class="receipt-label btn-secondary" style="display:inline-block;margin-top:6px;cursor:pointer;padding:6px 14px;border-radius:6px;font-size:12.5px;">
+            <label class="receipt-label btn-secondary" style="display:inline-block;margin-top:6px;cursor:pointer;padding:6px 14px;border-radius:6px;font-size:12.5px;">
               📎 ${hasReceipt?'Replace Receipt':'Attach Receipt'}
-              <input type="file" id="receipt-file-input" accept="image/*,application/pdf" style="display:none;">
+              <input type="file" id="receipt-file-input" accept="image/*" style="display:none;">
             </label>
-            <span id="receipt-upload-status" style="font-size:12px;color:var(--text2);margin-left:8px;"></span>`:
-            `<div style="font-size:12px;color:var(--text2);margin-top:6px;">Receipt uploads are available when viewing this page on claude.ai</div>`}
+            <span id="receipt-upload-status" style="font-size:12px;color:var(--text2);margin-left:8px;"></span>
             <input type="hidden" name="receiptId" value="${esc(e.receiptId||'')}">
             <input type="hidden" name="receiptUrl" value="${esc(e.receiptUrl||'')}">
           </div>
@@ -2020,22 +2041,22 @@ function openExpenseModal(existing=null) {
 
   // Receipt file upload
   const fileInput=document.getElementById('receipt-file-input');
-  if(fileInput&&state.assetsApi) {
+  if(fileInput) {
     fileInput.addEventListener('change',async()=>{
       const file=fileInput.files[0]; if(!file) return;
       const statusEl=document.getElementById('receipt-upload-status');
       const preview=document.getElementById('receipt-preview');
-      if(statusEl) statusEl.textContent='Uploading…';
+      if(statusEl) statusEl.textContent='Attaching…';
       try {
-        const result=await state.assetsApi.upload(file);
-        document.querySelector('[name=receiptId]').value=result.id;
-        document.querySelector('[name=receiptUrl]').value='';
-        const blobSrc=`/_blob/${result.id}`;
+        // Stored with the expense as a compressed image (saved in this browser)
+        const blobSrc=await shrinkImage(file,1600,0.8);
+        document.querySelector('[name=receiptId]').value='';
+        document.querySelector('[name=receiptUrl]').value=blobSrc;
         if(preview) preview.innerHTML=`<img src="${blobSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${blobSrc}')">
           <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">🔍 View full receipt</button>`;
-        if(statusEl) statusEl.textContent='Uploaded ✓';
+        if(statusEl) statusEl.textContent='Attached ✓ — click Save to keep it';
       } catch(err) {
-        if(statusEl) statusEl.textContent='Upload failed: '+err.message;
+        if(statusEl) statusEl.textContent='Could not attach: '+err.message;
       }
     });
   }
@@ -2856,12 +2877,7 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
     icsBtn.addEventListener('click',async()=>{
       const icsContent=makeIcs(appt,name,address);
       const blob=new Blob([icsContent],{type:'text/calendar;charset=utf-8'});
-      try {
-        const dl=await claude.use('downloads');
-        if(dl) { await dl.save({filename:`${(name||'appointment').replace(/\s+/g,'_')}.ics`,data:blob}); return; }
-      } catch(e){}
-      // Fallback: open in new tab (some browsers handle .ics)
-      window.open(URL.createObjectURL(blob),'_blank');
+      downloadBlob(blob,`${(name||'appointment').replace(/\s+/g,'_')}.ics`);
     });
     calBtns.appendChild(icsBtn);
   }
@@ -3259,8 +3275,8 @@ Rules:
     calBtns.style.display='none';
     editBtn.style.display='none';
     try {
-      const sample=await claude.use('sample');
-      if(!sample){ statusEl.textContent='⚠️ AI not available — try again or add client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI'; return; }
+      const sample=getAiSampler();
+      if(!sample){ statusEl.textContent='⚠️ AI import needs your Anthropic API key — add it under Maintenance → AI Import, or add the client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI'; return; }
       let result;
       if(activeTab==='img') {
         const lim=await sample.limits();
@@ -3587,8 +3603,8 @@ Rules:
     statusEl.textContent='Sending to AI… usually 5–20 seconds.';
     extractedEl.style.display='none';
     try {
-      const sample=await claude.use('sample');
-      if(!sample){statusEl.textContent='⚠️ AI not available — try again.';analyseBtn.disabled=false;analyseBtn.textContent='🔍 Analyse with AI';return;}
+      const sample=getAiSampler();
+      if(!sample){statusEl.textContent='⚠️ AI import needs your Anthropic API key — add it under Maintenance → AI Import.';analyseBtn.disabled=false;analyseBtn.textContent='🔍 Analyse with AI';return;}
       let result;
       const clientContext=`\n\nClient name: ${selectedClient.name}`;
       if(activeTab==='img') {
@@ -4078,7 +4094,7 @@ function openInvoiceModal(jobId) {
     this.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Generating…';
     try {
       const element = document.getElementById('inv-page');
-      // Generate PDF as blob (never use .save() — blocked in artifact sandbox)
+      // Generate PDF as blob, then download it
       const pdfBlob = await html2pdf().set({
         margin: [10, 10, 10, 10],
         image: { type: 'png' },
@@ -4086,18 +4102,7 @@ function openInvoiceModal(jobId) {
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       }).from(element).output('blob');
 
-      // Use artifact downloads capability (required in artifact sandbox)
-      const dlCap = await claude.use('downloads');
-      if (dlCap) {
-        await dlCap.save({ filename: `${invNum}.pdf`, data: pdfBlob });
-      } else {
-        // Fallback for non-artifact contexts
-        const url = URL.createObjectURL(pdfBlob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `${invNum}.pdf`;
-        document.body.appendChild(a); a.click();
-        a.remove(); URL.revokeObjectURL(url);
-      }
+      downloadBlob(pdfBlob, `${invNum}.pdf`);
 
       // Only update job status AFTER download succeeds
       const updated = {...j, status:'Invoiced', invoiceNo:invNum, invoicedAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
@@ -4518,22 +4523,190 @@ function checkNotifications() {
   });
 }
 
+/* ─── Standalone helpers (replace the claude.ai artifact features) ─── */
+const LocalStore=(()=>{
+  let dbp=null;
+  function open(){
+    if(!dbp) dbp=new Promise((res,rej)=>{
+      const r=indexedDB.open('unified-crm',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>rej(r.error);
+    });
+    return dbp;
+  }
+  async function get(k){
+    const d=await open();
+    return new Promise((res,rej)=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+  }
+  async function put(k,v){
+    const d=await open();
+    return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); });
+  }
+  return {open,get,put};
+})();
+
+function downloadBlob(blob, filename) {
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); });
+}
+
+// Re-encode an image as a JPEG data URL no larger than maxDim px on its longest side.
+async function shrinkImage(blob, maxDim, quality) {
+  try {
+    const bmp=await createImageBitmap(blob);
+    const s=Math.min(1,maxDim/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(bmp.width*s)); c.height=Math.max(1,Math.round(bmp.height*s));
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(bmp,0,0,c.width,c.height);
+    if(bmp.close) bmp.close();
+    return c.toDataURL('image/jpeg',quality);
+  } catch(e) {
+    return blobToDataUrl(blob); // browser couldn't decode it; keep the original
+  }
+}
+
+/* AI import: calls the Anthropic API directly with the user's own key (stored only in this browser). */
+const AI_MODEL='claude-opus-5-5';
+function getApiKey(){ try{ return localStorage.getItem('vc_anthropicKey')||''; }catch(e){ return ''; } }
+function getAiSampler() {
+  const key=getApiKey();
+  if(!key) return null;
+  async function sample(prompt, opts={}) {
+    const content=[];
+    for(const img of (opts.images||[])) {
+      const dataUrl=await shrinkImage(img,1568,0.85);
+      const m=/^data:([^;]+);base64,(.*)$/.exec(dataUrl);
+      if(!m) throw new Error('Could not read one of the images.');
+      content.push({type:'image',source:{type:'base64',media_type:m[1],data:m[2]}});
+    }
+    content.push({type:'text',text:prompt});
+    let res;
+    try {
+      res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{
+          'content-type':'application/json',
+          'x-api-key':key,
+          'anthropic-version':'2026-10-21',
+          'anthropic-beta':'server-side-fallback-2026-07-01',
+          'anthropic-dangerous-direct-browser-access':'true'
+        },
+        body:JSON.stringify({model:AI_MODEL,max_tokens:16000,fallbacks:'default',messages:[{role:'user',content}]})
+      });
+    } catch(e) {
+      throw new Error('Could not reach the Anthropic API — check your internet connection.');
+    }
+    const data=await res.json().catch(()=>null);
+    if(!res.ok) {
+      const msg=data&&data.error&&data.error.message;
+      if(res.status===401) throw new Error('Your Anthropic API key was rejected — check it under Maintenance → AI Import.');
+      throw new Error(msg||('Anthropic API error '+res.status));
+    }
+    if(data.stop_reason==='refusal') throw new Error('The AI declined to process this content.');
+    if(data.stop_reason==='max_tokens') throw new Error('The AI response was cut off — try fewer items at once.');
+    return {text:(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')};
+  }
+  sample.limits=async()=>({images:true});
+  return sample;
+}
+
+function saveApiKey() {
+  const inp=document.getElementById('api-key-input');
+  const v=(inp&&inp.value||'').trim();
+  try {
+    if(v) localStorage.setItem('vc_anthropicKey',v); else localStorage.removeItem('vc_anthropicKey');
+  } catch(e){ toast('Could not save key: '+e.message); return; }
+  toast(v?'API key saved ✓':'API key removed');
+  render();
+}
+
+/* Backup & restore */
+function exportBackup() {
+  const data={
+    exportedAt:new Date().toISOString(), version:1,
+    clients:state.clients, jobs:state.jobs, payments:state.payments, expenses:state.expenses, assets:state.assets,
+    platformFees:state.platformFees, expenseCategories:state.expenseCategories,
+    clientTags:state.clientTags, serviceTypes:state.serviceTypes,
+    defaultFrequency:state.defaultFrequency, defaultFrequencyDays:state.defaultFrequencyDays,
+    defaultHours:state.defaultHours, defaultRatePerHour:state.defaultRatePerHour
+  };
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`crm-backup-${today()}.json`);
+  toast('Backup downloaded ✓');
+}
+
+async function restoreBackupFile(input) {
+  const file=input.files&&input.files[0];
+  input.value='';
+  if(!file) return;
+  let data;
+  try { data=JSON.parse(await file.text()); } catch(e){ toast('⚠️ That file is not a valid backup.'); return; }
+  if(!data||!Array.isArray(data.clients)||!Array.isArray(data.jobs)) { toast('⚠️ That file is not a CRM backup.'); return; }
+  const when=data.exportedAt?new Date(data.exportedAt).toLocaleString():'unknown date';
+  const ok=confirm(`Replace ALL current data with this backup?\n\nBackup from: ${when}\n${data.clients.length} clients, ${data.jobs.length} jobs, ${(data.payments||[]).length} payments, ${(data.expenses||[]).length} expenses, ${(data.assets||[]).length} assets.\n\nTip: click "Download backup" first if you want to keep what's here now.`);
+  if(!ok) return;
+  try {
+    await window.replaceAllCollections(data);
+    if(data.platformFees&&typeof data.platformFees==='object') state.platformFees=data.platformFees;
+    if(Array.isArray(data.expenseCategories)&&data.expenseCategories.length) state.expenseCategories=data.expenseCategories;
+    if(Array.isArray(data.clientTags)) state.clientTags=data.clientTags;
+    if(Array.isArray(data.serviceTypes)) state.serviceTypes=data.serviceTypes;
+    if(data.defaultFrequency) state.defaultFrequency=data.defaultFrequency;
+    if(data.defaultFrequencyDays) state.defaultFrequencyDays=data.defaultFrequencyDays;
+    if(data.defaultHours!=null) state.defaultHours=data.defaultHours;
+    if(data.defaultRatePerHour!=null) state.defaultRatePerHour=data.defaultRatePerHour;
+    savePlatformFees(); saveExpenseCategories(); saveSettings();
+    render();
+    toast('Backup restored ✓');
+  } catch(e) { toast('⚠️ Restore failed: '+((e&&e.message)||e)); }
+}
+
 /* ─── App init ─── */
 async function init() {
   const now=new Date();
   state.calYear=now.getFullYear(); state.calMonth=now.getMonth();
   state.payYear=now.getFullYear(); state.payMonth=now.getMonth();
 
+  // Standalone: all records live in this browser (IndexedDB, with localStorage as a fallback).
   let db=null;
-  try { db=await claude.use('db'); } catch(e){}
-
-  // Try assets API regardless of db
-  try { state.assetsApi = await claude.use('assets'); } catch(e){}
 
   if(!db) {
-    // localStorage fallback
-    function lsGet(k){ try{ return JSON.parse(localStorage.getItem('vc_'+k)||'[]'); }catch(e){ return []; } }
-    function lsSet(k,v){ try{ localStorage.setItem('vc_'+k,JSON.stringify(v)); }catch(e){} }
+    const COLS=['clients','jobs','payments','expenses','assets'];
+    const cache={};
+    let useIdb=true;
+    try { await LocalStore.open(); } catch(e){ useIdb=false; console.warn('IndexedDB unavailable, using localStorage',e); }
+    for(const c of COLS){
+      let v;
+      if(useIdb){ try{ v=await LocalStore.get(c); }catch(e){} }
+      if(!Array.isArray(v)){
+        // First run (or no IndexedDB): pick up anything saved by the older localStorage version
+        try{ v=JSON.parse(localStorage.getItem('vc_'+c)||'[]'); }catch(e){ v=[]; }
+        if(!Array.isArray(v)) v=[];
+        if(useIdb&&v.length) LocalStore.put(c,v).catch(()=>{});
+      }
+      cache[c]=v;
+    }
+    function lsGet(k){ return (cache[k]||[]).slice(); }
+    function lsSet(k,v){
+      cache[k]=v;
+      const p=useIdb?LocalStore.put(k,v):new Promise(r=>{ localStorage.setItem('vc_'+k,JSON.stringify(v)); r(); });
+      return p.catch(err=>{ toast('⚠️ Could not save — '+((err&&err.message)||err)); throw err; });
+    }
+    // Used by "Restore from backup" in Settings
+    window.replaceAllCollections=async function(data){
+      for(const c of COLS) await lsSet(c,Array.isArray(data[c])?data[c]:[]);
+      state.clients=lsGet('clients'); state.jobs=lsGet('jobs'); state.payments=lsGet('payments');
+      state.expenses=lsGet('expenses'); state.assets=lsGet('assets');
+    };
     state.clients=lsGet('clients');
     state.jobs=lsGet('jobs');
     state.payments=lsGet('payments');
@@ -4553,23 +4726,23 @@ async function init() {
     window.dbSet=function(col,id,data){
       const arr=lsGet(col); const idx=arr.findIndex(x=>x.id===id);
       if(idx>=0) arr[idx]=data; else arr.push(data);
-      lsSet(col,arr);
+      const saved=lsSet(col,arr);
       if(col==='clients') state.clients=arr;
       else if(col==='jobs') state.jobs=arr;
       else if(col==='payments') state.payments=arr;
       else if(col==='expenses') state.expenses=arr;
       else if(col==='assets') state.assets=arr;
-      render(); return Promise.resolve();
+      render(); return saved;
     };
     window.dbDel=function(col,id){
       const arr=lsGet(col).filter(x=>x.id!==id);
-      lsSet(col,arr);
+      const saved=lsSet(col,arr);
       if(col==='clients') state.clients=arr;
       else if(col==='jobs') state.jobs=arr;
       else if(col==='payments') state.payments=arr;
       else if(col==='expenses') state.expenses=arr;
       else if(col==='assets') state.assets=arr;
-      render(); return Promise.resolve();
+      render(); return saved;
     };
     render(); checkNotifications(); setInterval(checkNotifications,15*60*1000);
     return;
