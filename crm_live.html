@@ -511,7 +511,7 @@ const EXP_CAT_COLOR = {
 
 const state = {
   tab:'dashboard',
-  clients:[],jobs:[],payments:[],expenses:[],assets:[],assetSearch:'',assetFilter:'All',assetStatusFilter:'All',
+  clients:[],jobs:[],payments:[],expenses:[],assets:[],contractorPayouts:[],assetSearch:'',assetFilter:'All',assetStatusFilter:'All',
   expenseCategories:['Fuel','Cleaning Supplies','Equipment','Transport','Marketing','Phone & Internet','Insurance','Other'],
   expenseFilter:'All',expCatOpen:false,
   assetsApi:null,
@@ -953,6 +953,7 @@ async function scheduleNextOngoingJob(savedJob, client) {
     status:'To Do', totalCleanings:'Ongoing',
     hours:savedJob.hours||'', ratePerHour:savedJob.ratePerHour||'',
     address:savedJob.address||'', notes:'', nextJobDate:'',
+    contractorName:savedJob.contractorName||'', contractorDue:savedJob.contractorDue||'',
     createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
   };
   await dbSet('jobs',newJob.id,newJob);
@@ -984,6 +985,7 @@ async function scheduleRemainingJobs(savedJob, client) {
       status:'To Do', totalCleanings:tc,
       hours:savedJob.hours||'', ratePerHour:savedJob.ratePerHour||'',
       address:savedJob.address||'', notes:'', nextJobDate:'',
+      contractorName:savedJob.contractorName||'', contractorDue:savedJob.contractorDue||'',
       createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
     };
     // If this session was already sent to the calendar before it became a job, keep that
@@ -1281,7 +1283,7 @@ function renderFinanceDonut(monthStr) {
   const inMonth=s=>(s||'').startsWith(monthStr);
 
   const incomeReceived=pays.filter(p=>p.clientPaid&&inMonth(p.jobDate)).reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0);
-  const contractorPaid=pays.filter(p=>p.contractorPaid&&inMonth(p.jobDate)).reduce((s,p)=>s+(parseFloat(p.contractorAmount)||0),0);
+  const contractorPaid=contractorPaidInRange(monthStr+'-01',monthStr+'-31');
   const expensesTotal=exps.filter(e=>inMonth(e.date)).reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
   // Also include job revenue from paid jobs as a fallback for income
   const jobRevenue=state.jobs.filter(j=>j.status==='Paid'&&inMonth(j.scheduledDate)).reduce((s,j)=>s+jobEarning(j),0);
@@ -1764,15 +1766,17 @@ function renderPayments() {
   const totalBilled=monthPays.reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0);
   const totalReceived=monthPays.filter(p=>p.clientPaid).reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0);
   const totalPlatformFees=monthPays.reduce((s,p)=>s+(parseFloat(p.platformFee)||0),0);
-  const totalContractor=monthPays.reduce((s,p)=>s+(parseFloat(p.contractorAmount)||0),0);
+  // Contractor paid out = money actually paid to contractors during this month
+  const totalContractor=contractorPaidInRange(monthKey+'-01',monthKey+'-31');
   const netProfit=totalReceived-totalPlatformFees-totalContractor;
 
-  const viewTabs=['summary','per-job','outstanding','by-source'];
-  const viewLabels={summary:'Summary','per-job':'Per Job',outstanding:'Outstanding','by-source':'By Source'};
+  const viewTabs=['summary','per-job','contractors','outstanding','by-source'];
+  const viewLabels={summary:'Summary','per-job':'Per Job',contractors:'To Pay Contractor',outstanding:'Outstanding','by-source':'By Source'};
 
   let viewContent='';
-  if(state.payView==='summary') viewContent=renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,totalContractor,netProfit);
+  if(state.payView==='summary') viewContent=renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,totalContractor,netProfit,monthKey);
   else if(state.payView==='per-job') viewContent=renderPayPerJob(monthPays);
+  else if(state.payView==='contractors') viewContent=renderPayContractors(monthKey);
   else if(state.payView==='outstanding') viewContent=renderPayOutstanding();
   else if(state.payView==='by-source') viewContent=renderPayBySource(monthPays);
 
@@ -1805,15 +1809,193 @@ function renderPayments() {
     </div>`;
 }
 
-function renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,totalContractor,netProfit) {
+/* ─── Contractor ledger ───
+   Owed: every completed job (Completed / Invoiced / Paid) that has a contractor and a
+   "To pay contractor" amount — plus older payment records that only used the previous
+   contractor fields.
+   Paid: payouts recorded on the To Pay Contractor tab (plus old "contractor paid" ticks).
+   Each contractor's payouts are applied to their oldest owed jobs first, so a part
+   payment leaves the newest jobs owing and the balance carries into the next month. */
+const DONE_STATUSES=['Completed','Invoiced','Paid'];
+function contractorKey(n){ return (n||'').trim().toLowerCase(); }
+function contractorOwedItems() {
+  const items=[], jobsWithDue=new Set();
+  for(const j of state.jobs){
+    const amt=parseFloat(j.contractorDue)||0;
+    if(amt>0&&(j.contractorName||'').trim()&&DONE_STATUSES.includes(j.status)&&j.scheduledDate){
+      items.push({key:'job:'+j.id, jobId:j.id, contractor:j.contractorName.trim(), date:j.scheduledDate, amount:amt, label:`${j.clientName||'Client'} · ${j.serviceType||'Job'}`});
+      jobsWithDue.add(j.id);
+    }
+  }
+  for(const p of state.payments){
+    if(p.jobId&&jobsWithDue.has(p.jobId)) continue;
+    const due=parseFloat(p.contractorDue)||0;
+    const amt=due||parseFloat(p.contractorAmount)||0;
+    if(amt>0&&p.jobDate){
+      items.push({key:'pay:'+p.id, paymentId:p.id, contractor:(p.contractorName||'Contractor').trim(), date:p.jobDate, amount:amt,
+        label:`${p.clientName||'Client'} · ${p.serviceType||'Job'}`, legacyPaid:!due&&!!p.contractorPaid});
+    }
+  }
+  return items;
+}
+function contractorPayoutsAll() {
+  const list=(state.contractorPayouts||[]).map(x=>({...x, amount:parseFloat(x.amount)||0}));
+  for(const it of contractorOwedItems()) if(it.legacyPaid)
+    list.push({id:'legacy:'+it.key, contractor:it.contractor, date:it.date, amount:it.amount, legacy:true, note:'Ticked as paid (older record)'});
+  return list;
+}
+// Per-contractor figures for a date range (YYYY-MM-DD, inclusive)
+function contractorLedger(start, end) {
+  const byC={};
+  const get=name=>{ const k=contractorKey(name); return byC[k]||(byC[k]={name:(name||'').trim()||'Contractor', carriedIn:0, owedThisMonth:0, paidThisMonth:0, items:[], payouts:[], _owed:[], _paid:[]}); };
+  for(const it of contractorOwedItems()){
+    const c=get(it.contractor); c._owed.push(it);
+    if(it.date<start) c.carriedIn+=it.amount; else if(it.date<=end) c.owedThisMonth+=it.amount;
+  }
+  for(const p of contractorPayoutsAll()){
+    const c=get(p.contractor); c._paid.push(p);
+    if(p.date<start) c.carriedIn-=p.amount; else if(p.date<=end){ c.paidThisMonth+=p.amount; c.payouts.push(p); }
+  }
+  for(const c of Object.values(byC)){
+    let pool=c._paid.filter(p=>p.date<=end).reduce((s,p)=>s+p.amount,0);
+    for(const it of c._owed.filter(i=>i.date<=end).sort((a,b)=>a.date.localeCompare(b.date))){
+      const applied=Math.min(pool,it.amount); pool-=applied;
+      const remaining=Math.round((it.amount-applied)*100)/100;
+      if(it.date>=start||remaining>0.004) c.items.push({...it, paid:applied, remaining, earlier:it.date<start});
+    }
+    c.carriedIn=Math.round(c.carriedIn*100)/100;
+    c.carryOut=Math.round((c.carriedIn+c.owedThisMonth-c.paidThisMonth)*100)/100;
+    c.payouts.sort((a,b)=>a.date.localeCompare(b.date));
+    delete c._owed; delete c._paid;
+  }
+  return Object.values(byC)
+    .filter(c=>c.items.length||c.payouts.length||Math.abs(c.carriedIn)>0.004||Math.abs(c.carryOut)>0.004)
+    .sort((a,b)=>b.carryOut-a.carryOut||a.name.localeCompare(b.name));
+}
+// How much is still owed to the contractor for this payment's job (after payouts, oldest first)
+function contractorRemainingFor(p){
+  const j=p.jobId&&state.jobs.find(x=>x.id===p.jobId);
+  const key=j&&parseFloat(j.contractorDue)>0&&DONE_STATUSES.includes(j.status)?'job:'+j.id:'pay:'+p.id;
+  for(const c of contractorLedger('0000-01-01','9999-12-31')){
+    const it=c.items.find(i=>i.key===key);
+    if(it) return it.remaining;
+  }
+  return 0;
+}
+function contractorPaidInRange(start,end){ return contractorPayoutsAll().filter(p=>p.date>=start&&p.date<=end).reduce((s,p)=>s+p.amount,0); }
+// What a payment record's job owes its contractor (job value wins, then the payment's own)
+function paymentContractorDue(p){
+  const j=p.jobId?state.jobs.find(x=>x.id===p.jobId):null;
+  return parseFloat(j&&j.contractorDue)||parseFloat(p.contractorDue)||parseFloat(p.contractorAmount)||0;
+}
+function paymentContractorName(p){
+  const j=p.jobId?state.jobs.find(x=>x.id===p.jobId):null;
+  return (j&&j.contractorName)||p.contractorName||'';
+}
+function contractorNameOptions(){
+  const s=new Set();
+  state.jobs.forEach(j=>j.contractorName&&s.add(j.contractorName.trim()));
+  state.payments.forEach(p=>p.contractorName&&s.add(p.contractorName.trim()));
+  (state.contractorPayouts||[]).forEach(p=>p.contractor&&s.add(p.contractor.trim()));
+  return [...s].filter(Boolean).sort();
+}
+
+function renderPayContractors(monthKey) {
+  const start=monthKey+'-01', end=monthKey+'-31';
+  const ledger=contractorLedger(start,end);
+  const tot=k=>ledger.reduce((s,c)=>s+c[k],0);
+  if(!ledger.length) return `<div class="empty"><div class="empty-icon">🔧</div><h3>Nothing owed to contractors this month</h3>
+    <p>Add a contractor and a "To pay contractor" amount on a job. It shows here once the job is Completed.</p></div>`;
+  const cards=ledger.map(c=>{
+    const itemRows=c.items.map(it=>`<div class="outstanding-item">
+        <div>
+          <div class="oi-name" style="font-size:13px;">${esc(it.label)}</div>
+          <div class="oi-detail">${fmtDate(it.date)}${it.earlier?' · <strong style="color:var(--accent)">brought forward</strong>':''}</div>
+        </div>
+        <div class="oi-amount" style="font-size:13px;">${fmtAUD(it.amount)}</div>
+        <span class="badge ${it.remaining<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:10.5px;white-space:nowrap;">${it.remaining<=0.004?'✓ Paid':it.paid>0.004?`Part paid · ${fmtAUD(it.remaining)} left`:'Unpaid'}</span>
+      </div>`).join('');
+    const payoutRows=c.payouts.map(p=>`<div class="outstanding-item">
+        <div>
+          <div class="oi-name" style="font-size:13px;color:#22a06b;">💸 Paid ${fmtAUD(p.amount)}</div>
+          <div class="oi-detail">${fmtDate(p.date)}${p.note?' · '+esc(p.note):''}</div>
+        </div>
+        ${p.legacy?'<span></span>':`<button class="btn btn-ghost btn-sm" onclick="deleteContractorPayout('${p.id}')" title="Delete this payment">✕</button>`}
+      </div>`).join('');
+    const line=(label,val,color='',sign='')=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;${color?`color:${color};`:''}"><span>${label}</span><strong>${sign}${fmtAUD(val)}</strong></div>`;
+    return `<div class="outstanding-card">
+      <div class="outstanding-header" style="flex-wrap:wrap;gap:8px;">🔧 ${esc(c.name)}
+        <span style="margin-left:auto;font-size:12.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'#22a06b'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
+      </div>
+      <div style="padding:10px 18px;border-bottom:1px solid var(--border);">
+        ${line('Brought forward from earlier months',c.carriedIn)}
+        ${line('Owed for this month\'s jobs',c.owedThisMonth)}
+        ${line('Paid this month',c.paidThisMonth,'#22a06b','− ')}
+        <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;">${line('Carry to next month',c.carryOut,c.carryOut>0.004?'var(--danger)':'')}</div>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openContractorPayoutModal(decodeURIComponent('${encodeURIComponent(c.name)}'),${Math.max(0,c.carryOut)})">💸 Record payment to ${esc(c.name)}</button>
+      </div>
+      ${itemRows}
+      ${payoutRows}
+    </div>`;
+  }).join('');
+  return `<div class="stat-grid" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-label">Brought Forward</div><div class="stat-value">${fmtAUD(tot('carriedIn'))}</div><div class="stat-sub">from earlier months</div></div>
+      <div class="stat-card highlight-amber"><div class="stat-label">Owed This Month</div><div class="stat-value">${fmtAUD(tot('owedThisMonth'))}</div></div>
+      <div class="stat-card highlight-green"><div class="stat-label">Paid This Month</div><div class="stat-value">${fmtAUD(tot('paidThisMonth'))}</div></div>
+      <div class="stat-card highlight-red"><div class="stat-label">To Carry Forward</div><div class="stat-value">${fmtAUD(tot('carryOut'))}</div><div class="stat-sub">into next month</div></div>
+    </div>${cards}`;
+}
+
+function openContractorPayoutModal(name, suggested) {
+  const names=contractorNameOptions();
+  openModal(`<div class="modal-overlay center" id="modal-overlay">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header"><span class="modal-title">💸 Pay contractor</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <form id="payout-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group full"><label class="form-label">Contractor *</label>
+            <input class="form-input" name="contractor" list="payout-names" required value="${esc(name||'')}">
+            <datalist id="payout-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div class="form-group"><label class="form-label">Amount paid ($) *</label>
+            <input class="form-input" type="number" name="amount" min="0.01" step="0.01" required value="${suggested>0?suggested.toFixed(2):''}"></div>
+          <div class="form-group"><label class="form-label">Date paid *</label>
+            <input class="form-input" type="date" name="date" required value="${today()}"></div>
+          <div class="form-group full"><label class="form-label">Note</label>
+            <input class="form-input" name="note" placeholder="e.g. bank transfer, cash"></div>
+        </div>
+        <p style="font-size:12px;color:var(--text2);margin:0 20px 4px;">Part payments are fine — anything not covered stays owing and carries into next month. Payments are applied to the oldest jobs first.</p>
+        <div class="form-actions"><span></span><div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save payment</button></div></div>
+      </form>
+    </div></div>`);
+  document.getElementById('payout-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const data={id:uid(), contractor:String(fd.get('contractor')||'').trim(), amount:Math.round((parseFloat(fd.get('amount'))||0)*100)/100,
+      date:fd.get('date')||today(), note:String(fd.get('note')||'').trim(), createdAt:new Date().toISOString()};
+    if(!data.contractor||data.amount<=0){ toast('Enter the contractor and an amount'); return; }
+    const btn=e.target.querySelector('[type=submit]'); btn.disabled=true; btn.textContent='Saving…';
+    try { await dbSet('contractorPayouts',data.id,data); toast(`Payment of ${fmtAUD(data.amount)} to ${data.contractor} saved ✓`); closeModal(); }
+    catch(err){ btn.disabled=false; btn.textContent='Save payment'; toast('Error: '+err.message); }
+  });
+}
+
+async function deleteContractorPayout(id) {
+  const p=(state.contractorPayouts||[]).find(x=>x.id===id); if(!p) return;
+  if(!confirm(`Delete the ${fmtAUD(p.amount)} payment to ${p.contractor} on ${fmtDate(p.date)}?`)) return;
+  try { await dbDel('contractorPayouts',id); toast('Payment deleted'); } catch(err){ toast('Error: '+err.message); }
+}
+
+function renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,totalContractor,netProfit,monthKey) {
   const unpaidCount=monthPays.filter(p=>!p.clientPaid).length;
-  const unpaidContractor=monthPays.filter(p=>p.contractorAmount&&!p.contractorPaid).length;
+  const carry=contractorLedger(monthKey+'-01',monthKey+'-31').reduce((s,c)=>s+Math.max(0,c.carryOut),0);
   return `
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-label">Total Billed</div><div class="stat-value">${fmtAUD(totalBilled)}</div><div class="stat-sub">${monthPays.length} records</div></div>
       <div class="stat-card highlight-green"><div class="stat-label">Received from Clients</div><div class="stat-value">${fmtAUD(totalReceived)}</div>${unpaidCount>0?`<div class="stat-sub" style="color:var(--danger)">${unpaidCount} unpaid</div>`:''}</div>
       <div class="stat-card highlight-amber"><div class="stat-label">Platform Fees</div><div class="stat-value">${fmtAUD(totalPlatformFees)}</div></div>
-      <div class="stat-card highlight-red"><div class="stat-label">Contractor Paid Out</div><div class="stat-value">${fmtAUD(totalContractor)}</div>${unpaidContractor>0?`<div class="stat-sub" style="color:var(--danger)">${unpaidContractor} owing</div>`:''}</div>
+      <div class="stat-card highlight-red"><div class="stat-label">Contractor Paid Out</div><div class="stat-value">${fmtAUD(totalContractor)}</div><div class="stat-sub">paid this month${carry>0.004?` · <span style="color:var(--danger)">${fmtAUD(carry)} still to pay</span>`:''}</div></div>
     </div>
     <div class="stat-grid">
       <div class="stat-card highlight-green" style="grid-column:1/-1;">
@@ -1827,18 +2009,18 @@ function renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,
 function renderPayPerJob(monthPays) {
   if(monthPays.length===0) return `<div class="empty"><div class="empty-icon">📄</div><h3>No records for this month</h3></div>`;
   const rows=monthPays.sort((a,b)=>(a.jobDate||'').localeCompare(b.jobDate||'')).map(p=>{
-    const net=(parseFloat(p.clientCharge)||0)-(parseFloat(p.platformFee)||0)-(parseFloat(p.contractorAmount)||0);
+    const net=(parseFloat(p.clientCharge)||0)-(parseFloat(p.platformFee)||0)-(paymentContractorDue(p));
     return `<tr>
       <td>${p.jobDate?fmtDate(p.jobDate):''}</td>
       <td><strong>${esc(p.clientName||'')}</strong><br><span style="font-size:11px;color:var(--text2)">${esc(p.serviceType||'')}</span></td>
       <td>${srcBadgeHtml(p.leadSource||'')}</td>
       <td class="amount">${fmtAUD(p.clientCharge)}</td>
       <td class="amount amber">${p.platformFee?fmtAUD(p.platformFee):'—'}</td>
-      <td>${p.contractorName?esc(p.contractorName):'—'}<br>${p.contractorAmount?`<span style="font-size:11px;color:var(--text2)">${fmtAUD(p.contractorAmount)}</span>`:''}</td>
+      <td>${paymentContractorName(p)?esc(paymentContractorName(p)):'—'}<br>${paymentContractorDue(p)?`<span style="font-size:11px;color:var(--text2)">${fmtAUD(paymentContractorDue(p))}</span>`:''}</td>
       <td class="amount green">${fmtAUD(net)}</td>
       <td>
         <span class="badge ${p.clientPaid?'badge-paid':'badge-unpaid'}">${p.clientPaid?'✓ Paid':'Unpaid'}</span>
-        ${p.contractorAmount?`<br><span class="badge ${p.contractorPaid?'badge-paid':'badge-unpaid'}" style="font-size:10px;margin-top:3px">${p.contractorPaid?'Contr. paid':'Contr. owing'}</span>`:''}
+        ${paymentContractorDue(p)?(()=>{ const r=contractorRemainingFor(p); return `<br><span class="badge ${r<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:10px;margin-top:3px">${r<=0.004?'Contr. paid':'Contr. owing'}</span>`; })():''}
       </td>
       <td>
         <button class="btn-icon" data-editpay="${p.id}" title="Edit">
@@ -1849,7 +2031,7 @@ function renderPayPerJob(monthPays) {
   }).join('');
   const totBilled=monthPays.reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0);
   const totFees=monthPays.reduce((s,p)=>s+(parseFloat(p.platformFee)||0),0);
-  const totCont=monthPays.reduce((s,p)=>s+(parseFloat(p.contractorAmount)||0),0);
+  const totCont=monthPays.reduce((s,p)=>s+(paymentContractorDue(p)),0);
   const totNet=monthPays.filter(p=>p.clientPaid).reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0)-totFees-totCont;
   return `<div class="pay-table-wrap"><table class="pay-table">
     <thead><tr>
@@ -1872,7 +2054,9 @@ function renderPayPerJob(monthPays) {
 function renderPayOutstanding() {
   // All-time outstanding — unpaid clients and unpaid contractors
   const unpaidClients=state.payments.filter(p=>!p.clientPaid&&p.clientCharge);
-  const unpaidContractors=state.payments.filter(p=>p.contractorAmount&&!p.contractorPaid);
+  // All-time contractor balances (owed jobs minus payouts, oldest jobs paid first)
+  const contLedger=contractorLedger('0000-01-01','9999-12-31').filter(c=>c.carryOut>0.004);
+  const unpaidContractors=contLedger.flatMap(c=>c.items.filter(it=>it.remaining>0.004).map(it=>({...it,cname:c.name})));
 
   const clientSection=unpaidClients.length===0?
     `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding client payments 🎉</div>`:
@@ -1886,20 +2070,20 @@ function renderPayOutstanding() {
         <button class="btn btn-success btn-sm" data-markpaid="${p.id}">Mark Paid</button>
       </div>`).join('');
 
-  const contSection=unpaidContractors.length===0?
+  const contSection=contLedger.length===0?
     `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding contractor payments 🎉</div>`:
-    unpaidContractors.sort((a,b)=>(a.jobDate||'').localeCompare(b.jobDate||'')).map(p=>`
+    contLedger.map(c=>`
       <div class="outstanding-item">
         <div>
-          <div class="oi-name">${esc(p.contractorName||'Contractor')}</div>
-          <div class="oi-detail">${p.jobDate?fmtDate(p.jobDate):''} · for ${esc(p.clientName||'')} · ${esc(p.serviceType||'')}</div>
+          <div class="oi-name">${esc(c.name)}</div>
+          <div class="oi-detail">${c.items.filter(it=>it.remaining>0.004).map(it=>`${fmtDate(it.date)} · ${esc(it.label)}${it.paid>0.004?` (${fmtAUD(it.remaining)} left)`:''}`).join('<br>')}</div>
         </div>
-        <div class="oi-amount" style="color:var(--danger)">${fmtAUD(p.contractorAmount)}</div>
-        <button class="btn btn-success btn-sm" data-markcontpaid="${p.id}">Mark Paid</button>
+        <div class="oi-amount" style="color:var(--danger)">${fmtAUD(c.carryOut)}</div>
+        <button class="btn btn-success btn-sm" onclick="openContractorPayoutModal(decodeURIComponent('${encodeURIComponent(c.name)}'),${c.carryOut})">Pay</button>
       </div>`).join('');
 
   const totClientOwing=unpaidClients.reduce((s,p)=>s+(parseFloat(p.clientCharge)||0),0);
-  const totContOwing=unpaidContractors.reduce((s,p)=>s+(parseFloat(p.contractorAmount)||0),0);
+  const totContOwing=contLedger.reduce((s,c)=>s+c.carryOut,0);
 
   return `
     <div class="stat-grid" style="margin-bottom:20px;">
@@ -1925,7 +2109,7 @@ function renderPayBySource(monthPays) {
     srcData[s].billed+=parseFloat(p.clientCharge)||0;
     if(p.clientPaid) srcData[s].received+=parseFloat(p.clientCharge)||0;
     srcData[s].fees+=parseFloat(p.platformFee)||0;
-    srcData[s].contractor+=parseFloat(p.contractorAmount)||0;
+    srcData[s].contractor+=paymentContractorDue(p);
     srcData[s].count++;
   });
   const allSrcs=Object.keys(srcData);
@@ -2455,14 +2639,18 @@ function openPaymentModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Contractor Name (if used)</label>
-            <input type="text" class="form-input" name="contractorName" placeholder="e.g. Tom Smith" value="${esc(p.contractorName||'')}">
+            <input type="text" class="form-input" name="contractorName" list="pay-contractor-names" placeholder="e.g. Tom Smith" value="${esc(p.id?paymentContractorName(p):(p.contractorName||''))}">
+            <datalist id="pay-contractor-names">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
           </div>
           <div class="form-group">
-            <label class="form-label">Amount Paid to Contractor ($)</label>
-            <input type="number" class="form-input" name="contractorAmount" min="0" step="0.01" placeholder="0.00" value="${p.contractorAmount||''}">
+            <label class="form-label">To pay contractor ($)</label>
+            <input type="number" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${(()=>{ const j=p.jobId&&state.jobs.find(x=>x.id===p.jobId); return (j&&j.contractorDue)||p.contractorDue||''; })()}">
           </div>
-          <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
-            <label class="checkbox-label"><input type="checkbox" name="contractorPaid"${p.contractorPaid?' checked':''}> <strong>Contractor has been paid</strong></label>
+          ${p.contractorAmount&&!p.contractorDue?`<div class="form-group full" style="font-size:12px;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:8px;">Older record: ${fmtAUD(p.contractorAmount)} to contractor, ${p.contractorPaid?'ticked as paid':'not ticked as paid'}. It is still counted. Enter an amount above to replace it.</div>`:''}
+          <div class="form-group full" style="padding:10px 14px;background:var(--surface2);border-radius:8px;">
+            <label class="form-label" style="margin-bottom:4px;">Paid to contractor now ($) <span style="font-weight:400;color:var(--text3);">— optional, full or part payment</span></label>
+            <input type="number" class="form-input" name="contractorPayNow" min="0" step="0.01" placeholder="0.00" style="max-width:180px;">
+            <div style="font-size:11.5px;color:var(--text3);margin-top:4px;">Saved as a payment dated today. See and add more in Payments → To Pay Contractor.</div>
           </div>
           <div class="form-group full">
             <label class="form-label">Notes</label>
@@ -2490,6 +2678,8 @@ function openPaymentModal(existing=null) {
     document.querySelector('[name=jobDate]').value=j.scheduledDate||today();
     const h=parseFloat(j.hours)||0; const r=parseFloat(j.ratePerHour)||0;
     document.querySelector('[name=clientCharge]').value=h&&r?(h*r).toFixed(2):(j.rate||'');
+    if(j.contractorName) document.querySelector('#pay-form [name=contractorName]').value=j.contractorName;
+    if(j.contractorDue) document.querySelector('#pay-form [name=contractorDue]').value=j.contractorDue;
     updateFeeHint();
     autoCalcFee();
   }
@@ -2532,16 +2722,31 @@ function openPaymentModal(existing=null) {
       clientCharge:parseFloat(fd.get('clientCharge'))||0,
       clientPaid:fd.get('clientPaid')==='on',
       platformFee:parseFloat(fd.get('platformFee'))||0,
-      contractorName:fd.get('contractorName')||'',
-      contractorAmount:parseFloat(fd.get('contractorAmount'))||0,
-      contractorPaid:fd.get('contractorPaid')==='on',
+      contractorName:String(fd.get('contractorName')||'').trim(),
+      contractorDue:fd.get('contractorDue')||'',
+      // older fields kept as they were
+      contractorAmount:p.contractorAmount||0,
+      contractorPaid:!!p.contractorPaid,
       notes:fd.get('notes')||'',
       updatedAt:new Date().toISOString(),
       createdAt:p.createdAt||new Date().toISOString()
     };
+    const payNow=Math.round((parseFloat(fd.get('contractorPayNow'))||0)*100)/100;
+    if(payNow>0&&!data.contractorName){ toast('Enter the contractor name for the payment to them'); return; }
     const btn=e.target.querySelector('[type=submit]');
     btn.disabled=true; btn.textContent='Saving…';
-    try { await dbSet('payments',data.id,data); toast(p.id?'Payment updated':'Payment saved ✓'); closeModal(); }
+    try {
+      await dbSet('payments',data.id,data);
+      // Keep the linked job's contractor details the same as this payment
+      const job=data.jobId&&state.jobs.find(x=>x.id===data.jobId);
+      if(job&&((job.contractorName||'')!==data.contractorName||String(job.contractorDue||'')!==String(data.contractorDue||'')))
+        await dbSet('jobs',job.id,{...job,contractorName:data.contractorName,contractorDue:data.contractorDue,updatedAt:new Date().toISOString()});
+      if(payNow>0){
+        const payout={id:uid(), contractor:data.contractorName, amount:payNow, date:today(),
+          note:`For ${data.clientName||'client'}${data.jobDate?' · '+fmtDate(data.jobDate):''}`, createdAt:new Date().toISOString()};
+        await dbSet('contractorPayouts',payout.id,payout);
+      }
+      toast(p.id?'Payment updated':'Payment saved ✓'); closeModal(); }
     catch(err){ btn.disabled=false; btn.textContent=p.id?'Save Changes':'Save Payment'; toast('Error: '+err.message); }
   });
 
@@ -2622,6 +2827,15 @@ function openJobModal(existing=null) {
             <label class="form-label">Rate per Hour ($)</label>
             <input type="number" class="form-input" name="ratePerHour" placeholder="0" value="${j.ratePerHour!=null&&j.ratePerHour!==''?j.ratePerHour:(state.defaultRatePerHour||'')}">
           </div>
+          <div class="form-group">
+            <label class="form-label">Contractor (if used)</label>
+            <input type="text" class="form-input" name="contractorName" list="job-contractor-names" placeholder="e.g. Tom Smith" value="${esc(j.contractorName||'')}">
+            <datalist id="job-contractor-names">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">To pay contractor ($)</label>
+            <input type="number" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${j.contractorDue||''}">
+          </div>
           <div class="form-group full">
             <label class="form-label">Address (if different from client)</label>
             <input type="text" class="form-input" name="address" placeholder="Optional override" value="${esc(j.address||'')}">
@@ -2656,17 +2870,7 @@ function openJobModal(existing=null) {
             <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
               <label class="checkbox-label"><input type="checkbox" id="hpay-cpaid" checked> <strong>Client has paid</strong></label>
             </div>
-            <div class="form-group">
-              <label class="form-label">Contractor Name (optional)</label>
-              <input type="text" class="form-input" id="hpay-contractor" placeholder="e.g. Tom Smith">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Amount Paid to Contractor ($)</label>
-              <input type="number" class="form-input" id="hpay-contractor-amt" min="0" step="0.01" placeholder="0.00">
-            </div>
-            <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
-              <label class="checkbox-label"><input type="checkbox" id="hpay-cpaid2"> <strong>Contractor has been paid</strong></label>
-            </div>
+            <div class="form-group full" style="font-size:12px;color:var(--text2);">The contractor and "To pay contractor" amount above are saved with this payment. Record what you pay them in Payments → To Pay Contractor.</div>
           </div>
         </div>
         <div class="form-actions">
@@ -2846,6 +3050,7 @@ function openJobModal(existing=null) {
       status:fd.get('status'),
       totalCleanings,
       hours:fd.get('hours'), ratePerHour:fd.get('ratePerHour')||'',
+      contractorName:String(fd.get('contractorName')||'').trim(), contractorDue:fd.get('contractorDue')||'',
       address:fd.get('address'), notes:fd.get('notes'),
       serviceFinished:!!document.querySelector('[name=serviceFinished]')?.checked,
       updatedAt:new Date().toISOString(), createdAt:j.createdAt||new Date().toISOString()
@@ -2858,6 +3063,11 @@ function openJobModal(existing=null) {
       state.jobs = state.jobs.some(x=>x.id===data.id)
         ? state.jobs.map(x=>x.id===data.id?data:x)
         : [...state.jobs, data];
+      // Keep this job's payment record(s) in step with the contractor details
+      for(const p of state.payments.filter(p=>p.jobId===data.id)){
+        if((p.contractorName||'')!==data.contractorName||String(p.contractorDue||'')!==String(data.contractorDue||''))
+          await dbSet('payments',p.id,{...p,contractorName:data.contractorName,contractorDue:data.contractorDue,updatedAt:new Date().toISOString()});
+      }
       if(['Completed','Paid','Invoiced'].includes(data.status)){
         await scheduleRemainingJobs(data, client);
         await autoFinishIfComplete(data);
@@ -2873,9 +3083,7 @@ function openJobModal(existing=null) {
           clientCharge:parseFloat(document.getElementById('hpay-charge')?.value)||0,
           clientPaid:document.getElementById('hpay-cpaid')?.checked??true,
           platformFee:parseFloat(document.getElementById('hpay-fee')?.value)||0,
-          contractorName:document.getElementById('hpay-contractor')?.value||'',
-          contractorAmount:parseFloat(document.getElementById('hpay-contractor-amt')?.value)||0,
-          contractorPaid:document.getElementById('hpay-cpaid2')?.checked||false,
+          contractorName:data.contractorName||'', contractorDue:data.contractorDue||'',
           notes:'',
           updatedAt:new Date().toISOString(), createdAt:new Date().toISOString()
         };
@@ -5238,7 +5446,7 @@ function removeApiKey() {
 function exportBackup() {
   const data={
     exportedAt:new Date().toISOString(), version:1,
-    clients:state.clients, jobs:state.jobs, payments:state.payments, expenses:state.expenses, assets:state.assets,
+    clients:state.clients, jobs:state.jobs, payments:state.payments, expenses:state.expenses, assets:state.assets, contractorPayouts:state.contractorPayouts,
     platformFees:state.platformFees, expenseCategories:state.expenseCategories,
     clientTags:state.clientTags, serviceTypes:state.serviceTypes,
     defaultFrequency:state.defaultFrequency, defaultFrequencyDays:state.defaultFrequencyDays,
@@ -5284,7 +5492,7 @@ async function init() {
   let db=null;
 
   if(!db) {
-    const COLS=['clients','jobs','payments','expenses','assets'];
+    const COLS=['clients','jobs','payments','expenses','assets','contractorPayouts'];
     const cache={};
     let useIdb=true;
     try { await LocalStore.open(); } catch(e){ useIdb=false; console.warn('IndexedDB unavailable, using localStorage',e); }
@@ -5319,13 +5527,13 @@ async function init() {
     window.replaceAllCollections=async function(data){
       for(const c of COLS) await lsSet(c,Array.isArray(data[c])?data[c]:[]);
       state.clients=lsGet('clients'); state.jobs=lsGet('jobs'); state.payments=lsGet('payments');
-      state.expenses=lsGet('expenses'); state.assets=lsGet('assets');
+      state.expenses=lsGet('expenses'); state.assets=lsGet('assets'); state.contractorPayouts=lsGet('contractorPayouts');
     };
     state.clients=lsGet('clients');
     state.jobs=lsGet('jobs');
     state.payments=lsGet('payments');
     state.expenses=lsGet('expenses');
-    state.assets=lsGet('assets');
+    state.assets=lsGet('assets'); state.contractorPayouts=lsGet('contractorPayouts');
     // Load settings
     try{ const pf=JSON.parse(localStorage.getItem('vc_platformFees')); if(pf&&Object.keys(pf).length>0) state.platformFees=pf; }catch(e){}
     try{ const ec=JSON.parse(localStorage.getItem('vc_expenseCategories')); if(Array.isArray(ec)&&ec.length>0) state.expenseCategories=ec; }catch(e){}
@@ -5346,7 +5554,7 @@ async function init() {
       clearTimeout(syncTimer);
       syncTimer=setTimeout(()=>{
         state.clients=lsGet('clients'); state.jobs=lsGet('jobs'); state.payments=lsGet('payments');
-        state.expenses=lsGet('expenses'); state.assets=lsGet('assets');
+        state.expenses=lsGet('expenses'); state.assets=lsGet('assets'); state.contractorPayouts=lsGet('contractorPayouts');
         render();
       },0);
     }
