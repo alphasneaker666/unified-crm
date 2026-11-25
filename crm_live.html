@@ -366,20 +366,97 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .exp-date{min-width:auto;}
   .exp-amount{margin-left:auto;}
 }
+/* ─── Client list (brand redesign) ─── */
+.clist h2{font-family:'Lexend','DM Sans',sans-serif;}
+.clist-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+.clist-search{flex:1 1 320px;margin:0;border-radius:10px;padding:10px 14px;}
+.clist-search:focus-within{border-color:var(--b-blue);box-shadow:0 0 0 3px rgba(11,143,224,.18);}
+.clist-summary{margin:0;font-size:13px;color:var(--text2);}
+.clist-group{margin-bottom:22px;}
+.clist-group-h{font-size:15px;font-weight:600;color:var(--b-ink);display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+.clist-group-h span{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--text2);}
+.clist-note{margin:-4px 0 10px;font-size:12.5px;color:var(--text2);}
+.clist-rows{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;container-type:inline-size;}
+.clist-empty{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:18px 20px;font-size:13.5px;color:var(--text2);}
+.clist-empty strong{color:var(--text);}
+.clist-archived{margin-top:8px;}
+.clist-archived .clist-group{margin-top:14px;}
+
+/* One row per client */
+.clist .clist-row{display:grid;grid-template-columns:40px minmax(170px,1.4fr) minmax(170px,1.2fr) minmax(120px,.8fr) auto;align-items:center;gap:14px 18px;
+  padding:14px 16px;background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.clist .clist-row:last-child{border-bottom:none;}
+.clist .clist-row:hover{background:var(--surface2);box-shadow:none;}
+.clist .clist-row:focus-visible{outline:2px solid var(--b-blue);outline-offset:-2px;}
+.clist .clist-row.is-archived{opacity:.72;}
+.clist-av{width:40px;height:40px;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;background:#e4ebf5;color:var(--b-navy);}
+.clist-row.is-finished .clist-av{background:var(--b-leaf-l);color:var(--b-leaf);}
+.clist-row.is-archived .clist-av{background:var(--surface2);color:var(--text3);}
+.clist-who{min-width:0;}
+.clist-name{font-weight:600;font-size:14.5px;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.clist-contact{font-size:12.5px;color:var(--text2);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-variant-numeric:tabular-nums;}
+.clist-sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text3);margin:0 8px;}
+.clist-chip{display:inline-flex;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.clist-plan{min-width:0;display:flex;flex-direction:column;gap:6px;}
+.clist-plan-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);}
+.clist-freq{color:var(--text);font-weight:500;}
+.clist-jobs{color:var(--text2);}
+.clist-track{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);}
+.clist-pips{display:flex;gap:3px;}
+.clist-pips i{width:10px;height:10px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);}
+.clist-pips i.on{background:var(--b-leaf);border-color:var(--b-leaf);}
+.clist-meter{width:90px;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;}
+.clist-meter span{display:block;height:100%;background:var(--b-leaf);}
+.clist-next{display:flex;flex-direction:column;font-size:12px;color:var(--text2);min-width:0;}
+.clist-next strong{font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;color:var(--b-navy);font-variant-numeric:tabular-nums;}
+.clist-next strong span{font-family:'DM Sans',sans-serif;font-weight:500;font-size:12.5px;color:var(--text2);margin-left:6px;}
+.clist-none{color:var(--text3);font-size:12.5px;}
+.clist-finished{display:inline-flex;align-items:center;gap:5px;color:var(--b-leaf);font-weight:600;font-size:12.5px;}
+.clist-finished svg{width:14px;height:14px;}
+.clist-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+.clist-contractor{display:flex;flex-direction:column;gap:2px;}
+.clist-contractor-k{font-size:11px;color:var(--text2);}
+.clist-contractor select{width:auto;padding:5px 8px;font-size:12.5px;height:auto;max-width:170px;border-radius:8px;}
+.clist-addjob{white-space:nowrap;}
+.clist-edit{color:var(--text2);}
+
+:root[data-theme="dark"] .clist-av{background:#1a2c4a;color:#9fc8ee;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .clist-av{background:#1a2c4a;color:#9fc8ee;}
+  :root:not([data-theme="light"]) .clist-next strong{color:#cfe2f7;}}
+:root[data-theme="dark"] .clist-next strong{color:#cfe2f7;}
+
+@container (max-width:880px){
+  .clist .clist-row{grid-template-columns:40px 1fr auto;grid-template-areas:"av who next" "av plan act";}
+  .clist-av{grid-area:av;align-self:start;}
+  .clist-who{grid-area:who;}
+  .clist-next{grid-area:next;text-align:right;}
+  .clist-plan{grid-area:plan;}
+  .clist-actions{grid-area:act;justify-content:flex-end;flex-wrap:wrap;}
+  .clist-contractor{flex-direction:row;align-items:center;gap:6px;}
+}
+@container (max-width:620px){
+  .clist .clist-row{grid-template-areas:"av who next" "av plan plan" "av act act";}
+  .clist-actions{justify-content:flex-start;}
+}
+@container (max-width:470px){
+  .clist .clist-row{grid-template-columns:36px 1fr;grid-template-areas:"av who" "av next" "av plan" "av act";padding:12px;}
+  .clist-av{width:36px;height:36px;font-size:13px;}
+  .clist-next{text-align:left;flex-direction:row;gap:6px;align-items:baseline;flex-wrap:wrap;}
+}
 /* ─── Dashboard (brand redesign) ───
    Colours come from the Unified Solution Services logo: navy for structure,
    sky blue for actions, leaf green only for work done / money in. */
-.dash{
+.dash,.clist{
   --b-navy:#0A2556;--b-navy-2:#123574;--b-blue:#0B8FE0;--b-leaf:#4E9F2E;--b-leaf-l:#e7f3e0;
   --b-amber:#B56F05;--b-amber-l:#fbf1de;--b-red:#c2412d;--b-red-l:#fbe7e3;--b-blue-l:#e3f1fc;
   --b-ink:#0A2556;--b-muted:#5b6b82;
   max-width:1100px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dash{
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dash,:root:not([data-theme="light"]) .clist{
   --b-leaf:#7cc35a;--b-leaf-l:#14301a;--b-amber:#f0b24a;--b-amber-l:#33240a;--b-red:#f08a78;--b-red-l:#3a1712;--b-blue-l:#0c2a40;
   --b-ink:#e2eaf4;--b-muted:#8ea3bd;
 }}
-:root[data-theme="dark"] .dash{
+:root[data-theme="dark"] .dash,:root[data-theme="dark"] .clist{
   --b-leaf:#7cc35a;--b-leaf-l:#14301a;--b-amber:#f0b24a;--b-amber-l:#33240a;--b-red:#f08a78;--b-red-l:#3a1712;--b-blue-l:#0c2a40;
   --b-ink:#e2eaf4;--b-muted:#8ea3bd;
 }
@@ -1673,31 +1750,46 @@ function renderClients() {
   const active=state.clients.filter(c=>!c.archived&&matchSearch(c)).sort((a,b)=>{const af=a.serviceFinished?1:0,bf=b.serviceFinished?1:0;if(af!==bf)return af-bf;if(af&&bf)return 0;return nextJobFor(a).localeCompare(nextJobFor(b));});
   const archived=state.clients.filter(c=>c.archived&&matchSearch(c));
   const archivedCount=state.clients.filter(c=>c.archived).length;
-  return `<div class="search-bar">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input id="client-search" placeholder="Search clients…" value="${esc(state.clientSearch)}">
+  const activeTotal=state.clients.filter(c=>!c.archived).length;
+  // Groups follow the list's own order: booked (soonest first), nothing booked, finished
+  const booked=active.filter(c=>!c.serviceFinished&&nextJobFor(c)!=='9999-99-99');
+  const unbooked=active.filter(c=>!c.serviceFinished&&nextJobFor(c)==='9999-99-99');
+  const finished=active.filter(c=>c.serviceFinished);
+  const group=(title,list,note='')=>list.length?`<section class="clist-group">
+      <h2 class="clist-group-h">${title} <span>${list.length}</span></h2>
+      ${note?`<p class="clist-note">${note}</p>`:''}
+      <div class="clist-rows">${list.map(c=>clientCardHtml(c)).join('')}</div>
+    </section>`:'';
+  return `<div class="clist">
+    <div class="clist-bar">
+      <div class="search-bar clist-search">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="client-search" placeholder="Search by name, phone, email or address" aria-label="Search clients" value="${esc(state.clientSearch)}">
+      </div>
+      <p class="clist-summary">${q?`${active.length} of ${activeTotal} active clients match`:`${activeTotal} active client${activeTotal!==1?'s':''}`}${archivedCount?`, ${archivedCount} archived`:''}</p>
     </div>
-    ${active.length===0&&!state.clientSearch?`<div class="empty"><div class="empty-icon">👥</div><h3>No active clients</h3><p>Click "+ Add Client" to add your first client.</p></div>`:
-    active.length===0?`<div class="empty"><div class="empty-icon">🔍</div><h3>No matches</h3><p>Try a different search.</p></div>`:`
-    <div class="item-list">${active.map(c=>clientCardHtml(c)).join('')}</div>`}
-    ${archivedCount>0?`<div style="margin-top:20px;">
+    ${active.length===0&&!state.clientSearch?`<div class="clist-empty"><strong>No active clients yet.</strong> Use “Add Client” at the top, or Import to read them from a screenshot.</div>`:
+    active.length===0?`<div class="clist-empty"><strong>No clients match “${esc(state.clientSearch)}”.</strong> Try part of a name, a phone number or a suburb.</div>`:`
+    ${group('Next visit booked',booked)}
+    ${group('Nothing booked',unbooked,'Active clients without an upcoming job.')}
+    ${group('Package finished',finished)}`}
+    ${archivedCount>0?`<div class="clist-archived">
       <button class="btn btn-ghost btn-sm" data-togglearchived style="gap:6px;">
-        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M21 8V21H3V8"/><path d="M23 3H1v5h22V3z"/><path d="M10 12h4"/></svg>
-        ${state.showArchived?'Hide':'Show'} Archived (${archivedCount})
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;" aria-hidden="true"><path d="M21 8V21H3V8"/><path d="M23 3H1v5h22V3z"/><path d="M10 12h4"/></svg>
+        ${state.showArchived?'Hide':'Show'} archived clients (${archivedCount})
       </button>
       ${state.showArchived&&archived.length>0?(()=>{
         const bySource={};
         archived.forEach(c=>{const src=c.leadSource||'Other';if(!bySource[src])bySource[src]=[];bySource[src].push(c);});
         return Object.entries(bySource).map(([src,clients])=>`
-          <div style="margin-top:16px;display:flex;align-items:center;gap:8px;">
-            ${srcBadgeHtml(src)}
-            <span style="color:var(--text2);font-size:12px;">${clients.length} archived</span>
-          </div>
-          <div class="item-list" style="margin-top:8px;opacity:.85;">${clients.map(c=>clientCardHtml(c)).join('')}</div>
-        `).join('');
+          <section class="clist-group">
+            <h2 class="clist-group-h">${srcBadgeHtml(src)} <span>${clients.length} archived</span></h2>
+            <div class="clist-rows">${clients.map(c=>clientCardHtml(c)).join('')}</div>
+          </section>`).join('');
       })():''}
-      ${state.showArchived&&archived.length===0&&state.clientSearch?`<p style="color:var(--text2);font-size:13px;padding:8px 0;">No archived clients match your search.</p>`:''}
-    </div>`:''}`;
+      ${state.showArchived&&archived.length===0&&state.clientSearch?`<p class="clist-note">No archived clients match your search.</p>`:''}
+    </div>`:''}
+  </div>`;
 }
 
 function saveSettings() {
@@ -1912,37 +2004,57 @@ function tagBadgeHtml(tag) {
 }
 function clientCardHtml(c) {
   const clientJobs=state.jobs.filter(j=>j.clientId===c.id);
-  const nextJob=clientJobs.filter(j=>j.scheduledDate&&j.scheduledDate>=today()&&!['Completed','Paid'].includes(j.status)).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate))[0];
-  const archivedBadge=c.archived?`<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.3px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);">📦 Archived</span>`:'';
-  return `<div class="client-card" data-editclient="${c.id}" style="${c.archived?'opacity:.7;':''}">
-    <div class="client-avatar" style="${c.archived?'background:var(--surface2);color:var(--text3);':''}">${initials(c.name)}</div>
-    <div class="client-main">
-      <div class="client-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
-      <div class="client-meta">
-        ${c.phone?`<span>📞 ${esc(c.phone)}</span>`:''}
-        ${c.email?`<span>✉️ ${esc(c.email)}</span>`:''}
-        ${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}
-        ${c.frequency&&c.frequency!=='One-off'?`<span>🔄 ${c.frequency}</span>`:''}
-        ${(()=>{const tc=c.totalCleanings||'';if(!tc) return '';if(!/^\d+$/.test(tc)) return `<span>🔢 ${tc}</span>`;const total=parseInt(tc);const done=state.jobs.filter(j=>j.clientId===c.id&&['Completed','Paid','Invoiced'].includes(j.status)).length;const rem=Math.max(0,total-done);return `<span>🔢 ${done}/${total} done${rem>0?' ('+rem+' left)':' ✓'}</span>`;})()}
-        ${c.serviceFinished?`<span style="color:#22a06b;font-weight:700;font-size:12px;">✅ Finished</span>`:''}
-        ${nextJob?`<span style="color:var(--primary)">Next: ${fmtDate(nextJob.scheduledDate)}</span>`:''}
-        <span>${clientJobs.length} job${clientJobs.length!==1?'s':''}</span>
-      </div>
+  const nextJob=clientJobs.filter(j=>j.scheduledDate&&j.scheduledDate>=today()&&!['Completed','Paid'].includes(j.status)).sort((a,b)=>(a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')))[0];
+  const archivedBadge=c.archived?`<span class="clist-chip">Archived</span>`:'';
+  // Package progress: one pip per session for fixed packages
+  const tc=c.totalCleanings||'';
+  let plan='';
+  if(/^\d+$/.test(tc)){
+    const total=parseInt(tc);
+    const done=state.jobs.filter(j=>j.clientId===c.id&&['Completed','Paid','Invoiced'].includes(j.status)).length;
+    const shown=Math.min(done,total);
+    plan=`<span class="clist-track" title="${shown} of ${total} sessions done" aria-label="${shown} of ${total} sessions done">
+      ${total<=12?`<span class="clist-pips">${[...Array(total)].map((_,i)=>`<i class="${i<shown?'on':''}"></i>`).join('')}</span>`
+        :`<span class="clist-meter"><span style="width:${Math.round(shown/total*100)}%"></span></span>`}
+      <span class="clist-track-txt">${shown>=total?`All ${total} done`:`${shown} of ${total} done`}</span>
+    </span>`;
+  } else if(tc){
+    plan=`<span class="clist-track"><span class="clist-track-txt">${esc(tc)}</span></span>`;
+  }
+  const freq=c.frequency&&c.frequency!=='One-off'?c.frequency:(c.frequency||'');
+  const contact=[c.phone?esc(c.phone):'',c.email?esc(c.email):''].filter(Boolean).join('<span class="clist-sep" aria-hidden="true"></span>');
+  const nextHtml=nextJob
+    ?`<span class="clist-next-k">Next visit</span><strong>${fmtDate(nextJob.scheduledDate)}${nextJob.scheduledTime?`<span>${fmtTime(nextJob.scheduledTime)}</span>`:''}</strong>`
+    :c.serviceFinished?`<span class="clist-finished"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Package finished</span>`
+    :`<span class="clist-none">No visit booked</span>`;
+  return `<div class="client-card clist-row${c.archived?' is-archived':''}${c.serviceFinished?' is-finished':''}" data-editclient="${c.id}" tabindex="0" role="button" aria-label="Edit ${esc(c.name)}">
+    <div class="client-avatar clist-av" aria-hidden="true">${initials(c.name)}</div>
+    <div class="clist-who">
+      <div class="clist-name">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
+      <div class="clist-contact">${contact||'<span class="clist-none">No contact details</span>'}</div>
     </div>
+    <div class="clist-plan">
+      <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}<span class="clist-jobs">${clientJobs.length} job${clientJobs.length!==1?'s':''}</span></div>
+      ${plan}
+    </div>
+    <div class="clist-next">${nextHtml}</div>
+    <div class="clist-actions">
     ${(()=>{ // Contractor for all of this client's jobs
       const cur=contractorClientCurrent(c);
       const names=[...new Set([...contractorNameOptions(),...(cur?[cur]:[])])].sort();
-      return `<label class="client-contractor-pick" data-clientcontractorwrap title="${c.archived?'Archived client — contractor not changed':'Contractor for all of this client\'s jobs'}" style="display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:12px;color:var(--text2);">
-        🔧<select class="form-input" data-clientcontractor="${c.id}" ${c.archived?'disabled':''} style="padding:4px 6px;font-size:12px;max-width:150px;height:auto;">
-          <option value="">No contractor</option>
+      return `<label class="client-contractor-pick clist-contractor" data-clientcontractorwrap title="${c.archived?'Archived client — contractor not changed':'Contractor for all of this client\'s jobs'}">
+        <span class="clist-contractor-k">Contractor</span>
+        <select class="form-input" data-clientcontractor="${c.id}" ${c.archived?'disabled':''} aria-label="Contractor for ${esc(c.name)}">
+          <option value="">None</option>
           ${names.map(n=>`<option value="${esc(n)}"${contractorKey(n)===contractorKey(cur)?' selected':''}>${esc(n)}${contractorRateFor(n)?` ($${contractorRateFor(n)}/hr)`:''}</option>`).join('')}
           <option value="__new__">+ New contractor…</option>
         </select></label>`;
     })()}
-    ${c.archived?'':`<button type="button" class="btn btn-ghost btn-sm" data-newjobfor="${c.id}" title="Add a job for ${esc(c.name)}" style="flex-shrink:0;white-space:nowrap;">➕ Job</button>`}
-    <button class="btn-icon" title="Edit">
+    ${c.archived?'':`<button type="button" class="btn btn-ghost btn-sm clist-addjob" data-newjobfor="${c.id}" title="Add a job for ${esc(c.name)}">+ Job</button>`}
+    <button type="button" class="btn-icon clist-edit" title="Edit ${esc(c.name)}" tabindex="-1" aria-hidden="true">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
     </button>
+    </div>
   </div>`;
 }
 
@@ -5125,7 +5237,14 @@ function bindEvents() {
   document.querySelectorAll('[data-asset-status]').forEach(el=>el.addEventListener('click',()=>{ state.assetStatusFilter=el.dataset.assetStatus; render(); }));
   document.querySelectorAll('[data-asset-id]').forEach(el=>el.addEventListener('click',()=>{ const a=state.assets.find(x=>x.id===el.dataset.assetId); if(a) openAssetModal(a); }));
   document.querySelectorAll('[data-jobfilter]').forEach(el=>el.addEventListener('click',()=>{ state.jobFilter=el.dataset.jobfilter; render(); }));
-  document.getElementById('client-search')?.addEventListener('input',e=>{ state.clientSearch=e.target.value; render(); });
+  document.getElementById('client-search')?.addEventListener('input',e=>{
+    state.clientSearch=e.target.value;
+    const pos=e.target.selectionStart;
+    render();
+    // the list is redrawn, so put the cursor back in the search box
+    const box=document.getElementById('client-search');
+    if(box){ box.focus(); try{ box.setSelectionRange(pos,pos); }catch(err){} }
+  });
   document.querySelectorAll('[data-editjob]').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation();
     const j=state.jobs.find(j=>j.id===el.dataset.editjob); if(j) openJobModal(j);
@@ -5144,6 +5263,11 @@ function bindEvents() {
   }));
   document.querySelectorAll('[data-editclient]').forEach(el=>el.addEventListener('click',()=>{
     const c=state.clients.find(c=>c.id===el.dataset.editclient); if(c) openClientModal(c);
+  }));
+  // Client rows can also be opened from the keyboard (Enter / Space)
+  document.querySelectorAll('[data-editclient][tabindex]').forEach(el=>el.addEventListener('keydown',e=>{
+    if(e.target!==el) return;
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }
   }));
   document.querySelectorAll('[data-clientcontractorwrap]').forEach(el=>el.addEventListener('click',e=>e.stopPropagation()));
   document.querySelectorAll('[data-clientcontractor]').forEach(el=>el.addEventListener('change',e=>{
