@@ -4943,6 +4943,7 @@ function openPastClientModal(){
           <div class="form-group"><label class="form-label">Rate per hour ($) *</label><input class="form-input" name="rate" type="number" min="0" step="0.01" required value="${esc(state.defaultRatePerHour||'')}"></div>
           <div class="form-group"><label class="form-label">Contractor (if used)</label><input class="form-input" name="contractor" list="past-contractors"><datalist id="past-contractors">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
           <div class="form-group"><label class="form-label">Status of all visits</label><select class="form-input" name="status">${opts(['Completed','Invoiced','Paid'],'Completed')}</select></div>
+          <div class="form-group full" id="past-work-wrap" hidden><label class="form-label">Work done (printed on the invoice) *</label><textarea class="form-input" name="work" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out, green waste removed."></textarea></div>
 
           <div class="form-group full" style="padding:12px 14px;background:var(--surface2);border-radius:10px;">
             <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;">
@@ -4988,6 +4989,7 @@ function openPastClientModal(){
   function preview(){
     f.querySelector('#past-regular').hidden=mode()!=='regular';
     f.querySelector('#past-list').hidden=mode()!=='list';
+    f.querySelector('#past-work-wrap').hidden=!/^other$/i.test(val('serviceType')); // other services have no standard task list
     const p=plan(), h=parseFloat(val('hours'))||0, rate=parseFloat(val('rate'))||0;
     const total=Math.round(p.dates.length*h*rate*100)/100;
     f.querySelector('#past-preview').innerHTML=p.dates.length
@@ -5000,6 +5002,8 @@ function openPastClientModal(){
     ev.preventDefault();
     const p=plan();
     if(p.problem||!p.dates.length){ preview(); toast('⚠️ '+(p.problem||'Add the visit dates')); return; }
+    const work=/^other$/i.test(val('serviceType'))?val('work').trim():'';
+    if(/^other$/i.test(val('serviceType'))&&!work){ toast('⚠️ Describe the work done — it goes on the invoice'); f.querySelector('[name=work]').focus(); return; }
     const name=val('name').trim(), hours=val('hours'), rate=val('rate'), svc=val('serviceType'), src=val('leadSource');
     const contractor=val('contractor').trim(), status=val('status'), n=String(p.dates.length), now=new Date().toISOString();
     const cRate=contractorRateFor(contractor);
@@ -5014,7 +5018,7 @@ function openPastClientModal(){
       for(const d of p.dates){
         const job={id:uid(), clientId:client.id, clientName:name, serviceType:svc, leadSource:src,
           scheduledDate:d, scheduledTime:'', nextJobDate:'', frequency:p.freq, frequencyDays:null, status,
-          totalCleanings:n, hours, ratePerHour:rate, address:client.address, notes:'', serviceFinished:true,
+          totalCleanings:n, hours, ratePerHour:rate, address:client.address, notes:work, serviceFinished:true,
           contractorName:contractor, contractorDue:contractor&&cRate?(Math.round(cRate*parseFloat(hours)*100)/100).toFixed(2):'',
           createdAt:now, updatedAt:now};
         await dbSet('jobs',job.id,job);
@@ -5289,7 +5293,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   const addrLines=address.split(',').map(s=>s.trim()).filter(Boolean);
   const street=addrLines[0]||'';
   const svc=j.serviceType||'Service';
-  const svcShort={'Domestic Cleaning':'Cleaning','Lawn Mowing & Maintenance':'Lawn mowing'}[svc]||svc;
+  const svcShort={'Domestic Cleaning':'Cleaning','Lawn Mowing & Maintenance':'Lawn mowing','Other':'Services'}[svc]||svc;
   const svcLower=svcShort.toLowerCase();
   const freq=j.frequency&&j.frequency!=='One-off'&&j.frequency!=='Custom'?j.frequency+' ':'';
   const dates=jobs.map(x=>x.scheduledDate).filter(Boolean).sort().map(d=>`${d.slice(8,10)}/${d.slice(5,7)}`);
@@ -5298,7 +5302,8 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   const each=jobs.map(x=>parseFloat(x.hours)||0);
   const perSession=each.every(h=>h===each[0])?each[0]:hours;
   const descLine=`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${perSession} hour${perSession!==1?'s':''}${doneOn}`;
-  const tasks=invoiceTasksFor(svc);
+  // standard task list for the service; otherwise the work described in the job notes
+  const tasks=invoiceTasksFor(svc)||(jobs.find(x=>x.notes)||{}).notes||'';
   const navy='#0a2f6b', green='#3f9a2f', ink='#222', muted='#555', line='#cfd8e3';
   const lbl='color:'+muted+';padding:6px 0;font-size:12px;';
   const underline=`<div style="width:42px;height:2px;background:${green};margin:5px 0 12px;"></div>`;
