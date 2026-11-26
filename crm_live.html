@@ -5113,184 +5113,183 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
 
 /* ─── Event binding ─── */
 /* ─── INVOICE GENERATION ─── */
+// General tasks listed on the invoice for each service
+const INVOICE_TASKS={
+  'Domestic Cleaning':'Cleaning done, floors vacuumed and mopped, bathroom and toilet cleaned, kitchen benches wiped, dusting done, laundry sorted, rubbish emptied.',
+  'Lawn Mowing & Maintenance':'Lawn mowed, edges trimmed, clippings collected, paths and driveway blown clean.',
+  'Gardening':'Garden beds weeded, shrubs and hedges pruned, green waste removed, garden tidied.'
+};
+function invoiceTasksFor(serviceType){
+  if(INVOICE_TASKS[serviceType]) return INVOICE_TASKS[serviceType];
+  const s=(serviceType||'').toLowerCase();
+  if(s.includes('clean')) return INVOICE_TASKS['Domestic Cleaning'];
+  if(s.includes('lawn')||s.includes('mow')) return INVOICE_TASKS['Lawn Mowing & Maintenance'];
+  if(s.includes('garden')) return INVOICE_TASKS['Gardening'];
+  return '';
+}
+
+// Invoice number from today's date: INV-DDMMYY; a second invoice the same day gets -2, then -3…
+// A job that already has an invoice number keeps it when re-generated.
+function invoiceNumberFor(j, date=new Date()){
+  if(j&&j.invoiceNo&&/^INV-\d{6}(-\d+)?$/.test(j.invoiceNo)) return j.invoiceNo;
+  const p=n=>String(n).padStart(2,'0');
+  const base=`INV-${p(date.getDate())}${p(date.getMonth()+1)}${String(date.getFullYear()).slice(2)}`;
+  const used=new Set(state.jobs.map(x=>x.invoiceNo).filter(Boolean));
+  if(!used.has(base)) return base;
+  let n=2; while(used.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
 function buildInvoiceHtml(j, jClient, invNum, withGST) {
-  const hours = parseFloat(j.hours)||0;
-  const rateHr = parseFloat(j.ratePerHour)||0;
-  const subtotal = hours * rateHr;
-  const gstAmt = withGST ? +(subtotal * 0.1).toFixed(2) : 0;
-  const total = +(subtotal + gstAmt).toFixed(2);
-  const now = new Date();
-  const invDateStr = now.toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
-  const clientName = (j.clientName||jClient?.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const clientAddr = (jClient?.address||j.address||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const leadSource = (j.leadSource||jClient?.leadSource||'').trim();
-  const isPrivate = !leadSource || leadSource.toLowerCase()==='private';
-  const serviceDesc = (j.serviceType||'Professional Services').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const jobAddr = (j.address||jClient?.address||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const notes = j.notes?(j.notes.slice(0,180).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')):'';
-  const navy='#162040'; const teal='#0d7a8c'; const blue='#0575b4'; const accentBlue='#1e88e5';
+  const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const hours=parseFloat(j.hours)||0;
+  const rateHr=parseFloat(j.ratePerHour)||0;
+  const subtotal=Math.round(hours*rateHr*100)/100;
+  const gstAmt=withGST?Math.round(subtotal*10)/100:0;
+  const total=Math.round((subtotal+gstAmt)*100)/100;
+  const money=n=>'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const rateTxt='$'+(Number.isInteger(rateHr)?rateHr:rateHr.toFixed(2));
+  const p=n=>String(n).padStart(2,'0');
+  const now=new Date();
+  const invDate=`${p(now.getDate())}/${p(now.getMonth()+1)}/${now.getFullYear()}`;
+  const leadSource=(j.leadSource||jClient?.leadSource||'').trim();
+  const isPrivate=!leadSource||leadSource.toLowerCase()==='private';
+  const clientName=j.clientName||jClient?.name||'';
+  const address=(jClient?.address||j.address||'').trim();
+  const addrLines=address.split(',').map(s=>s.trim()).filter(Boolean);
+  const street=addrLines[0]||'';
+  const svc=j.serviceType||'Service';
+  const svcShort={'Domestic Cleaning':'Cleaning','Lawn Mowing & Maintenance':'Lawn mowing'}[svc]||svc;
+  const svcLower=svcShort.toLowerCase();
+  const freq=j.frequency&&j.frequency!=='One-off'&&j.frequency!=='Custom'?j.frequency+' ':'';
+  const doneOn=j.scheduledDate?` done on ${j.scheduledDate.slice(8,10)}/${j.scheduledDate.slice(5,7)}`:'';
+  const descLine=`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${hours} hour${hours!==1?'s':''}${doneOn}`;
+  const tasks=invoiceTasksFor(svc);
+  const navy='#0a2f6b', green='#3f9a2f', ink='#222', muted='#555', line='#cfd8e3';
+  const lbl='color:'+muted+';padding:6px 0;font-size:12px;';
+  const underline=`<div style="width:42px;height:2px;background:${green};margin:5px 0 12px;"></div>`;
 
-  return `<div id="inv-page" style="background:#fff;width:700px;padding:44px 48px 40px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#2c2c2c;box-sizing:border-box;line-height:1.4;">
+  return `<div id="inv-page" style="background:#fff;width:700px;padding:28px 44px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${ink};box-sizing:border-box;line-height:1.45;">
+  <!-- Logo -->
+  <table style="border-collapse:collapse;margin-bottom:14px;"><tr>
+    <td style="vertical-align:middle;padding-right:10px;"><img src="${BRAND_MARK}" alt="" style="width:66px;height:auto;display:block;"></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:30px;font-weight:700;color:${navy};line-height:1;">Unified</div>
+      <div style="font-size:10.5px;font-weight:700;color:${green};letter-spacing:3.2px;margin-top:5px;">SOLUTION SERVICES</div>
+    </td>
+  </tr></table>
 
-  <!-- TOP: Logo (left) + INVOICE title (right), each with own blue underline -->
-  <table style="width:100%;border-collapse:collapse;margin-bottom:0;">
-    <tr>
-      <td style="vertical-align:bottom;width:50%;padding-bottom:0;">
-        <!-- PDF-extracted logo with white background -->
-        <div style="display:inline-block;">
-          <img src="data:image/png;base64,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" alt="Unified Solution Services" style="height:60px;width:auto;display:block;">
-          <div style="border-top:3px solid ${blue};margin-top:7px;"></div>
-        </div>
+  <!-- Title + business (left) and invoice details (right) -->
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="vertical-align:top;width:54%;">
+      <div style="font-size:44px;font-weight:700;color:${navy};line-height:1;letter-spacing:.5px;">INVOICE</div>
+      <div style="width:64px;height:3px;margin:9px 0 14px;background:linear-gradient(90deg,${navy} 0 55%,${green} 55% 100%);"></div>
+      <div style="font-weight:700;color:${navy};font-size:12.5px;margin-bottom:3px;">UNIFIED SOLUTION SERVICES</div>
+      <div style="font-size:11.5px;color:${ink};line-height:1.75;">ABN: 95 659 143 816<br>Mobile: 0493 701 387<br>Mernda VIC 3750, Australia</div>
+    </td>
+    <td style="vertical-align:top;">
+      <table style="border-collapse:collapse;width:100%;font-size:12px;">
+        <tr><td style="${lbl}">Invoice Number</td><td style="width:16px;color:${muted};">:</td><td style="padding:6px 0;font-weight:700;border-bottom:1px solid ${line};">${e(invNum)}</td></tr>
+        <tr><td style="${lbl}">Invoice Date</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">${invDate}</td></tr>
+        <tr><td style="${lbl}">Due Date</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">Due upon receipt</td></tr>
+      </table>
+    </td>
+  </tr></table>
+
+  <div style="border-top:1px solid ${line};margin:16px 0 14px;"></div>
+
+  <!-- Bill to: the platform (ACNA, Mable…) for referred clients, the client themselves if private -->
+  <div style="font-weight:700;color:${navy};font-size:12.5px;">BILL TO</div>
+  ${underline}
+  ${isPrivate
+    ?`<div style="font-weight:700;font-size:13px;margin-bottom:4px;">${e(clientName)}</div>`
+    :`<div style="font-weight:700;font-size:13px;margin-bottom:4px;">${e(leadSource)}</div>
+      <div style="font-size:13px;margin-bottom:4px;">For <strong>${e(clientName.toUpperCase())}</strong></div>`}
+  ${addrLines.map(l=>`<div style="font-size:12px;line-height:1.6;">${e(isPrivate?l:l.toUpperCase())}</div>`).join('')}
+
+  <!-- Line items -->
+  <table style="width:100%;border-collapse:collapse;margin-top:18px;border:1px solid ${line};">
+    <thead><tr style="background:${navy};">
+      <th style="padding:11px 12px;color:#fff;font-size:12px;text-align:center;width:54%;">DESCRIPTION</th>
+      <th style="padding:11px 12px;color:#fff;font-size:12px;text-align:center;width:16%;border-left:1px solid #2a4f8f;">QTY</th>
+      <th style="padding:11px 12px;color:#fff;font-size:12px;text-align:center;width:15%;border-left:1px solid #2a4f8f;">RATE</th>
+      <th style="padding:11px 12px;color:#fff;font-size:12px;text-align:center;width:15%;border-left:1px solid #2a4f8f;">AMOUNT</th>
+    </tr></thead>
+    <tbody><tr style="height:170px;">
+      <td style="padding:16px 14px;vertical-align:top;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svcShort)}${street?` - ${e(street)}`:''}</div>
+        <div style="font-size:12px;margin-bottom:6px;">${e(descLine)}</div>
+        ${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}
       </td>
-      <td style="vertical-align:bottom;text-align:right;padding-bottom:0;">
-        <div style="display:inline-block;text-align:right;">
-          <div style="font-size:34px;font-weight:900;color:${navy};letter-spacing:4px;text-transform:uppercase;">INVOICE</div>
-          <div style="border-top:3px solid ${blue};margin-top:7px;"></div>
-        </div>
-      </td>
-    </tr>
+      <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${hours} Hour${hours!==1?'s':''}</td>
+      <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${rateTxt}</td>
+      <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${money(subtotal)}</td>
+    </tr></tbody>
   </table>
-  <!-- Business info + Invoice details below the lines -->
-  <table style="width:100%;border-collapse:collapse;margin-bottom:26px;margin-top:14px;">
-    <tr>
-      <td style="vertical-align:top;width:55%;">
-        <div style="color:#555;font-size:10.5px;line-height:1.9;">
-          <div><strong style="color:#333;">ABN:</strong>&nbsp;95 659 143 816</div>
-          <div><strong style="color:#333;">Mobile:</strong>&nbsp;0493 701 387</div>
-          <div>Mernda VIC 3750, Australia</div>
-        </div>
-      </td>
-      <td style="vertical-align:top;text-align:right;">
-        <table style="border-collapse:collapse;width:100%;font-size:10.5px;">
-          <tr>
-            <td style="color:#666;padding:3px 12px 3px 0;text-align:left;white-space:nowrap;">Invoice Number</td>
-            <td style="font-weight:800;color:${navy};padding:3px 0;text-align:right;">${invNum}</td>
-          </tr>
-          <tr>
-            <td style="color:#666;padding:3px 12px 3px 0;text-align:left;white-space:nowrap;">Invoice Date</td>
-            <td style="font-weight:600;padding:3px 0;text-align:right;">${invDateStr}</td>
-          </tr>
-          <tr>
-            <td style="color:#666;padding:3px 12px 3px 0;text-align:left;white-space:nowrap;">Due Date</td>
-            <td style="font-weight:700;color:${teal};padding:3px 0;text-align:right;">Due upon receipt</td>
-          </tr>
+
+  <!-- Notes, payment details (left) and totals (right) -->
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;"><tr>
+    <td style="vertical-align:top;width:56%;padding-right:26px;">
+      <div style="font-weight:700;color:${navy};font-size:12.5px;">NOTES / TERMS</div>
+      ${underline}
+      <div style="border:1px solid ${line};border-radius:5px;padding:11px 14px;font-size:11.5px;margin-bottom:14px;">Please use the invoice number as the payment reference.</div>
+      <div style="font-weight:700;color:${navy};font-size:12.5px;">PAYMENT DETAILS</div>
+      ${underline}
+      <div style="border:1px solid ${line};border-radius:5px;padding:10px 14px;">
+        <table style="border-collapse:collapse;font-size:11px;">
+          <tr><td style="padding:3px 0;width:118px;color:${muted};">Bank Name</td><td style="width:14px;color:${muted};">:</td><td style="font-weight:700;">National Australia Bank</td></tr>
+          <tr><td style="padding:3px 0;color:${muted};vertical-align:top;">Account Name</td><td style="color:${muted};vertical-align:top;">:</td><td style="font-weight:700;">Unified Solution Services<br>(Bhaisaab Ent. Pty Ltd.)</td></tr>
+          <tr><td style="padding:3px 0;color:${muted};">BSB</td><td style="color:${muted};">:</td><td>083 764</td></tr>
+          <tr><td style="padding:3px 0;color:${muted};">Account Number</td><td style="color:${muted};">:</td><td>25 266 8947</td></tr>
+          <tr><td style="padding:3px 0;color:${muted};">Payment Reference</td><td style="color:${muted};">:</td><td>Invoice No.</td></tr>
         </table>
-      </td>
-    </tr>
-  </table>
+      </div>
+    </td>
+    <td style="vertical-align:top;">
+      <table style="border-collapse:collapse;width:100%;font-size:12.5px;margin-top:2px;">
+        <tr><td style="padding:9px 0;">Subtotal</td><td style="width:20px;color:${muted};">:</td><td style="padding:9px 0;text-align:right;border-bottom:1px solid ${line};">${money(subtotal)}</td></tr>
+        <tr><td style="padding:9px 0;">${withGST?'GST (10%)':'GST FREE'}</td><td style="color:${muted};">:</td><td style="padding:9px 0;text-align:right;border-bottom:1px solid ${line};">${money(gstAmt)}</td></tr>
+      </table>
+      <div style="margin-top:44px;border:1.5px solid ${green};background:#f2f9ef;border-radius:5px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;color:${green};font-size:13px;">TOTAL INCL. GST</span>
+        <span style="font-weight:700;color:${green};font-size:18px;">${money(total)}</span>
+      </div>
+    </td>
+  </tr></table>
 
-  <!-- BILL TO -->
-  <div style="margin-bottom:22px;">
-    <div style="font-size:10px;font-weight:900;color:${navy};letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">Bill To</div>
-    <div style="border-top:2.5px solid ${blue};width:70px;margin-bottom:10px;"></div>
-    ${isPrivate ? `
-      <div style="font-weight:800;font-size:12px;color:${navy};margin-bottom:3px;">${clientName}</div>
-      ${clientAddr?`<div style="color:#555;font-size:10.5px;">${clientAddr}</div>`:''}
-    ` : `
-      <div style="font-weight:900;font-size:13px;color:${navy};margin-bottom:2px;">${leadSource}</div>
-      <div style="font-size:10px;color:#666;font-style:italic;margin-bottom:4px;">for</div>
-      <div style="font-weight:700;font-size:11.5px;color:${navy};margin-bottom:3px;">${clientName}</div>
-      ${clientAddr?`<div style="color:#555;font-size:10.5px;">${clientAddr}</div>`:''}
-    `}
-  </div>
-
-  <!-- LINE ITEMS TABLE -->
-  <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
-    <thead>
-      <tr style="background:${navy};">
-        <th style="padding:11px 14px;text-align:left;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#fff;width:48%;">Description</th>
-        <th style="padding:11px 14px;text-align:center;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#fff;width:16%;">QTY</th>
-        <th style="padding:11px 14px;text-align:center;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#fff;width:18%;">Rate</th>
-        <th style="padding:11px 14px;text-align:right;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#fff;width:18%;">Amount</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="background:#f7f9fc;border-bottom:1px solid #e2e8f0;">
-        <td style="padding:14px 14px;vertical-align:top;">
-          <div style="font-weight:800;font-size:11.5px;color:${navy};margin-bottom:2px;">${serviceDesc}</div>
-          ${jobAddr?`<div style="font-size:10px;color:#666;margin-bottom:2px;">${jobAddr}</div>`:''}
-          ${notes?`<div style="font-size:10px;color:#888;font-style:italic;">${notes}</div>`:''}
-        </td>
-        <td style="padding:14px 14px;text-align:center;vertical-align:top;font-weight:700;font-size:11px;color:${navy};">${hours}&nbsp;hrs</td>
-        <td style="padding:14px 14px;text-align:center;vertical-align:top;color:#555;font-size:11px;">$${rateHr.toFixed(2)}/hr</td>
-        <td style="padding:14px 14px;text-align:right;vertical-align:top;font-weight:800;font-size:11.5px;color:${navy};">$${subtotal.toFixed(2)}</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!-- TOTALS (right-aligned) -->
-  <table style="border-collapse:collapse;margin-left:auto;margin-bottom:28px;min-width:290px;">
-    <tr>
-      <td style="padding:6px 16px 6px 0;color:#666;font-size:11px;text-align:left;">Subtotal</td>
-      <td style="padding:6px 0;text-align:right;font-weight:700;font-size:11px;color:#333;min-width:90px;">$${subtotal.toFixed(2)}</td>
-    </tr>
-    <tr style="border-top:1px solid #dde3ec;">
-      <td style="padding:6px 16px 6px 0;font-size:11px;text-align:left;color:${withGST?'#b45309':'#555'};">${withGST?'GST (10%)':'GST FREE'}</td>
-      <td style="padding:6px 0;text-align:right;font-weight:700;font-size:11px;color:${withGST?'#b45309':'#555'};">$${gstAmt.toFixed(2)}</td>
-    </tr>
-    <tr><td colspan="2" style="padding:4px 0;"></td></tr>
-    <tr>
-      <td colspan="2" style="padding:0;">
-        <table style="width:100%;border-collapse:collapse;background:${navy};border-radius:6px;">
-          <tr>
-            <td style="padding:13px 18px;color:#e0f0ff;font-size:9.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;">
-              ${withGST?'Total Incl. GST':'Total (GST Free)'}
-            </td>
-            <td style="padding:13px 18px;text-align:right;color:#fff;font-size:22px;font-weight:900;white-space:nowrap;">
-              $${total.toFixed(2)}
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-
-  <!-- BOTTOM: Notes + Payment Details -->
-  <table style="width:100%;border-collapse:collapse;">
-    <tr>
-      <td style="vertical-align:top;width:38%;padding-right:14px;">
-        <div style="border:1px solid #d1d9e6;border-radius:6px;padding:14px 15px;">
-          <div style="font-size:9px;font-weight:900;color:${navy};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Notes / Terms</div>
-          <div style="color:#555;font-size:10.5px;line-height:1.75;">Please use the invoice number as the payment reference.</div>
-        </div>
-      </td>
-      <td style="vertical-align:top;">
-        <div style="border:1px solid #d1d9e6;border-radius:6px;padding:14px 15px;">
-          <div style="font-size:9px;font-weight:900;color:${navy};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Payment Details</div>
-          <table style="border-collapse:collapse;width:100%;font-size:10.5px;">
-            <tr><td style="color:#888;padding:2px 12px 2px 0;white-space:nowrap;">Bank</td><td style="font-weight:700;color:${navy};padding:2px 0;">National Australia Bank</td></tr>
-            <tr><td style="color:#888;padding:3px 12px 3px 0;white-space:nowrap;vertical-align:top;">Account Name</td><td style="font-weight:700;color:${navy};padding:3px 0;">Unified Solution Services<br><span style="font-weight:400;color:#666;font-size:9.5px;">(Bhaisaab Ent. Pty Ltd.)</span></td></tr>
-            <tr><td style="color:#888;padding:2px 12px 2px 0;white-space:nowrap;">BSB</td><td style="font-weight:700;color:${navy};padding:2px 0;">083 764</td></tr>
-            <tr><td style="color:#888;padding:2px 12px 2px 0;white-space:nowrap;">Account No</td><td style="font-weight:700;color:${navy};padding:2px 0;">25 266 8947</td></tr>
-            <tr><td style="color:#888;padding:2px 12px 2px 0;white-space:nowrap;">Payment Ref</td><td style="font-weight:700;color:${teal};padding:2px 0;">Invoice No.</td></tr>
-          </table>
-        </div>
-      </td>
-    </tr>
-  </table>
-
+  <div style="margin-top:14px;height:2px;background:linear-gradient(90deg,${navy} 0 58%,${green} 58% 100%);"></div>
 </div>`;
 }
+
+// Self-check for the invoice number rule (runs once at start-up, quietly)
+(function(){
+  const saved=state.jobs; state.jobs=[{invoiceNo:'INV-010226'},{invoiceNo:'INV-010226-2'}];
+  const d=new Date(2026,1,1);
+  console.assert(invoiceNumberFor({},d)==='INV-010226-3','invoice no: third on the same day');
+  console.assert(invoiceNumberFor({invoiceNo:'INV-010226'},d)==='INV-010226','invoice no: re-generate keeps its number');
+  state.jobs=[]; console.assert(invoiceNumberFor({},d)==='INV-010226','invoice no: first of the day');
+  state.jobs=saved;
+})();
 
 function openInvoiceModal(jobId) {
   const j = state.jobs.find(x=>x.id===jobId); if(!j) return;
   const jClient = state.clients.find(c=>c.id===j.clientId);
-  // Build invoice number: INV-YYMMDD
-  const now = new Date();
-  const yy = String(now.getFullYear()).slice(2);
-  const mm = String(now.getMonth()+1).padStart(2,'0');
-  const dd = String(now.getDate()).padStart(2,'0');
-  const invNum = `INV-${yy}${mm}${dd}`;
-  let withGST = true;
+  // Already invoiced? Say so and ask before generating again
+  if(j.invoiceNo||j.status==='Invoiced'||j.status==='Paid'){
+    const when=j.invoicedAt?fmtDate(localYmd(new Date(j.invoicedAt))):'';
+    if(!confirm(`An invoice${j.invoiceNo?` (${j.invoiceNo})`:''} has already been generated for this job${when?` on ${when}`:''}.\n\nGenerate it again?`)) return;
+  }
+  const invNum = invoiceNumberFor(j);
+  let withGST = false; // GST free by default, as on the usual invoices
 
   const modalHtml = `<div class="modal-overlay" id="modal-overlay" style="align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);">
     <div class="modal" style="max-width:760px;border-radius:12px;padding:0;overflow:hidden;animation:fadeIn .2s ease;">
       <!-- Controls bar -->
       <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px;flex:1;min-width:120px;">Generate Invoice</span>
+        <span style="font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;flex:1;min-width:120px;color:var(--navy);">Generate Invoice</span>
         <span style="font-size:12px;color:var(--text2);font-weight:600;">${invNum}</span>
         <label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);">
-          <input type="checkbox" id="inv-gst-chk" checked style="width:16px;height:16px;cursor:pointer;accent-color:#0284c7;">
+          <input type="checkbox" id="inv-gst-chk" style="width:16px;height:16px;cursor:pointer;accent-color:var(--primary);">
           Include GST (10%)
         </label>
         <button id="inv-dl-btn" class="btn btn-primary btn-sm" style="gap:6px;">
@@ -5302,7 +5301,7 @@ function openInvoiceModal(jobId) {
       <!-- Invoice preview -->
       <div style="overflow-y:auto;max-height:calc(100vh - 160px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
         <div id="invoice-preview" style="box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;">
-          ${buildInvoiceHtml(j, jClient, invNum, true)}
+          ${buildInvoiceHtml(j, jClient, invNum, false)}
         </div>
       </div>
     </div>
@@ -5319,21 +5318,28 @@ function openInvoiceModal(jobId) {
     this.disabled = true;
     this.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Generating…';
     try {
-      const element = document.getElementById('inv-page');
-      // Generate PDF as blob, then download it
-      const pdfBlob = await html2pdf().set({
-        margin: [10, 10, 10, 10],
-        image: { type: 'png' },
-        html2canvas: { scale: 3, useCORS: true, logging: false, windowWidth: 796 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(element).output('blob');
+      // Render a plain copy at the top-left of the page: capturing it inside the centred,
+      // animated pop-up cut off the left side of the PDF.
+      const holder = document.createElement('div');
+      holder.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none;';
+      holder.appendChild(document.getElementById('inv-page').cloneNode(true));
+      document.body.appendChild(holder);
+      let pdfBlob;
+      try {
+        pdfBlob = await html2pdf().set({
+          margin: [10, 10, 10, 10],
+          image: { type: 'jpeg', quality: 0.95 }, // PNG made multi-MB files
+          html2canvas: { scale: 2.5, useCORS: true, logging: false, scrollX: 0, scrollY: 0 }, // windowWidth shifted the page and cut off its left edge
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(holder.firstChild).output('blob');
+      } finally { holder.remove(); }
 
-      downloadBlob(pdfBlob, `${invNum}.pdf`);
+      downloadBlob(pdfBlob, `[${invNum}] ${(j.clientName||'Invoice').replace(/[\/:*?"<>|]/g,'')}.pdf`);
 
       // Only update job status AFTER download succeeds
       const updated = {...j, status:'Invoiced', invoiceNo:invNum, invoicedAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
       await dbSet('jobs', j.id, updated);
-      toast('✅ Invoice downloaded & job marked as Invoiced');
+      toast(`✅ Invoice ${invNum} generated — job marked as Invoiced`);
       closeModal();
     } catch(err) {
       this.disabled = false;
