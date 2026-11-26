@@ -5226,7 +5226,9 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
         <div style="font-size:12px;margin-bottom:6px;">${e(descLine)}</div>
         ${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}
       </td>
-      <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${hours} Hour${hours!==1?'s':''}</td>
+      <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${jobs.length>1&&perSession!==hours
+        ?`${perSession} Hr${perSession!==1?'s':''} x ${jobs.length}<div style="font-size:11px;color:${muted};margin-top:3px;">(${hours} Hours)</div>`
+        :`${hours} Hour${hours!==1?'s':''}`}</td>
       <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${rateTxt}</td>
       <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${money(subtotal)}</td>
     </tr></tbody>
@@ -5278,7 +5280,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   const a={serviceType:'Domestic Cleaning',frequency:'Weekly',hours:'2',ratePerHour:'65',scheduledDate:'2026-08-25',clientName:'T',leadSource:'ACNA'};
   const b={...a,scheduledDate:'2026-08-18'};
   const html=buildInvoiceHtml(a,null,'INV-X',false,[a,b]);
-  console.assert(html.includes('$260.00')&&html.includes('4 Hours')&&html.includes('done on 18/08, 25/08'),'combined invoice totals');
+  console.assert(html.includes('$260.00')&&html.includes('2 Hrs x 2')&&html.includes('(4 Hours)')&&html.includes('done on 18/08, 25/08'),'combined invoice totals');
 })();
 
 function openInvoiceModal(jobId) {
@@ -5289,15 +5291,21 @@ function openInvoiceModal(jobId) {
     const when=j.invoicedAt?fmtDate(localYmd(new Date(j.invoicedAt))):'';
     if(!confirm(`An invoice${j.invoiceNo?` (${j.invoiceNo})`:''} has already been generated for this job${when?` on ${when}`:''}.\n\nGenerate it again?`)) return;
   }
-  // Finished package: one invoice for all its completed, not-yet-invoiced sessions.
-  // Open package: this session on its own. Re-generating keeps the original group.
+  // Finished package: one invoice for every done session of the package, whatever was
+  // generated before (the package = the client's latest N done sessions, N = total cleanings).
+  // Open package: this session on its own (or the group it was invoiced with).
   const finished=!!(j.serviceFinished||jClient?.serviceFinished);
   let jobs=[j];
-  if(j.invoiceNo) jobs=state.jobs.filter(x=>x.invoiceNo===j.invoiceNo);
-  else if(finished) jobs=state.jobs.filter(x=>x.clientId===j.clientId&&x.status==='Completed'&&!x.invoiceNo);
+  if(finished){
+    const done=state.jobs.filter(x=>x.clientId===j.clientId&&DONE_STATUSES.includes(x.status))
+      .sort((a,b)=>(a.scheduledDate||'').localeCompare(b.scheduledDate||''));
+    const tc=j.totalCleanings||jClient?.totalCleanings||'';
+    jobs=/^\d+$/.test(tc)?done.slice(-parseInt(tc)):done;
+  } else if(j.invoiceNo) jobs=state.jobs.filter(x=>x.invoiceNo===j.invoiceNo);
   if(!jobs.some(x=>x.id===j.id)) jobs.push(j);
   jobs.sort((a,b)=>(a.scheduledDate||'').localeCompare(b.scheduledDate||''));
-  const invNum = invoiceNumberFor(j);
+  // keep an existing number from the group (earliest), otherwise today's next number
+  const invNum = (jobs.find(x=>x.invoiceNo&&/^INV-\d{6}(-\d+)?$/.test(x.invoiceNo))||{}).invoiceNo || invoiceNumberFor(j);
   let withGST = false; // GST free by default, as on the usual invoices
 
   const modalHtml = `<div class="modal-overlay" id="modal-overlay" style="align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);">
