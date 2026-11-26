@@ -5,32 +5,34 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..500&family=Sora:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#f0f4f8;--surface:#ffffff;--surface2:#e8eff7;--border:#d8e2ee;
-  --text:#1a2535;--text2:#64748b;--text3:#9dafc5;
-  --primary:#0284c7;--primary-d:#0369a1;--primary-l:#e0f2fe;
-  --accent:#f59e0b;--accent-l:#fef3c7;
-  --danger:#ef4444;--danger-l:#fee2e2;
-  --success:#10b981;--success-l:#d1fae5;
-  --svc-cleaning:#3b82f6;--svc-lawn:#22c55e;--svc-garden:#10b981;--svc-other:#8b5cf6;
+  --bg:#eef3f7;--surface:#ffffff;--surface2:#f3f6fa;--border:#dce4ee;
+  --text:#0f1f38;--text2:#5b6b82;--text3:#94a3b8;
+  --primary:#0a6fc2;--primary-d:#085a9e;--primary-l:#e3f1fc;
+  --navy:#0a2556;--navy-fill:#0a2556;--leaf:#3f8f24;
+  --accent:#b56f05;--accent-l:#fbf1de;
+  --danger:#c2412d;--danger-l:#fbe7e3;
+  --success:#3f8f24;--success-l:#e7f3e0;
+  --svc-cleaning:#0b8fe0;--svc-lawn:#4e9f2e;--svc-garden:#2e7d4f;--svc-other:#8b5cf6;
   --src-vicinity:#f97316;--src-mable:#ec4899;--src-acna:#06b6d4;--src-private:#6366f1;
   --st-enquiry:#94a3b8;--st-enquiry-bg:#f1f5f9;
   --st-quote:#3b82f6;--st-quote-bg:#eff6ff;
-  --st-confirmed:#0284c7;--st-confirmed-bg:#e0f2fe;
-  --st-completed:#059669;--st-completed-bg:#d1fae5;
-  --st-invoiced:#d97706;--st-invoiced-bg:#fef3c7;
-  --st-paid:#10b981;--st-paid-bg:#d1fae5;
-  --radius:10px;--radius-sm:6px;
-  --shadow:0 1px 3px rgba(0,0,0,.07),0 0 0 1px var(--border);
+  --st-confirmed:#0a6fc2;--st-confirmed-bg:#e3f1fc;
+  --st-completed:#3f8f24;--st-completed-bg:#e7f3e0;
+  --st-invoiced:#b56f05;--st-invoiced-bg:#fbf1de;
+  --st-paid:#1f7a4d;--st-paid-bg:#dff1e7;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 0 0 1px var(--border);
   --shadow-md:0 4px 16px rgba(0,0,0,.1);
   --sidebar-w:220px;--bottom-h:60px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
   --text:#e2eaf4;--text2:#7a93b0;--text3:#4a607a;
-  --primary:#38bdf8;--primary-d:#0ea5e9;--primary-l:#0c2a40;
+  --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
+  --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
   --danger:#f87171;--danger-l:#2d0d0d;
-  --success:#34d399;--success-l:#062b1e;
+  --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
   --st-enquiry:#7a93b0;--st-enquiry-bg:#1e2a3d;
@@ -44,10 +46,11 @@
 :root[data-theme="dark"]{
   --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
   --text:#e2eaf4;--text2:#7a93b0;--text3:#4a607a;
-  --primary:#38bdf8;--primary-d:#0ea5e9;--primary-l:#0c2a40;
+  --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
+  --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
   --danger:#f87171;--danger-l:#2d0d0d;
-  --success:#34d399;--success-l:#062b1e;
+  --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
   --st-enquiry:#7a93b0;--st-enquiry-bg:#1e2a3d;
@@ -151,10 +154,10 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .item-list{display:flex;flex-direction:column;gap:10px;}
 .job-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;transition:box-shadow .15s;border-left:4px solid transparent;}
 .job-card:hover{box-shadow:var(--shadow-md);}
-.job-card.svc-cleaning{border-color:var(--svc-cleaning);}
-.job-card.svc-lawn{border-color:var(--svc-lawn);}
-.job-card.svc-garden{border-color:var(--svc-garden);}
-.job-card.svc-other{border-color:var(--svc-other);}
+.job-card.svc-cleaning{border-left-color:var(--svc-cleaning);}
+.job-card.svc-lawn{border-left-color:var(--svc-lawn);}
+.job-card.svc-garden{border-left-color:var(--svc-garden);}
+.job-card.svc-other{border-left-color:var(--svc-other);}
 .job-main{flex:1;min-width:0;}
 .job-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
 .job-name{font-weight:600;font-size:14.5px;color:var(--text);}
@@ -248,6 +251,8 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .empty-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
 .empty h3{font-size:15px;color:var(--text);margin-bottom:6px;}
 .empty p{font-size:13px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2);font-size:13px;}
+.empty-state svg{display:block;margin:0 auto 8px;}
 
 /* Toast */
 .toast{position:fixed;bottom:max(80px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:13.5px;font-weight:500;box-shadow:var(--shadow-md);z-index:999;white-space:nowrap;animation:fadeIn .2s ease;}
@@ -384,7 +389,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 
 /* One row per client */
 .clist .clist-row{display:grid;grid-template-columns:40px minmax(170px,1.4fr) minmax(170px,1.2fr) minmax(120px,.8fr) auto;align-items:center;gap:14px 18px;
-  padding:14px 16px;background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+  padding:14px 16px;background:transparent;box-shadow:none;border-radius:0;border:0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
 .clist .clist-row:last-child{border-bottom:none;}
 .clist .clist-row:hover{background:var(--surface2);box-shadow:none;}
 .clist .clist-row:focus-visible{outline:2px solid var(--b-blue);outline-offset:-2px;}
@@ -564,6 +569,114 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .dash-stop{flex-basis:132px;}
   .dash-figure{font-size:30px;}
 }
+/* ═══ Unified Solution Services brand theme (all tabs and forms) ═══
+   Builds on the shared components above: flat white panels with a thin border,
+   Lexend for headings and figures, navy for headings and selected states,
+   brand blue for actions, leaf green for done / paid. */
+h1,h2,h3,h4,.topbar-title,.logo-name,.modal-title,.stat-value,.cal-month-label,.day-panel-date,
+.pay-month-label,.pipe-mini-count,.prev-month-rev,.client-avatar{font-family:'Lexend','DM Sans',sans-serif;}
+h1,h2,h3,.topbar-title,.modal-title,.section-head h2,.cal-month-label,.day-panel-date,.pay-month-label{color:var(--navy);}
+.topbar-title{font-weight:600;font-size:17px;}
+.section-head h2{font-weight:600;}
+
+/* Side menu */
+.nav-item{border-radius:10px;}
+.nav-item.active{background:var(--primary-l);color:var(--navy);font-weight:600;box-shadow:inset 3px 0 0 var(--leaf);}
+.nav-item.active svg{color:var(--primary);}
+.nav-badge{background:var(--navy-fill);}
+
+/* Buttons */
+.btn{border-radius:10px;}
+.btn-primary{background:var(--primary);}
+.btn-primary:hover{background:var(--primary-d);}
+.btn-ghost{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border);}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);}
+.btn-icon{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);border-radius:9px;}
+.btn-icon:hover{background:var(--surface2);}
+.btn:focus-visible,.btn-icon:focus-visible,.chip:focus-visible,.pay-tab:focus-visible,.nav-item:focus-visible,.cal-nav-btn:focus-visible,.cal-today-btn:focus-visible,.exp-filter-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+
+/* Panels: flat, thin border */
+.card,.stat-card,.job-card,.client-card,.outstanding-card,.fee-settings,.pay-month-nav,.pipe-mini,.prev-months-box,.day-panel,.pay-table-wrap{box-shadow:none;border:1px solid var(--border);border-radius:14px;}
+.job-card{border-left-width:4px;}
+.job-card:hover,.client-card:hover{box-shadow:none;background:var(--surface2);}
+.exp-row{border-radius:12px;}
+.exp-row:hover{box-shadow:none;background:var(--surface2);}
+
+/* Stat tiles: sentence-case labels, navy figures */
+.stat-label{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;}
+.stat-value{font-weight:600;color:var(--navy);letter-spacing:-.01em;}
+.stat-card.highlight-green .stat-value{color:var(--success);}
+.stat-card.highlight-red .stat-value{color:var(--danger);}
+.stat-card.highlight-amber .stat-value{color:var(--accent);}
+.pipe-mini-label,.prev-months-title{text-transform:none;letter-spacing:0;font-size:12.5px;}
+
+/* Filter chips */
+.chip,.exp-filter-chip{border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text2);}
+.chip.active,.exp-filter-chip.active{background:var(--navy-fill);border-color:var(--navy-fill);color:#fff;}
+.chip:hover:not(.active),.exp-filter-chip:hover:not(.active){border-color:var(--primary);color:var(--primary);}
+.job-group-hd{border-bottom-color:var(--border);}
+
+/* Search */
+.search-bar{border-radius:10px;}
+.search-bar:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent);}
+
+/* Forms and pop-up windows */
+.modal-overlay{background:rgba(10,37,86,.45);}
+.modal-overlay.center .modal{border-radius:18px;padding:26px 28px;}
+.modal{border-radius:22px 22px 0 0;}
+.modal-header{padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+.modal-title{font-size:19px;font-weight:600;letter-spacing:-.01em;}
+.modal-close{background:var(--surface2);}
+.modal-close:hover{background:var(--border);color:var(--text);}
+.form-grid{gap:14px 16px;}
+.form-label{font-weight:600;color:var(--text2);letter-spacing:0;font-size:12.5px;}
+.form-input{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;transition:border-color .15s,box-shadow .15s;}
+.form-input:hover{border-color:color-mix(in srgb,var(--primary) 35%,var(--border));}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent);}
+select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b82' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;padding-right:32px;}
+.form-actions{border-top-color:var(--border);}
+.checkbox-label input[type=checkbox],input[type=radio]{accent-color:var(--primary);}
+
+/* Calendar */
+.cal-header{border-radius:14px 14px 0 0;}
+.cal-grid{border-radius:0 0 14px 14px;box-shadow:none;}
+.cal-wd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;background:var(--surface2);}
+.cal-wd:first-child,.cal-wd:nth-child(7){color:var(--text2);}
+.cal-nav-btn:hover{background:var(--navy-fill);border-color:var(--navy-fill);}
+.cal-day.today{background:var(--primary-l);}
+.cal-day.today .cal-daynum{background:var(--navy-fill);}
+.cal-day.selected{background:color-mix(in srgb,var(--primary) 10%,transparent);box-shadow:inset 0 0 0 2px var(--primary);}
+.cal-job-pill{border-radius:5px;}
+.cal-today-btn:hover{border-color:var(--primary);color:var(--primary);}
+
+/* Payments */
+.pay-month-nav{padding:12px 16px;}
+.pay-tabs{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;}
+.pay-tab{border-radius:9px;color:var(--text2);}
+.pay-tab:hover:not(.active){color:var(--text);background:var(--surface2);}
+.pay-tab.active{background:var(--navy-fill);color:#fff;box-shadow:none;}
+.pay-table th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;}
+.pay-table .amount.green{color:var(--success);}
+.outstanding-header{background:var(--surface);font-family:'Lexend','DM Sans',sans-serif;font-weight:600;color:var(--navy);}
+.fee-settings-title{font-weight:600;}
+.fee-type-select,.fee-val-input,.fee-platform-input{border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+
+/* Maintenance: card titles */
+.settings-page > .card > div:first-child{font-family:'Lexend','DM Sans',sans-serif;font-weight:600 !important;color:var(--navy);font-size:15.5px !important;}
+
+/* Notices */
+.alert-strip{background:var(--accent-l);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;color:var(--text);}
+.empty h3{font-family:'Lexend','DM Sans',sans-serif;color:var(--navy);font-weight:600;}
+.toast{background:var(--navy-fill);color:#fff;}
+:root[data-theme="dark"] .toast{background:#e2eaf4;color:#0e1420;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:#e2eaf4;color:#0e1420;}}
+
+/* Phone */
+@media(max-width:700px){
+  .bottom-nav-item.active{color:var(--navy);}
+  .bottom-nav-item.active svg{color:var(--primary);}
+  .modal-overlay.center .modal{border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom,0px));}
+}
 </style>
 
 <!-- App shell -->
@@ -701,7 +814,7 @@ const DEFAULT_TAGS = ['Recommitted','2nd Engagement','Returned Client','VIP','Re
 const SVC_CLASS = {'Domestic Cleaning':'svc-cleaning','Lawn Mowing & Maintenance':'svc-lawn','Gardening':'svc-garden','Other':'svc-other'};
 const SRC_CLASS = {'Care Vicinity':'src-vicinity','Mable':'src-mable','ACNA':'src-acna','Private':'src-private'};
 const ST_CLASS  = {Enquiry:'st-enquiry',Quote:'st-quote','To Do':'st-confirmed',Completed:'st-completed',Invoiced:'st-invoiced',Paid:'st-paid'};
-const SVC_DOT_COLOR = {'Domestic Cleaning':'#3b82f6','Lawn Mowing & Maintenance':'#22c55e','Gardening':'#10b981','Other':'#8b5cf6'};
+const SVC_DOT_COLOR = {'Domestic Cleaning':'#0a6fc2','Lawn Mowing & Maintenance':'#3f8f24','Gardening':'#2e7d4f','Other':'#6d4fc2'};
 const SRC_COLOR = {'Care Vicinity':'var(--src-vicinity)','Mable':'var(--src-mable)','ACNA':'var(--src-acna)','Private':'var(--src-private)'};
 
 /* ─── State ─── */
@@ -1859,7 +1972,7 @@ function renderSettings() {
   const sources=getSources();
   const defFreq=state.defaultFrequency||'One-off';
   const defFreqDays=state.defaultFrequencyDays||7;
-  return `<div style="max-width:640px;margin:0 auto;padding:8px 0 80px;">
+  return `<div class="settings-page" style="max-width:640px;margin:0 auto;padding:8px 0 80px;">
     <p style="color:var(--text2);font-size:13px;margin:0 0 24px;">Manage lookup values used throughout the CRM. Changes take effect immediately.</p>
 
     <!-- Defaults -->
@@ -2717,29 +2830,29 @@ function renderAssets(){
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     <input id="asset-search" placeholder="Search assets…" value="${q}">
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:0 16px 12px;">
-    <div class="stat-card" style="border-top:3px solid var(--primary);">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:12px 0;">
+    <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="width:32px;height:32px;border-radius:8px;background:var(--primary-l,#e8f0fe);display:flex;align-items:center;justify-content:center;font-size:16px;">⚙️</div>
         <div class="stat-label" style="margin-bottom:0;">Active Assets</div>
       </div>
       <div class="stat-value" style="color:var(--primary);">${totalAssets}</div>
     </div>
-    <div class="stat-card" style="border-top:3px solid var(--success);">
+    <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="width:32px;height:32px;border-radius:8px;background:var(--success-l);display:flex;align-items:center;justify-content:center;font-size:16px;">💰</div>
         <div class="stat-label" style="margin-bottom:0;">Total Cost</div>
       </div>
       <div class="stat-value" style="color:var(--success);">$${totalCost.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0})}</div>
     </div>
-    <div class="stat-card" style="border-top:3px solid ${needService?'var(--danger)':'var(--text3)'};">
+    <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="width:32px;height:32px;border-radius:8px;background:${needService?'#fde8e8':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">⚠️</div>
         <div class="stat-label" style="margin-bottom:0;">Service Overdue</div>
       </div>
       <div class="stat-value" style="color:${needService?'var(--danger)':'var(--text2)'};">${needService}</div>
     </div>
-    <div class="stat-card" style="border-top:3px solid ${dueSoon?'var(--accent)':'var(--text3)'};">
+    <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="width:32px;height:32px;border-radius:8px;background:${dueSoon?'var(--accent-l)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">🔔</div>
         <div class="stat-label" style="margin-bottom:0;">Due in 14 Days</div>
@@ -2747,8 +2860,8 @@ function renderAssets(){
       <div class="stat-value" style="color:${dueSoon?'var(--accent)':'var(--text2)'};">${dueSoon}</div>
     </div>
   </div>
-  <div style="padding:0 16px 4px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${catChips}</div></div>
-  <div style="padding:4px 16px 8px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${statusChips}</div></div>
+  <div style="padding:0 0 4px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${catChips}</div></div>
+  <div style="padding:4px 0 8px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${statusChips}</div></div>
   <div class="item-list">${cards}</div>`;
 }
 
@@ -2892,7 +3005,7 @@ function renderExpenses() {
       e.receiptUrl?`<img class="exp-receipt-thumb" src="${esc(e.receiptUrl)}" alt="Receipt" data-viewreceipt="${esc(e.receiptUrl)}" title="Click to view full receipt" style="cursor:zoom-in;">`:
       `<span style="width:34px;height:34px;border-radius:6px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" data-addreceipt="${esc(e.id)}" title="Attach receipt"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>`;
     return `<div class="exp-row" data-expid="${esc(e.id)}">
-      <div class="exp-date">${e.date||'—'}</div>
+      <div class="exp-date">${e.date?fmtDate(e.date):'—'}</div>
       ${expCatBadgeHtml(e.category||'Other')}
       <div class="exp-desc">${esc(e.description||'')}</div>
       <div class="exp-amount">-${fmtAUD(parseFloat(e.amount)||0)}</div>
