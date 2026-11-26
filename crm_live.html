@@ -1880,6 +1880,7 @@ function renderClients() {
         <input id="client-search" placeholder="Search by name, phone, email or address" aria-label="Search clients" value="${esc(state.clientSearch)}">
       </div>
       <p class="clist-summary">${q?`${active.length} of ${activeTotal} active clients match`:`${activeTotal} active client${activeTotal!==1?'s':''}`}${archivedCount?`, ${archivedCount} archived`:''}</p>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openPastClientModal()" title="Add a client whose visits are already done">+ Past client (work done)</button>
     </div>
     ${active.length===0&&!state.clientSearch?`<div class="clist-empty"><strong>No active clients yet.</strong> Use “Add Client” at the top, or Import to read them from a screenshot.</div>`:
     active.length===0?`<div class="clist-empty"><strong>No clients match “${esc(state.clientSearch)}”.</strong> Try part of a name, a phone number or a suburb.</div>`:`
@@ -4897,6 +4898,134 @@ Rules:
 
 /* ─── CLIENT MODAL ─── */
 
+
+/* ─── Past client: create a client and all their finished sessions in one go ─── */
+
+// Read typed dates like "27/10, 05/11/2026, 2026-11-12". No year → this year, or last
+// year if that date is still to come (this form is for work already done).
+function parsePastDates(text, todayStr=today()){
+  const dates=[], bad=[];
+  for(const tok of String(text||'').split(/[\s,;]+/).filter(Boolean)){
+    let d=null, m=null, y=null, r;
+    if((r=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(tok))) [y,m,d]=[+r[1],+r[2],+r[3]];
+    else if((r=/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2}|\d{4}))?$/.exec(tok))){ d=+r[1]; m=+r[2]; y=r[3]?(r[3].length===2?2000+ +r[3]:+r[3]):null; }
+    if(!d||!m||m>12||d>31){ bad.push(tok); continue; }
+    if(!y){ y=+todayStr.slice(0,4); if(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`>todayStr) y--; }
+    const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const check=new Date(iso+'T00:00:00');
+    if(isNaN(check)||check.getDate()!==d){ bad.push(tok); continue; } // e.g. 31/02
+    dates.push(iso);
+  }
+  return {dates:[...new Set(dates)].sort(), bad};
+}
+(function(){ // self-check
+  const r=parsePastDates('27/10, 05/11/2026 2026-11-12; 31/02 x','2026-11-26');
+  console.assert(r.dates.join()==='2026-10-27,2026-11-05,2026-11-12'&&r.bad.join()==='31/02,x','parsePastDates');
+  console.assert(parsePastDates('20/12','2026-11-26').dates[0]==='2025-12-20','parsePastDates: future day → last year');
+})();
+
+function openPastClientModal(){
+  const sources=getSources();
+  const opts=(list,sel)=>list.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+  openModal(`<div class="modal-overlay center" id="modal-overlay">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header"><span class="modal-title">Past client — work already done</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <p style="margin:-6px 0 16px;font-size:13px;color:var(--text2);">Creates the client and every visit in one go, with the package marked finished.</p>
+      <form id="past-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group full"><label class="form-label">Client name *</label><input class="form-input" name="name" required></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" name="phone"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" name="email" type="email"></div>
+          <div class="form-group full"><label class="form-label">Address</label><input class="form-input" name="address" placeholder="e.g. 726 Woomera Ave, Red Cliffs VIC 3496"></div>
+          <div class="form-group"><label class="form-label">Lead source</label><select class="form-input" name="leadSource">${opts(sources,sources[0])}</select></div>
+          <div class="form-group"><label class="form-label">Service</label><select class="form-input" name="serviceType">${opts(state.serviceTypes,state.serviceTypes[0])}</select></div>
+          <div class="form-group"><label class="form-label">Hours per visit *</label><input class="form-input" name="hours" type="number" min="0.25" step="0.25" required value="${esc(state.defaultHours||2)}"></div>
+          <div class="form-group"><label class="form-label">Rate per hour ($) *</label><input class="form-input" name="rate" type="number" min="0" step="0.01" required value="${esc(state.defaultRatePerHour||'')}"></div>
+          <div class="form-group"><label class="form-label">Contractor (if used)</label><input class="form-input" name="contractor" list="past-contractors"><datalist id="past-contractors">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div class="form-group"><label class="form-label">Status of all visits</label><select class="form-input" name="status">${opts(['Completed','Invoiced','Paid'],'Completed')}</select></div>
+
+          <div class="form-group full" style="padding:12px 14px;background:var(--surface2);border-radius:10px;">
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;">
+              <label class="checkbox-label"><input type="radio" name="mode" value="regular" checked> Regular visits</label>
+              <label class="checkbox-label"><input type="radio" name="mode" value="list"> Type the dates</label>
+            </div>
+            <div id="past-regular" class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+              <div class="form-group"><label class="form-label">First visit</label><input class="form-input" name="first" type="date" max="${today()}"></div>
+              <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="count" type="number" min="1" max="60" value="4"></div>
+              <div class="form-group"><label class="form-label">How often</label><select class="form-input" name="frequency">${opts(['Weekly','Fortnightly','Monthly'],'Weekly')}</select></div>
+            </div>
+            <div id="past-list" class="form-group" hidden>
+              <label class="form-label">Visit dates</label>
+              <input class="form-input" name="dates" placeholder="e.g. 27/10, 05/11, 12/11">
+              <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
+                <label class="form-label" style="margin:0;">Frequency shown on invoice</label>
+                <select class="form-input" name="listFrequency" style="max-width:160px;">${opts(['One-off','Weekly','Fortnightly','Monthly'],'Weekly')}</select>
+              </div>
+            </div>
+            <div id="past-preview" style="margin-top:10px;font-size:12.5px;color:var(--text2);" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="form-actions"><span></span><div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create client and visits</button></div></div>
+      </form>
+    </div></div>`);
+
+  const f=document.getElementById('past-form');
+  const val=n=>f.querySelector(`[name=${n}]`).value;
+  const mode=()=>f.querySelector('[name=mode]:checked').value;
+  function plan(){ // dates + frequency from the form, plus any problem
+    if(mode()==='regular'){
+      const first=val('first'), n=Math.min(60,parseInt(val('count'))||0), freq=val('frequency');
+      if(!first) return {dates:[],freq,problem:'Pick the first visit date.'};
+      const days={'Weekly':7,'Fortnightly':14,'Monthly':28}[freq];
+      const dates=[...Array(n)].map((_,i)=>addDays(first,days*i));
+      return {dates,freq,problem:dates.some(d=>d>today())?'Some visits would fall after today — check the first date or number of visits.':''};
+    }
+    const r=parsePastDates(val('dates'));
+    return {dates:r.dates,freq:val('listFrequency'),problem:r.bad.length?`Can't read: ${r.bad.join(', ')} — use day/month, e.g. 27/10`:(r.dates.length?'':'Type at least one date.')};
+  }
+  function preview(){
+    f.querySelector('#past-regular').hidden=mode()!=='regular';
+    f.querySelector('#past-list').hidden=mode()!=='list';
+    const p=plan(), h=parseFloat(val('hours'))||0, rate=parseFloat(val('rate'))||0;
+    const total=Math.round(p.dates.length*h*rate*100)/100;
+    f.querySelector('#past-preview').innerHTML=p.dates.length
+      ?`<strong style="color:var(--text);">${p.dates.length} visit${p.dates.length!==1?'s':''}:</strong> ${p.dates.map(d=>fmtDate(d)).join(', ')}<br>${h} hrs × ${p.dates.length} × $${rate} = <strong style="color:var(--text);">${fmtAUD(total)}</strong>${p.problem?`<div style="color:var(--danger);margin-top:4px;">${esc(p.problem)}</div>`:''}`
+      :(p.problem?`<span style="color:var(--danger);">${esc(p.problem)}</span>`:'');
+  }
+  f.addEventListener('input',preview); f.addEventListener('change',preview); preview();
+
+  f.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const p=plan();
+    if(p.problem||!p.dates.length){ preview(); toast('⚠️ '+(p.problem||'Add the visit dates')); return; }
+    const name=val('name').trim(), hours=val('hours'), rate=val('rate'), svc=val('serviceType'), src=val('leadSource');
+    const contractor=val('contractor').trim(), status=val('status'), n=String(p.dates.length), now=new Date().toISOString();
+    const cRate=contractorRateFor(contractor);
+    const btn=f.querySelector('[type=submit]'); btn.disabled=true; btn.textContent='Creating…';
+    try {
+      const client={id:uid(), name, phone:val('phone').trim(), email:val('email').trim(), address:val('address').trim(),
+        leadSource:src, serviceTypes:[svc], frequency:p.freq, frequencyDays:null, defaultHours:hours, ratePerHour:rate,
+        totalCleanings:n, serviceFinished:true, contractorName:contractor, notes:'Added as a past client (work already done).',
+        tag:'', archived:false, createdAt:now, updatedAt:now};
+      await dbSet('clients',client.id,client);
+      let lastId=null;
+      for(const d of p.dates){
+        const job={id:uid(), clientId:client.id, clientName:name, serviceType:svc, leadSource:src,
+          scheduledDate:d, scheduledTime:'', nextJobDate:'', frequency:p.freq, frequencyDays:null, status,
+          totalCleanings:n, hours, ratePerHour:rate, address:client.address, notes:'', serviceFinished:true,
+          contractorName:contractor, contractorDue:contractor&&cRate?(Math.round(cRate*parseFloat(hours)*100)/100).toFixed(2):'',
+          createdAt:now, updatedAt:now};
+        await dbSet('jobs',job.id,job);
+        lastId=job.id;
+      }
+      toast(`✓ ${name} added with ${p.dates.length} finished visit${p.dates.length!==1?'s':''}`);
+      closeModal();
+      if(status==='Completed'&&confirm(`Generate the combined invoice for ${name} now?`)) setTimeout(()=>openInvoiceModal(lastId),600);
+    } catch(err){ btn.disabled=false; btn.textContent='Create client and visits'; toast('Error: '+err.message); }
+  });
+}
 
 // opts.afterSave(client): run instead of the usual "add a job?" prompt after saving
 // opts.onCancel(): run if the form is closed without saving
