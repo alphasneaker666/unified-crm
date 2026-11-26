@@ -5140,11 +5140,12 @@ function invoiceNumberFor(j, date=new Date()){
   return `${base}-${n}`;
 }
 
-function buildInvoiceHtml(j, jClient, invNum, withGST) {
+// jobs: every session on this invoice (one job, or all finished sessions of a package)
+function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const hours=parseFloat(j.hours)||0;
-  const rateHr=parseFloat(j.ratePerHour)||0;
-  const subtotal=Math.round(hours*rateHr*100)/100;
+  const hours=jobs.reduce((s,x)=>s+(parseFloat(x.hours)||0),0);
+  const subtotal=Math.round(jobs.reduce((s,x)=>s+(parseFloat(x.hours)||0)*(parseFloat(x.ratePerHour)||0),0)*100)/100;
+  const rateHr=hours?Math.round(subtotal/hours*100)/100:(parseFloat(j.ratePerHour)||0);
   const gstAmt=withGST?Math.round(subtotal*10)/100:0;
   const total=Math.round((subtotal+gstAmt)*100)/100;
   const money=n=>'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -5162,8 +5163,12 @@ function buildInvoiceHtml(j, jClient, invNum, withGST) {
   const svcShort={'Domestic Cleaning':'Cleaning','Lawn Mowing & Maintenance':'Lawn mowing'}[svc]||svc;
   const svcLower=svcShort.toLowerCase();
   const freq=j.frequency&&j.frequency!=='One-off'&&j.frequency!=='Custom'?j.frequency+' ':'';
-  const doneOn=j.scheduledDate?` done on ${j.scheduledDate.slice(8,10)}/${j.scheduledDate.slice(5,7)}`:'';
-  const descLine=`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${hours} hour${hours!==1?'s':''}${doneOn}`;
+  const dates=jobs.map(x=>x.scheduledDate).filter(Boolean).sort().map(d=>`${d.slice(8,10)}/${d.slice(5,7)}`);
+  const doneOn=dates.length?` done on ${dates.join(', ')}`:'';
+  // hours per session when every session is the same length, otherwise the total
+  const each=jobs.map(x=>parseFloat(x.hours)||0);
+  const perSession=each.every(h=>h===each[0])?each[0]:hours;
+  const descLine=`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${perSession} hour${perSession!==1?'s':''}${doneOn}`;
   const tasks=invoiceTasksFor(svc);
   const navy='#0a2f6b', green='#3f9a2f', ink='#222', muted='#555', line='#cfd8e3';
   const lbl='color:'+muted+';padding:6px 0;font-size:12px;';
@@ -5269,6 +5274,11 @@ function buildInvoiceHtml(j, jClient, invNum, withGST) {
   console.assert(invoiceNumberFor({invoiceNo:'INV-010226'},d)==='INV-010226','invoice no: re-generate keeps its number');
   state.jobs=[]; console.assert(invoiceNumberFor({},d)==='INV-010226','invoice no: first of the day');
   state.jobs=saved;
+  // combined invoice: amounts add up per session, dates listed in order
+  const a={serviceType:'Domestic Cleaning',frequency:'Weekly',hours:'2',ratePerHour:'65',scheduledDate:'2026-08-25',clientName:'T',leadSource:'ACNA'};
+  const b={...a,scheduledDate:'2026-08-18'};
+  const html=buildInvoiceHtml(a,null,'INV-X',false,[a,b]);
+  console.assert(html.includes('$260.00')&&html.includes('4 Hours')&&html.includes('done on 18/08, 25/08'),'combined invoice totals');
 })();
 
 function openInvoiceModal(jobId) {
@@ -5279,6 +5289,14 @@ function openInvoiceModal(jobId) {
     const when=j.invoicedAt?fmtDate(localYmd(new Date(j.invoicedAt))):'';
     if(!confirm(`An invoice${j.invoiceNo?` (${j.invoiceNo})`:''} has already been generated for this job${when?` on ${when}`:''}.\n\nGenerate it again?`)) return;
   }
+  // Finished package: one invoice for all its completed, not-yet-invoiced sessions.
+  // Open package: this session on its own. Re-generating keeps the original group.
+  const finished=!!(j.serviceFinished||jClient?.serviceFinished);
+  let jobs=[j];
+  if(j.invoiceNo) jobs=state.jobs.filter(x=>x.invoiceNo===j.invoiceNo);
+  else if(finished) jobs=state.jobs.filter(x=>x.clientId===j.clientId&&x.status==='Completed'&&!x.invoiceNo);
+  if(!jobs.some(x=>x.id===j.id)) jobs.push(j);
+  jobs.sort((a,b)=>(a.scheduledDate||'').localeCompare(b.scheduledDate||''));
   const invNum = invoiceNumberFor(j);
   let withGST = false; // GST free by default, as on the usual invoices
 
@@ -5287,7 +5305,7 @@ function openInvoiceModal(jobId) {
       <!-- Controls bar -->
       <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <span style="font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;flex:1;min-width:120px;color:var(--navy);">Generate Invoice</span>
-        <span style="font-size:12px;color:var(--text2);font-weight:600;">${invNum}</span>
+        <span style="font-size:12px;color:var(--text2);font-weight:600;">${invNum}${jobs.length>1?` · ${jobs.length} sessions combined`:""}</span>
         <label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);">
           <input type="checkbox" id="inv-gst-chk" style="width:16px;height:16px;cursor:pointer;accent-color:var(--primary);">
           Include GST (10%)
@@ -5301,7 +5319,7 @@ function openInvoiceModal(jobId) {
       <!-- Invoice preview -->
       <div style="overflow-y:auto;max-height:calc(100vh - 160px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
         <div id="invoice-preview" style="box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;">
-          ${buildInvoiceHtml(j, jClient, invNum, false)}
+          ${buildInvoiceHtml(j, jClient, invNum, false, jobs)}
         </div>
       </div>
     </div>
@@ -5311,7 +5329,7 @@ function openInvoiceModal(jobId) {
 
   document.getElementById('inv-gst-chk').addEventListener('change', function() {
     withGST = this.checked;
-    document.getElementById('invoice-preview').innerHTML = buildInvoiceHtml(j, jClient, invNum, withGST);
+    document.getElementById('invoice-preview').innerHTML = buildInvoiceHtml(j, jClient, invNum, withGST, jobs);
   });
 
   document.getElementById('inv-dl-btn').addEventListener('click', async function() {
@@ -5337,9 +5355,12 @@ function openInvoiceModal(jobId) {
       downloadBlob(pdfBlob, `[${invNum}] ${(j.clientName||'Invoice').replace(/[\/:*?"<>|]/g,'')}.pdf`);
 
       // Only update job status AFTER download succeeds
-      const updated = {...j, status:'Invoiced', invoiceNo:invNum, invoicedAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
-      await dbSet('jobs', j.id, updated);
-      toast(`✅ Invoice ${invNum} generated — job marked as Invoiced`);
+      for (const x of jobs) {
+        const cur = state.jobs.find(y=>y.id===x.id) || x;
+        // a job already Paid stays Paid when its invoice is re-generated
+        await dbSet('jobs', cur.id, {...cur, status: cur.status==='Paid'?'Paid':'Invoiced', invoiceNo:invNum, invoicedAt:cur.invoicedAt||new Date().toISOString(), updatedAt:new Date().toISOString()});
+      }
+      toast(`✅ Invoice ${invNum} generated — ${jobs.length>1?`${jobs.length} sessions`:'job'} marked as Invoiced`);
       closeModal();
     } catch(err) {
       this.disabled = false;
