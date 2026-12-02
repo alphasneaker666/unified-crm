@@ -4987,7 +4987,7 @@ function openPastClientModal(){
   openModal(`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:620px;">
       <div class="modal-header"><span class="modal-title">Past client — work already done</span><button class="modal-close" onclick="closeModal()">✕</button></div>
-      <p style="margin:-6px 0 16px;font-size:13px;color:var(--text2);">Creates the client and every visit in one go, with the package marked finished.</p>
+      <p style="margin:-6px 0 16px;font-size:13px;color:var(--text2);">Creates the client and every visit in one go. The package is marked finished, unless you tick <strong>Still ongoing</strong>.</p>
       <form id="past-form" autocomplete="off">
         <div class="form-grid">
           <div class="form-group full"><label class="form-label">Client name *</label><input class="form-input" name="name" required></div>
@@ -5000,6 +5000,10 @@ function openPastClientModal(){
           <div class="form-group"><label class="form-label">Rate per hour ($) *</label><input class="form-input" name="rate" type="number" min="0" step="0.01" required value="${esc(state.defaultRatePerHour||'')}"></div>
           <div class="form-group"><label class="form-label">Contractor (if used)</label><input class="form-input" name="contractor" list="past-contractors"><datalist id="past-contractors">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
           <div class="form-group"><label class="form-label">Status of all visits</label><select class="form-input" name="status">${opts(['Completed','Invoiced','Paid'],'Completed')}</select></div>
+          <div class="form-group full" style="padding:10px 14px;border:1px solid var(--border);border-radius:10px;">
+            <label class="checkbox-label"><input type="checkbox" name="ongoing"> <strong>Still ongoing</strong> — client continues; book the next visit and keep it going</label>
+            <div id="past-next-wrap" style="margin-top:8px;display:none;align-items:center;gap:8px;flex-wrap:wrap;"><label class="form-label" style="margin:0;">Usual visit time</label><input class="form-input" name="nextTime" type="time" style="max-width:140px;"></div>
+          </div>
           <div class="form-group full" id="past-work-wrap" hidden><label class="form-label">Work done (printed on the invoice) *</label><textarea class="form-input" name="work" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out, green waste removed."></textarea></div>
 
           <div class="form-group full" style="padding:12px 14px;background:var(--surface2);border-radius:10px;">
@@ -5047,6 +5051,7 @@ function openPastClientModal(){
     f.querySelector('#past-regular').hidden=mode()!=='regular';
     f.querySelector('#past-list').hidden=mode()!=='list';
     f.querySelector('#past-work-wrap').hidden=!/^other$/i.test(val('serviceType')); // other services have no standard task list
+    f.querySelector('#past-next-wrap').style.display=f.querySelector('[name=ongoing]').checked?'flex':'none';
     const p=plan(), h=parseFloat(val('hours'))||0, rate=parseFloat(val('rate'))||0;
     const total=Math.round(p.dates.length*h*rate*100)/100;
     f.querySelector('#past-preview').innerHTML=p.dates.length
@@ -5062,28 +5067,38 @@ function openPastClientModal(){
     const work=/^other$/i.test(val('serviceType'))?val('work').trim():'';
     if(/^other$/i.test(val('serviceType'))&&!work){ toast('⚠️ Describe the work done — it goes on the invoice'); f.querySelector('[name=work]').focus(); return; }
     const name=val('name').trim(), hours=val('hours'), rate=val('rate'), svc=val('serviceType'), src=val('leadSource');
-    const contractor=val('contractor').trim(), status=val('status'), n=String(p.dates.length), now=new Date().toISOString();
+    const ongoing=f.querySelector('[name=ongoing]').checked;
+    const days=freqIntervalDays({frequency:p.freq},null);
+    if(ongoing&&!days){ toast('⚠️ An ongoing service needs a frequency (weekly, fortnightly or monthly)'); return; }
+    const contractor=val('contractor').trim(), status=val('status'), now=new Date().toISOString();
+    const n=ongoing?'Ongoing':String(p.dates.length);
     const cRate=contractorRateFor(contractor);
     const btn=f.querySelector('[type=submit]'); btn.disabled=true; btn.textContent='Creating…';
     try {
       const client={id:uid(), name, phone:val('phone').trim(), email:val('email').trim(), address:val('address').trim(),
         leadSource:src, serviceTypes:[svc], frequency:p.freq, frequencyDays:null, defaultHours:hours, ratePerHour:rate,
-        totalCleanings:n, serviceFinished:true, contractorName:contractor, notes:'Added as a past client (work already done).',
+        totalCleanings:n, serviceFinished:!ongoing, contractorName:contractor,
+        notes:ongoing?'Added as an existing client (earlier visits entered at once).':'Added as a past client (work already done).',
         tag:'', archived:false, createdAt:now, updatedAt:now};
       await dbSet('clients',client.id,client);
+      const contractorDue=contractor&&cRate?(Math.round(cRate*parseFloat(hours)*100)/100).toFixed(2):'';
+      const mkJob=(d,st,time)=>({id:uid(), clientId:client.id, clientName:name, serviceType:svc, leadSource:src,
+          scheduledDate:d, scheduledTime:time||'', nextJobDate:'', frequency:p.freq, frequencyDays:null, status:st,
+          totalCleanings:n, hours, ratePerHour:rate, address:client.address, notes:work, serviceFinished:!ongoing,
+          contractorName:contractor, contractorDue, createdAt:now, updatedAt:now});
       let lastId=null;
-      for(const d of p.dates){
-        const job={id:uid(), clientId:client.id, clientName:name, serviceType:svc, leadSource:src,
-          scheduledDate:d, scheduledTime:'', nextJobDate:'', frequency:p.freq, frequencyDays:null, status,
-          totalCleanings:n, hours, ratePerHour:rate, address:client.address, notes:work, serviceFinished:true,
-          contractorName:contractor, contractorDue:contractor&&cRate?(Math.round(cRate*parseFloat(hours)*100)/100).toFixed(2):'',
-          createdAt:now, updatedAt:now};
-        await dbSet('jobs',job.id,job);
-        lastId=job.id;
+      for(const d of p.dates){ const job=mkJob(d,status); await dbSet('jobs',job.id,job); lastId=job.id; }
+      // Ongoing: book the next visit (first date at or after today on the same schedule)
+      let next=null;
+      if(ongoing){
+        next=addDays(p.dates[p.dates.length-1],days);
+        while(next<today()) next=addDays(next,days);
+        const nj=mkJob(next,'To Do',val('nextTime'));
+        await dbSet('jobs',nj.id,nj);
       }
-      toast(`✓ ${name} added with ${p.dates.length} finished visit${p.dates.length!==1?'s':''}`);
+      toast(`✓ ${name} added with ${p.dates.length} past visit${p.dates.length!==1?'s':''}${next?` — next visit booked for ${fmtDate(next)}`:''}`);
       closeModal();
-      if(status==='Completed'&&confirm(`Generate the combined invoice for ${name} now?`)) setTimeout(()=>openInvoiceModal(lastId),600);
+      if(!ongoing&&status==='Completed'&&confirm(`Generate the combined invoice for ${name} now?`)) setTimeout(()=>openInvoiceModal(lastId),600);
     } catch(err){ btn.disabled=false; btn.textContent='Create client and visits'; toast('Error: '+err.message); }
   });
 }
