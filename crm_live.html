@@ -2141,7 +2141,7 @@ function tagBadgeHtml(tag) {
 }
 function clientCardHtml(c) {
   const clientJobs=state.jobs.filter(j=>j.clientId===c.id);
-  const nextJob=clientJobs.filter(j=>j.scheduledDate&&j.scheduledDate>=today()&&!['Completed','Paid'].includes(j.status)).sort((a,b)=>(a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')))[0];
+  const nextJob=clientJobs.filter(j=>j.scheduledDate&&j.scheduledDate>=today()&&!DONE_STATUSES.includes(j.status)).sort((a,b)=>(a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')))[0];
   const archivedBadge=c.archived?`<span class="clist-chip">Archived</span>`:'';
   // Package progress: one pip per session for fixed packages
   const tc=c.totalCleanings||'';
