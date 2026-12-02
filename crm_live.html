@@ -1213,11 +1213,16 @@ function srcBadgeHtml(src, extraStyle='') {
 /* ─── WHATSAPP HELPERS ─── */
 function waJobMsg(j) {
   const SVC_EMOJI={'Domestic Cleaning':'🧹','Lawn Mowing & Maintenance':'🌿','Gardening':'🌱','Other':'🔧'};
-  const freq=j.frequency&&j.frequency!=='One-off'?`🔄 Frequency: ${j.frequency}\n`:'';
+  const cl0=state.clients.find(c=>c.id===j.clientId)||{};
+  const freqTxt=j.frequency||cl0.frequency||'One-off';
+  const freq=`🔄 Frequency: ${freqTxt}\n`;
   const time=j.scheduledTime?` at ${fmtTime(j.scheduledTime)}`:'';
   const notes=j.notes?`\n📋 Notes: ${j.notes}`:'';
   const hours=j.hours?`\n⏱ Hours: ${j.hours}h`:'';
-  const total=j.totalCleanings?`\n🔢 Total Cleanings: ${/^\d+$/.test(j.totalCleanings)?j.totalCleanings+' session'+(j.totalCleanings==='1'?'':'s'):j.totalCleanings}`:'';
+  // always say how many visits: a number, Ongoing, or one-off
+  const tc=j.totalCleanings||cl0.totalCleanings||(freqTxt==='One-off'?'Once-off':'');
+  const visitWord=/clean/i.test(j.serviceType||'')?'cleaning':'visit';
+  const total=tc?`\n🔢 Total: ${/^\d+$/.test(tc)?`${tc} ${visitWord}${tc==='1'?'':'s'}`:tc==='Once-off'?`One-off (1 ${visitWord})`:tc}`:'';
   // look up client phone
   const client=state.clients.find(c=>c.id===j.clientId)||{};
   const phone=client.phone||j.phone||'—';
