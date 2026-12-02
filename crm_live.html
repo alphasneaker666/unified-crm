@@ -2161,7 +2161,7 @@ function clientCardHtml(c) {
   const freq=c.frequency&&c.frequency!=='One-off'?c.frequency:(c.frequency||'');
   const contact=[c.phone?esc(c.phone):'',c.email?esc(c.email):''].filter(Boolean).join('<span class="clist-sep" aria-hidden="true"></span>');
   const nextHtml=nextJob
-    ?`<span class="clist-next-k">Next visit</span><strong>${fmtDate(nextJob.scheduledDate)}${nextJob.scheduledTime?`<span>${fmtTime(nextJob.scheduledTime)}</span>`:''}</strong>`
+    ?`<span class="clist-next-k">Next visit</span><strong>${nextJob.scheduledDate===today()?"Today":fmtDate(nextJob.scheduledDate)}${nextJob.scheduledTime?`<span>${fmtTime(nextJob.scheduledTime)}</span>`:''}</strong>`
     :c.serviceFinished?`<span class="clist-finished"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Package finished</span>`
     :`<span class="clist-none">No visit booked</span>`;
   return `<div class="client-card clist-row${c.archived?' is-archived':''}${c.serviceFinished?' is-finished':''}" data-editclient="${c.id}" tabindex="0" role="button" aria-label="Edit ${esc(c.name)}">
