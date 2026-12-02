@@ -402,6 +402,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .clist-contact{font-size:12.5px;color:var(--text2);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-variant-numeric:tabular-nums;}
 .clist-sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text3);margin:0 8px;}
 .clist-chip{display:inline-flex;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.clist-quote{font-size:12px;color:var(--accent);font-weight:600;margin-top:4px;}
 .clist-plan{min-width:0;display:flex;flex-direction:column;gap:6px;}
 .clist-plan-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);}
 .clist-freq{color:var(--text);font-weight:500;}
@@ -918,9 +919,10 @@ function askAddJobFor(client, jobPrefill) {
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div style="padding:4px 20px 20px;">
-        <p style="font-size:13.5px;color:var(--text2);margin:0 0 16px;">Add a job for ${esc(client.name||'this client')} now?${jobPrefill&&jobPrefill.scheduledDate?` The imported appointment (${fmtDate(jobPrefill.scheduledDate)}${jobPrefill.scheduledTime?' '+fmtTime(jobPrefill.scheduledTime):''}) will be filled in.`:''}</p>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <p style="font-size:13.5px;color:var(--text2);margin:0 0 16px;">Add a job for ${esc(client.name||'this client')} now, or send a quote first?${jobPrefill&&jobPrefill.scheduledDate?` The imported appointment (${fmtDate(jobPrefill.scheduledDate)}${jobPrefill.scheduledTime?' '+fmtTime(jobPrefill.scheduledTime):''}) will be filled in.`:''}</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Not now</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal();openQuoteModal('${client.id}')">📝 Create quote</button>
           <button type="button" class="btn btn-primary" id="ask-add-job-btn">➕ Add job</button>
         </div>
       </div>
@@ -1858,6 +1860,7 @@ ${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc)
       ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:#22a06b;':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:11px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
 
       ${(j.status==='Completed'||j.status==='Invoiced')?`<button class="btn-invoice" data-geninvoice="${j.id}" title="Generate Invoice" onclick="event.stopPropagation()">🧾 ${j.status==='Invoiced'?'Re-Invoice':'Invoice'}</button>`:''}
+      ${j.status==='Quote'&&j.clientId?`<button class="btn-invoice" title="Create a quote" onclick="event.stopPropagation();openQuoteModal('${j.clientId}','${j.id}')">📝 Quote</button>`:''}
       ${(ctx!=='invoice'&&!['Invoiced','Paid'].includes(j.status))?`<button class="btn-wa" data-wajob="${j.id}" title="Copy WhatsApp message for staff" onclick="event.stopPropagation()">
         <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.656 1.438 5.168L2 22l4.978-1.306A9.952 9.952 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 0 1-4.049-1.108l-.29-.173-2.955.775.789-2.882-.19-.3A7.969 7.969 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
       </button>`:''}
@@ -2160,6 +2163,7 @@ function clientCardHtml(c) {
     <div class="clist-who">
       <div class="clist-name">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
       <div class="clist-contact">${contact||'<span class="clist-none">No contact details</span>'}</div>
+      ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">📝 Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
       <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}<span class="clist-jobs">${clientJobs.length} job${clientJobs.length!==1?'s':''}</span></div>
@@ -2178,6 +2182,8 @@ function clientCardHtml(c) {
           <option value="__new__">+ New contractor…</option>
         </select></label>`;
     })()}
+    ${c.archived?'':`<button type="button" class="btn btn-ghost btn-sm clist-addjob" onclick="event.stopPropagation();openQuoteModal('${c.id}')" title="Create a quote for ${esc(c.name)}">Quote</button>`}
+    ${!c.archived&&c.quote&&c.quote.status!=='Accepted'?`<button type="button" class="btn btn-primary btn-sm clist-addjob" onclick="event.stopPropagation();acceptClientQuote('${c.id}')" title="Quote confirmed: create the job">Accept quote</button>`:''}
     ${c.archived?'':`<button type="button" class="btn btn-ghost btn-sm clist-addjob" data-newjobfor="${c.id}" title="Add a job for ${esc(c.name)}">+ Job</button>`}
     <button type="button" class="btn-icon clist-edit" title="Edit ${esc(c.name)}" tabindex="-1" aria-hidden="true">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -5288,7 +5294,9 @@ function invoiceNumberFor(j, date=new Date()){
 }
 
 // jobs: every session on this invoice (one job, or all finished sessions of a package)
-function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
+// doc.type="QUOTE" turns the same layout into a quote (doc.validUntil, doc.ongoing = price per visit)
+function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
+  const isQuote=doc.type==="QUOTE";
   const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const hours=jobs.reduce((s,x)=>s+(parseFloat(x.hours)||0),0);
   const subtotal=Math.round(jobs.reduce((s,x)=>s+(parseFloat(x.hours)||0)*(parseFloat(x.ratePerHour)||0),0)*100)/100;
@@ -5315,7 +5323,9 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   // hours per session when every session is the same length, otherwise the total
   const each=jobs.map(x=>parseFloat(x.hours)||0);
   const perSession=each.every(h=>h===each[0])?each[0]:hours;
-  const descLine=`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${perSession} hour${perSession!==1?'s':''}${doneOn}`;
+  const descLine=isQuote
+    ?`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} - ${perSession} hour${perSession!==1?'s':''} per visit${jobs.length>1?`, ${jobs.length} visits`:''}`
+    :`${freq?freq.charAt(0)+freq.slice(1).toLowerCase():''}${freq?svcLower:svcShort} for ${perSession} hour${perSession!==1?'s':''}${doneOn}`;
   // standard task list for the service; otherwise the work described in the job notes
   const tasks=invoiceTasksFor(svc)||(jobs.find(x=>x.notes)||{}).notes||'';
   const navy='#0a2f6b', green='#3f9a2f', ink='#222', muted='#555', line='#cfd8e3';
@@ -5335,16 +5345,16 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   <!-- Title + business (left) and invoice details (right) -->
   <table style="width:100%;border-collapse:collapse;"><tr>
     <td style="vertical-align:top;width:54%;">
-      <div style="font-size:44px;font-weight:700;color:${navy};line-height:1;letter-spacing:.5px;">INVOICE</div>
+      <div style="font-size:44px;font-weight:700;color:${navy};line-height:1;letter-spacing:.5px;">${isQuote?"QUOTE":"INVOICE"}</div>
       <div style="width:64px;height:3px;margin:9px 0 14px;background:linear-gradient(90deg,${navy} 0 55%,${green} 55% 100%);"></div>
       <div style="font-weight:700;color:${navy};font-size:12.5px;margin-bottom:3px;">UNIFIED SOLUTION SERVICES</div>
       <div style="font-size:11.5px;color:${ink};line-height:1.75;">ABN: 95 659 143 816<br>Mobile: 0493 701 387<br>Mernda VIC 3750, Australia</div>
     </td>
     <td style="vertical-align:top;">
       <table style="border-collapse:collapse;width:100%;font-size:12px;">
-        <tr><td style="${lbl}">Invoice Number</td><td style="width:16px;color:${muted};">:</td><td style="padding:6px 0;font-weight:700;border-bottom:1px solid ${line};">${e(invNum)}</td></tr>
-        <tr><td style="${lbl}">Invoice Date</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">${invDate}</td></tr>
-        <tr><td style="${lbl}">Due Date</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">Due upon receipt</td></tr>
+        <tr><td style="${lbl}">${isQuote?"Quote":"Invoice"} Number</td><td style="width:16px;color:${muted};">:</td><td style="padding:6px 0;font-weight:700;border-bottom:1px solid ${line};">${e(invNum)}</td></tr>
+        <tr><td style="${lbl}">${isQuote?"Quote":"Invoice"} Date</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">${invDate}</td></tr>
+        <tr><td style="${lbl}">${isQuote?"Valid Until":"Due Date"}</td><td style="color:${muted};">:</td><td style="padding:6px 0;border-bottom:1px solid ${line};">${isQuote?e(doc.validUntil):"Due upon receipt"}</td></tr>
       </table>
     </td>
   </tr></table>
@@ -5387,7 +5397,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
     <td style="vertical-align:top;width:56%;padding-right:26px;">
       <div style="font-weight:700;color:${navy};font-size:12.5px;">NOTES / TERMS</div>
       ${underline}
-      <div style="border:1px solid ${line};border-radius:5px;padding:11px 14px;font-size:11.5px;margin-bottom:14px;">Please use the invoice number as the payment reference.</div>
+      <div style="border:1px solid ${line};border-radius:5px;padding:11px 14px;font-size:11.5px;margin-bottom:14px;">${isQuote?`This quote is valid until ${e(doc.validUntil)}.${doc.ongoing?" The price shown is per visit.":""} Reply to accept and we will book your first visit.`:"Please use the invoice number as the payment reference."}</div>
       <div style="font-weight:700;color:${navy};font-size:12.5px;">PAYMENT DETAILS</div>
       ${underline}
       <div style="border:1px solid ${line};border-radius:5px;padding:10px 14px;">
@@ -5406,7 +5416,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
         <tr><td style="padding:9px 0;">${withGST?'GST (10%)':'GST FREE'}</td><td style="color:${muted};">:</td><td style="padding:9px 0;text-align:right;border-bottom:1px solid ${line};">${money(gstAmt)}</td></tr>
       </table>
       <div style="margin-top:44px;border:1.5px solid ${green};background:#f2f9ef;border-radius:5px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:700;color:${green};font-size:13px;">TOTAL INCL. GST</span>
+        <span style="font-weight:700;color:${green};font-size:13px;">${isQuote&&doc.ongoing?"PER VISIT INCL. GST":"TOTAL INCL. GST"}</span>
         <span style="font-weight:700;color:${green};font-size:18px;">${money(total)}</span>
       </div>
     </td>
@@ -5430,6 +5440,119 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j]) {
   const html=buildInvoiceHtml(a,null,'INV-X',false,[a,b]);
   console.assert(html.includes('$260.00')&&html.includes('2 Hrs x 2')&&html.includes('(4 Hours)')&&html.includes('done on 18/08, 25/08'),'combined invoice totals');
 })();
+
+// One-page A4 PDF of an invoice/quote page. A plain copy is rendered at the top-left:
+// capturing it inside the centred, animated pop-up cut off the left side of the PDF.
+async function pagePdfBlob(pageEl){
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:0;top:0;z-index:-1;pointer-events:none;';
+  holder.appendChild(pageEl.cloneNode(true));
+  document.body.appendChild(holder);
+  try {
+    return await html2pdf().set({
+      margin:[10,10,10,10],
+      image:{type:'jpeg',quality:0.95}, // PNG made multi-MB files
+      html2canvas:{scale:2.5,useCORS:true,logging:false,scrollX:0,scrollY:0}, // windowWidth shifted the page and cut off its left edge
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+    }).from(holder.firstChild).output('blob');
+  } finally { holder.remove(); }
+}
+
+/* ─── Quotes: priced from the client, no job needed until it is accepted ─── */
+function quoteNumberFor(client, date=new Date()){
+  const p=n=>String(n).padStart(2,'0');
+  const base=`QUO-${p(date.getDate())}${p(date.getMonth()+1)}${String(date.getFullYear()).slice(2)}`;
+  if(client&&client.quote&&client.quote.no&&client.quote.no.startsWith(base)) return client.quote.no; // same client, same day: keep it
+  const used=new Set(state.clients.map(c=>c.quote&&c.quote.no).filter(Boolean));
+  if(!used.has(base)) return base;
+  let n=2; while(used.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
+// clientId: who the quote is for; fromJobId: a job already marked "Quote" (optional)
+function openQuoteModal(clientId, fromJobId){
+  const c=state.clients.find(x=>x.id===clientId); if(!c) return;
+  const fromJob=fromJobId?state.jobs.find(x=>x.id===fromJobId):null;
+  const prev=c.quote&&c.quote.status!=='Accepted'?c.quote:null;
+  const start={
+    serviceType:fromJob?.serviceType||prev?.serviceType||(c.serviceTypes||[])[0]||state.serviceTypes[0],
+    hours:fromJob?.hours||prev?.hours||c.defaultHours||state.defaultHours||2,
+    rate:fromJob?.ratePerHour||prev?.rate||c.ratePerHour||state.defaultRatePerHour||'',
+    frequency:fromJob?.frequency||prev?.frequency||(c.frequency&&c.frequency!=='Custom'?c.frequency:'Weekly'),
+    visits:prev?.visits??(/^\d+$/.test(fromJob?.totalCleanings||c.totalCleanings||'')?(fromJob?.totalCleanings||c.totalCleanings):''),
+    notes:fromJob?.notes||prev?.notes||''
+  };
+  const quoteNo=quoteNumberFor(c);
+  const opts=(list,sel)=>list.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+  openModal(`<div class="modal-overlay" id="modal-overlay" style="align-items:center;justify-content:center;padding:16px;">
+    <div class="modal" style="max-width:780px;border-radius:14px;padding:0;overflow:hidden;">
+      <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;flex:1;color:var(--navy);">Quote for ${esc(c.name)}</span>
+        <span style="font-size:12px;color:var(--text2);font-weight:600;">${quoteNo}</span>
+        <button id="quote-dl-btn" class="btn btn-primary btn-sm">Download quote PDF</button>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <form id="quote-form" autocomplete="off" style="padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface);">
+        <div class="form-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="form-group" style="grid-column:span 2;"><label class="form-label">Service</label><select class="form-input" name="serviceType">${opts(state.serviceTypes,start.serviceType)}</select></div>
+          <div class="form-group"><label class="form-label">Hours per visit</label><input class="form-input" name="hours" type="number" min="0.25" step="0.25" value="${esc(start.hours)}"></div>
+          <div class="form-group"><label class="form-label">Rate per hour ($)</label><input class="form-input" name="rate" type="number" min="0" step="0.01" value="${esc(start.rate)}"></div>
+          <div class="form-group"><label class="form-label">How often</label><select class="form-input" name="frequency">${opts(['One-off','Weekly','Fortnightly','Monthly'],start.frequency)}</select></div>
+          <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="visits" type="number" min="1" max="60" placeholder="Ongoing" value="${esc(start.visits)}"></div>
+          <div class="form-group"><label class="form-label">Valid for (days)</label><input class="form-input" name="valid" type="number" min="1" max="90" value="14"></div>
+          <div class="form-group" style="justify-content:flex-end;"><label class="checkbox-label"><input type="checkbox" name="gst"> Include GST (10%)</label></div>
+          <div class="form-group full"><label class="form-label">Work to be done (shown for "Other" or as extra detail)</label><textarea class="form-input" name="notes" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out.">${esc(start.notes)}</textarea></div>
+        </div>
+        <p style="margin:8px 0 0;font-size:12px;color:var(--text2);">Leave "Number of visits" empty for an ongoing service: the quote then shows the price per visit.</p>
+      </form>
+      <div style="overflow-y:auto;max-height:calc(100vh - 330px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
+        <div id="quote-preview" style="box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;"></div>
+      </div>
+    </div></div>`);
+
+  const f=document.getElementById('quote-form');
+  const val=n=>f.querySelector(`[name=${n}]`).value;
+  function current(){
+    const visits=parseInt(val('visits'))||0, validDays=Math.max(1,parseInt(val('valid'))||14);
+    const vu=addDays(today(),validDays);
+    const one={clientId:c.id,clientName:c.name,leadSource:c.leadSource,address:c.address,serviceType:val('serviceType'),
+      frequency:val('frequency'),hours:val('hours'),ratePerHour:val('rate'),notes:val('notes').trim()};
+    return {one, jobs:visits>0?[...Array(visits)].map(()=>one):[one], visits, gst:f.querySelector('[name=gst]').checked,
+      doc:{type:'QUOTE',validUntil:`${vu.slice(8,10)}/${vu.slice(5,7)}/${vu.slice(0,4)}`,ongoing:!visits}, validUntilIso:vu};
+  }
+  function preview(){ const q=current(); document.getElementById('quote-preview').innerHTML=buildInvoiceHtml(q.one,c,quoteNo,q.gst,q.jobs,q.doc); }
+  f.addEventListener('input',preview); f.addEventListener('change',preview); preview();
+
+  document.getElementById('quote-dl-btn').addEventListener('click',async function(){
+    const q=current();
+    if(!(parseFloat(q.one.hours)>0)||!(parseFloat(q.one.ratePerHour)>0)){ toast('⚠️ Enter the hours and the rate per hour'); return; }
+    this.disabled=true; this.textContent='Generating…';
+    try {
+      const blob=await pagePdfBlob(document.getElementById('inv-page'));
+      downloadBlob(blob,`[${quoteNo}] ${(c.name||'Quote').replace(/[\/:*?"<>|]/g,'')}.pdf`);
+      const sub=(parseFloat(q.one.hours)||0)*(parseFloat(q.one.ratePerHour)||0)*q.jobs.length;
+      const quote={no:quoteNo, date:today(), validUntil:q.validUntilIso, serviceType:q.one.serviceType, hours:q.one.hours, rate:q.one.ratePerHour,
+        frequency:q.one.frequency, visits:q.visits||'', notes:q.one.notes, gst:q.gst, total:Math.round(sub*(q.gst?1.1:1)*100)/100,
+        perVisit:!q.visits, jobId:fromJob?.id||'', status:'Sent'};
+      const cur=state.clients.find(x=>x.id===c.id)||c;
+      await dbSet('clients',c.id,{...cur,quote,updatedAt:new Date().toISOString()});
+      toast(`✅ Quote ${quoteNo} generated — accept it from the client when confirmed`);
+      closeModal();
+    } catch(err){ this.disabled=false; this.textContent='Download quote PDF'; toast('Error generating PDF: '+(err.message||err)); }
+  });
+}
+
+// Quote confirmed: turn it into a job (or move the job already marked "Quote" to To Do)
+async function acceptClientQuote(clientId){
+  const c=state.clients.find(x=>x.id===clientId); if(!c||!c.quote) return;
+  const q=c.quote;
+  await dbSet('clients',c.id,{...c,quote:{...q,status:'Accepted',acceptedAt:new Date().toISOString()},updatedAt:new Date().toISOString()});
+  const existing=q.jobId&&state.jobs.find(x=>x.id===q.jobId);
+  const fields={serviceType:q.serviceType, hours:q.hours, ratePerHour:q.rate, frequency:q.frequency, status:'To Do',
+    totalCleanings:q.visits?String(q.visits):(q.frequency==='One-off'?'Once-off':'Ongoing'), notes:q.notes||''};
+  toast(`Quote ${q.no} accepted — set the first visit date and save the job`);
+  setTimeout(()=>existing?openJobModal({...existing,...fields}):openJobForClient(c,fields),250);
+}
 
 function openInvoiceModal(jobId) {
   const j = state.jobs.find(x=>x.id===jobId); if(!j) return;
@@ -5492,21 +5615,7 @@ function openInvoiceModal(jobId) {
     this.disabled = true;
     this.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Generating…';
     try {
-      // Render a plain copy at the top-left of the page: capturing it inside the centred,
-      // animated pop-up cut off the left side of the PDF.
-      const holder = document.createElement('div');
-      holder.style.cssText = 'position:fixed;left:0;top:0;z-index:-1;pointer-events:none;';
-      holder.appendChild(document.getElementById('inv-page').cloneNode(true));
-      document.body.appendChild(holder);
-      let pdfBlob;
-      try {
-        pdfBlob = await html2pdf().set({
-          margin: [10, 10, 10, 10],
-          image: { type: 'jpeg', quality: 0.95 }, // PNG made multi-MB files
-          html2canvas: { scale: 2.5, useCORS: true, logging: false, scrollX: 0, scrollY: 0 }, // windowWidth shifted the page and cut off its left edge
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        }).from(holder.firstChild).output('blob');
-      } finally { holder.remove(); }
+      const pdfBlob = await pagePdfBlob(document.getElementById('inv-page'));
 
       downloadBlob(pdfBlob, `[${invNum}] ${(j.clientName||'Invoice').replace(/[\/:*?"<>|]/g,'')}.pdf`);
 
