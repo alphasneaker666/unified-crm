@@ -5380,9 +5380,14 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
     </tr></thead>
     <tbody><tr style="height:170px;">
       <td style="padding:16px 14px;vertical-align:top;">
-        <div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svcShort)}${street?` - ${e(street)}`:''}</div>
+        ${isQuote&&j.notes
+          // quote: the description is exactly what was written (site address may differ from the client's)
+          ?`<div style="font-size:12px;white-space:pre-line;">${e(j.notes)}</div>`
+          :isQuote
+          ?`<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svc)}</div>${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}`
+          :`<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svcShort)}${street?` - ${e(street)}`:''}</div>
         <div style="font-size:12px;margin-bottom:6px;">${e(descLine)}</div>
-        ${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}
+        ${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}`}
       </td>
       <td style="padding:16px 8px;vertical-align:top;text-align:center;border-left:1px solid ${line};">${jobs.length>1&&perSession!==hours
         ?`${perSession} Hr${perSession!==1?'s':''} x ${jobs.length}<div style="font-size:11px;color:${muted};margin-top:3px;">(${hours} Hours)</div>`
@@ -5501,7 +5506,7 @@ function openQuoteModal(clientId, fromJobId){
           <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="visits" type="number" min="1" max="60" placeholder="Ongoing" value="${esc(start.visits)}"></div>
           <div class="form-group"><label class="form-label">Valid for (days)</label><input class="form-input" name="valid" type="number" min="1" max="90" value="14"></div>
           <div class="form-group" style="justify-content:flex-end;"><label class="checkbox-label"><input type="checkbox" name="gst"> Include GST (10%)</label></div>
-          <div class="form-group full"><label class="form-label">Work to be done (shown for "Other" or as extra detail)</label><textarea class="form-input" name="notes" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out.">${esc(start.notes)}</textarea></div>
+          <div class="form-group full"><label class="form-label">Description (printed on the quote exactly as written)</label><textarea class="form-input" name="notes" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out.">${esc(start.notes)}</textarea></div>
         </div>
         <p style="margin:8px 0 0;font-size:12px;color:var(--text2);">Leave "Number of visits" empty for an ongoing service: the quote then shows the price per visit.</p>
       </form>
