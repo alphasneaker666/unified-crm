@@ -1859,6 +1859,7 @@ function jobCardHtml(j,ctx) {
       </div>
       <div class="job-meta">
         <span class="meta-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${j.scheduledDate?fmtDate(j.scheduledDate):'No date'} ${j.scheduledTime?fmtTime(j.scheduledTime):''}</span>
+        ${(j.address||jClient?.address)?`<span class="meta-item">📍 ${esc(j.address||jClient.address)}</span>`:''}
         <span class="meta-item">${esc(j.serviceType||'')}</span>
         ${j.frequency&&j.frequency!=='One-off'?`<span class="meta-item">🔄 ${j.frequency}</span>`:''}
         ${j.hours?`<span class="meta-item">⏱ ${j.hours}h</span>`:''}
@@ -2185,6 +2186,7 @@ function clientCardHtml(c) {
     <div class="clist-who">
       <div class="clist-name">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
       <div class="clist-contact">${contact||'<span class="clist-none">No contact details</span>'}</div>
+      ${c.address?`<div class="clist-contact clist-addr">📍 ${esc(c.address)}</div>`:''}
       ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">📝 Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
