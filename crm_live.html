@@ -2165,9 +2165,9 @@ function clientCardHtml(c) {
   // Package progress: one pip per session for fixed packages
   const tc=c.totalCleanings||'';
   let plan='';
+  const done=clientJobs.filter(j=>DONE_STATUSES.includes(j.status)).length;
   if(/^\d+$/.test(tc)){
     const total=parseInt(tc);
-    const done=state.jobs.filter(j=>j.clientId===c.id&&['Completed','Paid','Invoiced'].includes(j.status)).length;
     const shown=Math.min(done,total);
     plan=`<span class="clist-track" title="${shown} of ${total} sessions done" aria-label="${shown} of ${total} sessions done">
       ${total<=12?`<span class="clist-pips">${[...Array(total)].map((_,i)=>`<i class="${i<shown?'on':''}"></i>`).join('')}</span>`
@@ -2175,7 +2175,7 @@ function clientCardHtml(c) {
       <span class="clist-track-txt">${shown>=total?`All ${total} done`:`${shown} of ${total} done`}</span>
     </span>`;
   } else if(tc){
-    plan=`<span class="clist-track"><span class="clist-track-txt">${esc(tc)}</span></span>`;
+    plan=`<span class="clist-track"><span class="clist-track-txt">${esc(tc)}${done?` · ${done} done`:''}</span></span>`;
   }
   const freq=c.frequency&&c.frequency!=='One-off'?c.frequency:(c.frequency||'');
   const contact=[c.phone?esc(c.phone):'',c.email?esc(c.email):''].filter(Boolean).join('<span class="clist-sep" aria-hidden="true"></span>');
@@ -2192,7 +2192,7 @@ function clientCardHtml(c) {
       ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">📝 Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
-      <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}<span class="clist-jobs">${clientJobs.length} job${clientJobs.length!==1?'s':''}</span></div>
+      <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}</div>
       ${plan}
     </div>
     <div class="clist-next">${nextHtml}</div>
