@@ -5386,7 +5386,6 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
   const clientName=j.clientName||jClient?.name||'';
   const address=(jClient?.address||j.address||'').trim();
   const addrLines=address.split(',').map(s=>s.trim()).filter(Boolean);
-  const street=addrLines[0]||'';
   const svc=j.serviceType||'Service';
   const svcShort={'Domestic Cleaning':'Cleaning','Lawn Mowing & Maintenance':'Lawn mowing','Other':'Services'}[svc]||svc;
   const svcLower=svcShort.toLowerCase();
@@ -5458,7 +5457,8 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
           ?`<div style="font-size:12px;white-space:pre-line;">${e(j.notes)}</div>`
           :isQuote
           ?`<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svc)}</div>${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}`
-          :`<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svcShort)}${street?` - ${e(street)}`:''}</div>
+          // no address here: the work may be at a different place from the client's address (put it in the notes)
+          :`<div style="font-weight:700;font-size:12.5px;margin-bottom:8px;">${e(svcShort)}</div>
         <div style="font-size:12px;margin-bottom:6px;">${e(descLine)}</div>
         ${tasks?`<div style="font-size:11.5px;color:${muted};">${e(tasks)}</div>`:''}`}
       </td>
