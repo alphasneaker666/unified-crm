@@ -880,6 +880,14 @@ function fmtDate(d) {
 }
 // Screen label for a visit date: "Today" / "Tomorrow", else the normal date
 function dayLabel(d) { return d===today()?"Today":d===addDays(today(),1)?"Tomorrow":fmtDate(d); }
+// Jobs and payments keep their own copy of the client's name: bring copies in line
+// with the client record (after a rename). Returns only the records that changed.
+function renamedClientRecords(clients, list) {
+  const names=new Map(clients.map(c=>[c.id,c.name||'']));
+  return list.filter(r=>r&&names.has(r.clientId)&&r.clientName!==names.get(r.clientId))
+    .map(r=>({...r,clientName:names.get(r.clientId)}));
+}
+console.assert(renamedClientRecords([{id:'a',name:'New'}],[{id:1,clientId:'a',clientName:'Old'},{id:2,clientId:'a',clientName:'New'},{id:3,clientId:'b',clientName:'X'}]).map(r=>r.id+r.clientName).join()==='1New','renamedClientRecords');
 function fmtMonth(y,m) { return new Date(y,m,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'}); }
 function initials(name) { return (name||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
 function fmtTime(t) {
@@ -5267,6 +5275,15 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
       pendingClientCancel=null;
       closeModal();
       if(!state.clients.some(x=>x.id===data.id)) state.clients.unshift(data);
+      // Renamed: carry the new name onto this client's jobs and payments
+      if(isEdit&&!copyMode&&data.name!==c.name){
+        for(const [col,list] of [['jobs',state.jobs],['payments',state.payments]]){
+          for(const r of renamedClientRecords([data],list)){
+            await dbSet(col,r.id,r);
+            state[col]=state[col].map(x=>x.id===r.id?r:x);
+          }
+        }
+      }
       // Contractor set on the client: apply it to all their jobs (not for archived clients)
       if(data.contractorName&&!data.archived&&state.jobs.some(j=>j.clientId===data.id)){
         state.clients=state.clients.map(x=>x.id===data.id?{...x,...data}:x);
@@ -6627,6 +6644,14 @@ async function init() {
         if(useIdb) LocalStore.put(c,v).catch(()=>{}); else try{ localStorage.setItem('vc_'+c,JSON.stringify(v)); }catch(e){}
       }
       cache[c]=v;
+    }
+    // Repair names left behind by clients renamed before jobs followed the rename
+    for(const c of ['jobs','payments']){
+      const fixed=new Map(renamedClientRecords(cache.clients||[],cache[c]||[]).map(r=>[r.id,r]));
+      if(!fixed.size) continue;
+      cache[c]=cache[c].map(r=>r&&fixed.get(r.id)||r);
+      console.info(`Updated the client name on ${fixed.size} ${c} record(s)`);
+      if(useIdb) LocalStore.put(c,cache[c]).catch(()=>{}); else try{ localStorage.setItem('vc_'+c,JSON.stringify(cache[c])); }catch(e){}
     }
     function lsGet(k){ return (cache[k]||[]).slice(); }
     function lsSet(k,v){
