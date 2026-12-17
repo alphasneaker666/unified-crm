@@ -232,11 +232,11 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .modal-close{background:var(--surface2);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0;}
 
 /* Forms */
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;}
 .form-group{display:flex;flex-direction:column;gap:5px;}
 .form-group.full{grid-column:1/-1;}
 .form-label{font-size:12.5px;font-weight:600;color:var(--text2);letter-spacing:.3px;}
-.form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none;transition:border-color .15s;}
+.form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none;min-width:0;max-width:100%;transition:border-color .15s;}
 .form-input:focus{border-color:var(--primary);}
 .form-input::placeholder{color:var(--text3);}
 select.form-input{appearance:none;cursor:pointer;}
@@ -343,7 +343,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .bottom-nav-item svg{width:22px;height:22px;}
   .bottom-nav-item.active{color:var(--primary);}
   .content{padding-bottom:max(80px,calc(env(safe-area-inset-bottom,0px)+72px));}
-  .form-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:minmax(0,1fr);}
   .stat-grid{grid-template-columns:repeat(2,1fr);}
   .modal-overlay.center{align-items:flex-end;padding:0;}
   .modal-overlay.center .modal{border-radius:20px 20px 0 0;max-width:100%;}
@@ -5023,7 +5023,7 @@ function openPastClientModal(){
               <label class="checkbox-label"><input type="radio" name="mode" value="regular" checked> Regular visits</label>
               <label class="checkbox-label"><input type="radio" name="mode" value="list"> Type the dates</label>
             </div>
-            <div id="past-regular" class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div id="past-regular" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
               <div class="form-group"><label class="form-label">First visit</label><input class="form-input" name="first" type="date" max="${today()}"></div>
               <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="count" type="number" min="1" max="60" value="4"></div>
               <div class="form-group"><label class="form-label">How often</label><select class="form-input" name="frequency">${opts(['Weekly','Fortnightly','Monthly'],'Weekly')}</select></div>
@@ -5571,7 +5571,7 @@ function openQuoteModal(clientId, fromJobId){
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <form id="quote-form" autocomplete="off" style="padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface);">
-        <div class="form-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(max(130px,22%),1fr));">
           <div class="form-group" style="grid-column:span 2;"><label class="form-label">Service</label><select class="form-input" name="serviceType">${opts(state.serviceTypes,start.serviceType)}</select></div>
           <div class="form-group"><label class="form-label">Hours per visit</label><input class="form-input" name="hours" type="number" min="0.25" step="0.25" value="${esc(start.hours)}"></div>
           <div class="form-group"><label class="form-label">Rate per hour ($)</label><input class="form-input" name="rate" type="number" min="0" step="0.01" value="${esc(start.rate)}"></div>
