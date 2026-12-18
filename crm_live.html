@@ -6,19 +6,19 @@
 <style>
 :root {
   --bg:#eef3f7;--surface:#ffffff;--surface2:#f3f6fa;--border:#dce4ee;
-  --text:#0f1f38;--text2:#5b6b82;--text3:#94a3b8;
+  --text:#0f1f38;--text2:#5b6b82;--text3:#5b6a80;
   --primary:#0a6fc2;--primary-d:#085a9e;--primary-l:#e3f1fc;
   --navy:#0a2556;--navy-fill:#0a2556;--leaf:#3f8f24;
-  --accent:#b56f05;--accent-l:#fbf1de;
+  --accent:#8a5300;--accent-l:#fbf1de;
   --danger:#c2412d;--danger-l:#fbe7e3;
-  --success:#3f8f24;--success-l:#e7f3e0;
+  --success:#2f6f1a;--success-l:#e7f3e0;
   --svc-cleaning:#0b8fe0;--svc-lawn:#4e9f2e;--svc-garden:#2e7d4f;--svc-other:#8b5cf6;
-  --src-vicinity:#f97316;--src-mable:#ec4899;--src-acna:#06b6d4;--src-private:#6366f1;
-  --st-enquiry:#94a3b8;--st-enquiry-bg:#f1f5f9;
+  --src-vicinity:#a83a0b;--src-mable:#be185d;--src-acna:#0e7490;--src-private:#4f46e5;
+  --st-enquiry:#5b6b82;--st-enquiry-bg:#f1f5f9;
   --st-quote:#3b82f6;--st-quote-bg:#eff6ff;
-  --st-confirmed:#0a6fc2;--st-confirmed-bg:#e3f1fc;
-  --st-completed:#3f8f24;--st-completed-bg:#e7f3e0;
-  --st-invoiced:#b56f05;--st-invoiced-bg:#fbf1de;
+  --st-confirmed:#0961a8;--st-confirmed-bg:#e3f1fc;
+  --st-completed:#2f6f1a;--st-completed-bg:#e7f3e0;
+  --st-invoiced:#8a5300;--st-invoiced-bg:#fbf1de;
   --st-paid:#1f7a4d;--st-paid-bg:#dff1e7;
   --radius:12px;--radius-sm:8px;
   --shadow:0 0 0 1px var(--border);
@@ -27,7 +27,7 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
-  --text:#e2eaf4;--text2:#7a93b0;--text3:#4a607a;
+  --text:#e2eaf4;--text2:#7a93b0;--text3:#7f93ad;
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
@@ -45,7 +45,7 @@
 }}
 :root[data-theme="dark"]{
   --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
-  --text:#e2eaf4;--text2:#7a93b0;--text3:#4a607a;
+  --text:#e2eaf4;--text2:#7a93b0;--text3:#7f93ad;
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
@@ -116,10 +116,11 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .st-completed{background:var(--st-completed-bg);color:var(--st-completed);}
 .st-invoiced{background:var(--st-invoiced-bg);color:var(--st-invoiced);}
 .st-paid{background:var(--st-paid-bg);color:var(--st-paid);}
-.src-vicinity{background:#fff3eb;color:var(--src-vicinity);}
-.src-mable{background:#fdf2f8;color:var(--src-mable);}
-.src-acna{background:#ecfeff;color:var(--src-acna);}
-.src-private{background:#eef2ff;color:var(--src-private);}
+/* tinted from the text colour so the badge works in light and dark */
+.src-vicinity{background:color-mix(in srgb,var(--src-vicinity) 12%,var(--surface));color:var(--src-vicinity);}
+.src-mable{background:color-mix(in srgb,var(--src-mable) 12%,var(--surface));color:var(--src-mable);}
+.src-acna{background:color-mix(in srgb,var(--src-acna) 12%,var(--surface));color:var(--src-acna);}
+.src-private{background:color-mix(in srgb,var(--src-private) 12%,var(--surface));color:var(--src-private);}
 .badge-paid{background:var(--success-l);color:var(--success);}
 .badge-unpaid{background:var(--danger-l);color:var(--danger);}
 .badge-partial{background:var(--accent-l);color:#92400e;}
@@ -195,7 +196,7 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .cal-month-label{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;flex:1;text-align:center;color:var(--text);}
 .cal-today-btn{font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;}
 .cal-today-btn:hover{border-color:var(--primary);color:var(--primary);}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border);}
 .cal-wd{text-align:center;padding:9px 4px 7px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);background:var(--surface2);border-bottom:1.5px solid var(--border);}
 .cal-wd:first-child,.cal-wd:nth-child(7){color:var(--accent,#e85d4a);}
 .cal-day{min-height:88px;padding:8px 6px 6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s,box-shadow .12s;position:relative;}
@@ -309,6 +310,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .fee-settings-title{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
 .fee-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
 .fee-row:last-child{margin-bottom:0;}
+.source-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-left:120px;}
 .fee-platform{font-size:13px;font-weight:600;min-width:110px;}
 .fee-type-select{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12.5px;font-family:inherit;}
 .fee-val-input{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12.5px;width:72px;font-family:inherit;}
@@ -356,8 +358,25 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .stat-grid{grid-template-columns:repeat(2,1fr);}
   .modal-overlay.center{align-items:flex-end;padding:0;}
   .modal-overlay.center .modal{border-radius:20px 20px 0 0;max-width:100%;}
-  .pay-tabs{flex-wrap:wrap;}
-  .pay-tab{font-size:11px;}
+  /* One scrolling row, like the asset chips, so tabs don't wrap into uneven rows */
+  .pay-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+  .pay-tabs::-webkit-scrollbar{display:none;}
+  .pay-tab{flex:0 0 auto;white-space:nowrap;font-size:13px;padding:7px 14px;}
+  .source-stats{grid-template-columns:repeat(2,1fr);padding-left:0;row-gap:10px;}
+  /* Calendar: 7 narrow columns, so jobs show as coloured bars; tap a day to see them */
+  .cal-day{min-height:64px;padding:6px 3px 4px;}
+  .cal-wd{padding:8px 0 6px;font-size:11px;}
+  .cal-job-pill{font-size:0;height:6px;padding:0;border-radius:3px;}
+  .cal-more{font-size:9.5px;padding:0;white-space:nowrap;}
+  .btn-icon{display:inline-flex;align-items:center;justify-content:center;} /* 44px boxes: keep the icon centred */
+  /* Platform fee row: name and remove on line 1, fee type and amount on line 2 */
+  .platform-fee-row .pf-name{flex:1 1 calc(100% - 64px);}
+  .platform-fee-row .btn-delete-platform{order:1;}
+  .platform-fee-row .fee-type-select,.platform-fee-row .fee-val-input,.platform-fee-row .fee-unit{order:2;}
+  .platform-fee-row .fee-type-select{flex:1 1 0;min-width:0;}
+  .platform-fee-row .fee-val-input{width:90px;}
+  .platform-fee-row{padding-bottom:10px;border-bottom:1px solid var(--border);}
+  .platform-fee-row:last-child{border-bottom:none;}
 }
 .bottom-nav{display:none;}
 /* ─── Expenses tab ─── */
@@ -436,6 +455,9 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .clist-edit{color:var(--text2);}
 
 :root[data-theme="dark"] .clist-av{background:#1a2c4a;color:#9fc8ee;}
+/* dark theme: light-blue buttons need dark text to be readable */
+:root[data-theme="dark"] .btn-primary{color:#04182c;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-primary{color:#04182c;}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .clist-av{background:#1a2c4a;color:#9fc8ee;}
   :root:not([data-theme="light"]) .clist-next strong{color:#cfe2f7;}}
 :root[data-theme="dark"] .clist-next strong{color:#cfe2f7;}
@@ -466,7 +488,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
    Colours come from the Unified Solution Services logo: navy for structure,
    sky blue for actions, leaf green only for work done / money in. */
 .dash,.clist{
-  --b-navy:#0A2556;--b-navy-2:#123574;--b-blue:#0B8FE0;--b-leaf:#4E9F2E;--b-leaf-l:#e7f3e0;
+  --b-navy:#0A2556;--b-navy-2:#123574;--b-blue:#0B8FE0;--b-leaf:#357320;--b-leaf-l:#e7f3e0;
   --b-amber:#B56F05;--b-amber-l:#fbf1de;--b-red:#c2412d;--b-red-l:#fbe7e3;--b-blue-l:#e3f1fc;
   --b-ink:#0A2556;--b-muted:#5b6b82;
   max-width:1100px;
@@ -971,6 +993,19 @@ function toast(msg) {
   const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
   document.body.appendChild(el); setTimeout(()=>el.remove(),2500);
 }
+// Screen readers: tie each visible <label> to the field right after it (most labels sit next to, not around, their field)
+let labelSeq=0;
+function linkLabels(root=document){
+  for(const l of root.querySelectorAll('label:not([for])')){
+    if(l.querySelector('input,select,textarea')) continue; // already wraps its field
+    const n=l.nextElementSibling; if(!n) continue;
+    const f=n.matches('input,select,textarea')?n:n.querySelector('input:not([type=hidden]),select,textarea');
+    if(!f||f.getAttribute('aria-label')) continue;
+    if(!f.id) f.id='fld-'+(++labelSeq);
+    l.htmlFor=f.id;
+  }
+}
+new MutationObserver(()=>linkLabels()).observe(document.documentElement,{childList:true,subtree:true}); // only sets attributes, so it never re-triggers itself
 function openModal(html) {
   const c=document.getElementById('modal-container');
   c.innerHTML=html;
@@ -1230,22 +1265,22 @@ function showCalDropdown(e, jobId, btn) {
     <span style="font-size:12px;font-weight:600;color:var(--text2);">${ico('calendar')} ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
     <button onclick="document.getElementById('cal-sessions-dropdown').remove()" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;color:var(--text2);padding:0 4px;">&times;</button>
   </div>
-  <div style="font-size:11.5px;color:var(--text3);margin:-4px 0 8px;">${addedCount?`<span style="color:#22a06b;font-weight:600;">✓ ${addedCount} of ${sessions.length} already in your calendar.</span> `:''}Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
+  <div style="font-size:11.5px;color:var(--text3);margin:-4px 0 8px;">${addedCount?`<span style="color:var(--success);font-weight:600;">✓ ${addedCount} of ${sessions.length} already in your calendar.</span> `:''}Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
   <div style="display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;">${sessions.map((s, i) => {
     const url = gcalUrlForSession(s.job||j, s.date, s.time);
     const isPast = s.date < todayStr;
     const at = calAddedAt(s);
     return `<a href="${url}" target="_blank" rel="noopener" data-cal-idx="${i}"
-      style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:8px;background:${at?'color-mix(in srgb,#22a06b 10%,var(--surface2))':'var(--surface2)'};text-decoration:none;gap:8px;border:1px solid transparent;transition:border-color .15s;"
+      style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:8px;background:${at?'color-mix(in srgb,var(--success) 10%,var(--surface2))':'var(--surface2)'};text-decoration:none;gap:8px;border:1px solid transparent;transition:border-color .15s;"
       onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='transparent'">
-      <span style="font-size:12.5px;color:${isPast?'var(--accent)':'var(--text)'};">${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' (overdue)':''}${s.projected?' · not yet booked':''}<span class="cal-added" style="color:#22a06b;font-weight:600;">${at?' · ✓ added '+fmtAddedAt(at):''}</span></span>
-      ${at?'<span style="color:#22a06b;font-weight:700;">✓</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'}
+      <span style="font-size:12.5px;color:${isPast?'var(--accent)':'var(--text)'};">${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' (overdue)':''}${s.projected?' · not yet booked':''}<span class="cal-added" style="color:var(--success);font-weight:600;">${at?' · ✓ added '+fmtAddedAt(at):''}</span></span>
+      ${at?'<span style="color:var(--success);font-weight:700;">✓</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'}
     </a>`;
   }).join('')}</div>
   ${notAdded.length
     ? `<button type="button" id="cal-all-ics" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;">${ico('calendar')} Add ${notAdded.length===sessions.length?'all '+sessions.length:'the '+notAdded.length+' not yet added'} at once (.ics file)</button>
        <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">On a phone, open the downloaded file to add them all. On a computer: Google Calendar → Settings → Import.</div>`
-    : `<div style="margin-top:10px;font-size:12px;color:#22a06b;font-weight:600;text-align:center;">✓ All ${sessions.length} sessions are already in your calendar</div>`}`;
+    : `<div style="margin-top:10px;font-size:12px;color:var(--success);font-weight:600;text-align:center;">✓ All ${sessions.length} sessions are already in your calendar</div>`}`;
   document.body.appendChild(dd);
   dd.querySelectorAll('a[data-cal-idx]').forEach(a => a.addEventListener('click', ev => {
     ev.stopPropagation();
@@ -1284,7 +1319,8 @@ function srcBadgeHtml(src, extraStyle='') {
     return `<span class="badge ${SRC_CLASS[src]}"${extraStyle?` style="${extraStyle}"`:''}>${escSrc}</span>`;
   }
   const col = srcColor(src);
-  const st = extraStyle ? `background:${col}22;color:${col};${extraStyle}` : `background:${col}22;color:${col}`;
+  const tc = `color-mix(in srgb,${col} 60%,var(--text))`; // pulled toward the theme text colour so it stays readable
+  const st = extraStyle ? `background:${col}22;color:${tc};${extraStyle}` : `background:${col}22;color:${tc}`;
   return `<span class="badge" style="${st}">${escSrc}</span>`;
 }
 
@@ -1482,7 +1518,7 @@ function expCatColor(cat) {
 }
 function expCatBadgeHtml(cat) {
   const col=expCatColor(cat);
-  return `<span class="badge" style="background:${col}22;color:${col}">${esc(cat)}</span>`;
+  return `<span class="badge" style="background:color-mix(in srgb,${col} 14%,transparent);color:color-mix(in srgb,${col} 60%,var(--text))">${esc(cat)}</span>`;
 }
 function buildGCalUrl(j) {
   const d=(j.scheduledDate||today()).replace(/-/g,'');
@@ -1526,8 +1562,8 @@ function makeExpCatRowHtml(cat) {
 function makePlatformRowHtml(src) {
   const f = state.platformFees[src]||{type:'pct',value:0};
   const pencilSvg = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="12" height="12"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
-  return `<div class="fee-row" data-platform-row="${esc(src)}">
-    <div style="min-width:130px;">
+  return `<div class="fee-row platform-fee-row" data-platform-row="${esc(src)}">
+    <div class="pf-name" style="min-width:130px;">
       <span class="platform-badge-wrap" style="display:inline-flex;align-items:center;gap:4px;">
         ${srcBadgeHtml(src,'justify-content:center')}
         <button class="btn-icon btn-edit-platform" data-editsrc="${esc(src)}" title="Rename platform" style="opacity:.55;padding:2px;">${pencilSvg}</button>
@@ -1538,11 +1574,11 @@ function makePlatformRowHtml(src) {
         <button class="btn-cancel-rename" style="padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11.5px;cursor:pointer;">✕</button>
       </span>
     </div>
-    <select class="fee-type-select" data-feesrc="${esc(src)}" data-feeprop="type">
+    <select class="fee-type-select" data-feesrc="${esc(src)}" data-feeprop="type" aria-label="${esc(src)} fee type">
       <option value="pct"${f.type==='pct'?' selected':''}>% of charge</option>
       <option value="fixed"${f.type==='fixed'?' selected':''}>Fixed $</option>
     </select>
-    <input class="fee-val-input" type="number" min="0" step="0.01" value="${f.value||0}" data-feesrc="${esc(src)}" data-feeprop="value" placeholder="0">
+    <input class="fee-val-input" type="number" min="0" step="0.01" value="${f.value||0}" data-feesrc="${esc(src)}" data-feeprop="value" placeholder="0" aria-label="${esc(src)} fee amount">
     <span class="fee-unit">${f.type==='pct'?'%':'AUD'}</span>
     <button class="btn-icon btn-delete-platform" data-delsrc="${esc(src)}" title="Remove platform" style="color:var(--danger);margin-left:4px;">✕</button>
   </div>`;
@@ -1807,7 +1843,7 @@ function renderFinanceDonut(monthStr) {
   const incomeVal=incomeReceived>0?incomeReceived:jobRevenue;
 
   const segments=[
-    {label:'Income Received',value:incomeVal,color:'#16a34a'},
+    {label:'Income Received',value:incomeVal,color:'#15803d'},
     {label:'Contractor Paid',value:contractorPaid,color:'#d97706'},
     {label:'Expenses',value:expensesTotal,color:'#dc2626'},
   ].filter(s=>s.value>0);
@@ -1831,7 +1867,7 @@ function renderFinanceDonut(monthStr) {
   </div>`).join('');
 
   const profit=incomeVal-contractorPaid-expensesTotal;
-  const profitColor=profit>=0?'#16a34a':'#dc2626';
+  const profitColor=profit>=0?'var(--success)':'var(--danger)';
 
   return `<div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:4px 0;">
     <svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink:0;">
@@ -1957,13 +1993,13 @@ function jobCardHtml(j,ctx,{inGroup=false}={}) {
         ${j.hours?`<span class="meta-item">${ico('clock')} ${j.hours}h</span>`:''}
         ${j.ratePerHour?`<span class="meta-item">${ico('cash')} $${j.ratePerHour}/hr</span>`:''}
 ${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc) return '';if(!/^\d+$/.test(tc)) return `<span class="meta-item">${ico('hash')} ${tc}</span>`;const total=parseInt(tc);const sorted=state.jobs.filter(j2=>j2.clientId===j.clientId&&j2.scheduledDate).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate));const sessNum=(sorted.findIndex(j2=>j2.id===j.id)+1)||1;const done=state.jobs.filter(j2=>j2.clientId===j.clientId&&['Completed','Paid','Invoiced'].includes(j2.status)).length;const rem=Math.max(0,total-done);return `<span class="meta-item">${ico('hash')} Session ${sessNum}/${total}${rem>0?' ('+rem+' left)':' ✓'}</span>`;})()}
-        ${j.serviceFinished?`<span class="meta-item" style="color:#22a06b;font-weight:700;">${ico('check')} Finished</span>`:''}
+        ${j.serviceFinished?`<span class="meta-item" style="color:var(--success);font-weight:700;">${ico('check')} Finished</span>`:''}
         ${j.nextJobDate?`<span class="meta-item" style="color:var(--primary)">${ico('calendar')} Next: ${dayLabel(j.nextJobDate)}</span>`:''}
       </div>
       ${j.notes?`<div style="font-size:12px;color:var(--text2);margin-top:5px;font-style:italic"><span style="font-weight:600;font-style:normal;">Notes: </span>${esc(j.notes).slice(0,80)}${j.notes.length>80?'…':''}</div>`:''}
     </div>
     <div class="job-actions">
-      ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:#22a06b;':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:11px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
+      ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:var(--success);':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:11px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
 
       ${j.status==='Completed'&&isPersonalSource(j.leadSource)?`<button class="btn-invoice" title="Billed on ${esc(j.leadSource)} — record the payment" onclick="event.stopPropagation();openJobModal({...state.jobs.find(x=>x.id==='${j.id}'),status:'Paid'})">✓ Mark paid</button>`:''}
       ${(j.status==='Completed'||j.status==='Invoiced')&&!isPersonalSource(j.leadSource)?`<button class="btn-invoice" data-geninvoice="${j.id}" title="Generate Invoice" onclick="event.stopPropagation()">${ico('receipt')} ${j.status==='Invoiced'?'Re-Invoice':'Invoice'}</button>`:''}
@@ -2148,7 +2184,7 @@ function renderSettings() {
         ${chipList(state.serviceTypes,'serviceTypes')}
       </div>
       <div style="display:flex;gap:8px;">
-        <input id="svc-add-input" type="text" class="form-input" placeholder="New service type…" style="flex:1;max-width:260px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addServiceType();}">
+        <input id="svc-add-input" aria-label="New service type" type="text" class="form-input" placeholder="New service type…" style="flex:1;max-width:260px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addServiceType();}">
         <button type="button" class="btn btn-primary btn-sm" id="svc-add-btn" onclick="addServiceType()">+ Add</button>
       </div>
     </div>
@@ -2160,7 +2196,7 @@ function renderSettings() {
         ${chipList(state.clientTags,'clientTags')}
       </div>
       <div style="display:flex;gap:8px;">
-        <input id="tag-add-input" type="text" class="form-input" placeholder="New tag…" style="flex:1;max-width:260px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addClientTag();}">
+        <input id="tag-add-input" aria-label="New client tag" type="text" class="form-input" placeholder="New tag…" style="flex:1;max-width:260px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addClientTag();}">
         <button type="button" class="btn btn-primary btn-sm" id="tag-add-btn" onclick="addClientTag()">+ Add</button>
       </div>
     </div>
@@ -2178,9 +2214,9 @@ function renderSettings() {
       <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">When a job uses one of these contractors, "To pay contractor" is worked out as rate × job hours (e.g. 2 hours × $30 = $60). You can still type a different amount on any job.</p>
       <div id="contractor-rate-rows" style="display:flex;flex-direction:column;gap:8px;">
         ${(state.contractorRates||[]).map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" data-crate-row>
-          <input class="form-input" data-crate-name placeholder="Contractor name" value="${esc(r.name||'')}" style="flex:1;min-width:160px;max-width:260px;">
+          <input class="form-input" data-crate-name aria-label="Contractor name" placeholder="Contractor name" value="${esc(r.name||'')}" style="flex:1;min-width:160px;max-width:260px;">
           <span style="font-size:13px;color:var(--text2);">$</span>
-          <input class="form-input" data-crate-rate type="number" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
+          <input class="form-input" data-crate-rate aria-label="Contractor rate, dollars per hour" type="number" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
           <span style="font-size:13px;color:var(--text2);">per hour</span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="removeContractorRate(${i})" title="Remove">✕</button>
         </div>`).join('')}
@@ -2226,7 +2262,7 @@ function renderSettings() {
         :'Get a key at <strong>console.anthropic.com → API Keys</strong> and add credit under Billing. A Claude Pro/Max subscription does <em>not</em> include API use.'}
         Status: <strong>${has?'key saved ✓':'no key yet'}</strong></p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input id="api-key-input" type="password" class="form-input" autocomplete="off" placeholder="${has?'Paste a new key to replace the saved one':(isOA?'sk-…':'sk-ant-…')}" style="flex:1;min-width:200px;max-width:360px;">
+        <input id="api-key-input" aria-label="AI API key" type="password" class="form-input" autocomplete="off" placeholder="${has?'Paste a new key to replace the saved one':(isOA?'sk-…':'sk-ant-…')}" style="flex:1;min-width:200px;max-width:360px;">
         <button type="button" class="btn btn-primary btn-sm" id="api-key-save" onclick="saveApiKey()">${has&&isOA?'Save / refresh models':'Save'}</button>
         ${has?`<button type="button" class="btn btn-ghost btn-sm" onclick="removeApiKey()">Remove key</button>`:''}
       </div>
@@ -2246,7 +2282,7 @@ function tagBadgeHtml(tag) {
   if(!tag) return '';
   const palette={'Recommitted':'#059669','2nd Engagement':'#7c3aed','Returned Client':'#0284c7','VIP':'#d97706','Referred':'#db2777'};
   const col=palette[tag]||'#6366f1';
-  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.3px;background:${col}22;color:${col};border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
+  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.3px;background:${col}22;color:color-mix(in srgb,${col} 60%,var(--text));border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
 }
 function clientCardHtml(c) {
   const clientJobs=state.jobs.filter(j=>j.clientId===c.id);
@@ -2680,7 +2716,7 @@ function renderPayContractors(monthKey) {
       </div>`).join('');
     const payoutRows=c.payouts.map(p=>`<div class="outstanding-item">
         <div>
-          <div class="oi-name" style="font-size:13px;color:#22a06b;">${ico('cash')} Paid ${fmtAUD(p.amount)}</div>
+          <div class="oi-name" style="font-size:13px;color:var(--success);">${ico('cash')} Paid ${fmtAUD(p.amount)}</div>
           <div class="oi-detail">${fmtDate(p.date)}${p.note?' · '+esc(p.note):''}</div>
         </div>
         ${p.legacy?'<span></span>':`<button class="btn btn-ghost btn-sm" onclick="deleteContractorPayout('${p.id}')" title="Delete this payment">✕</button>`}
@@ -2688,12 +2724,12 @@ function renderPayContractors(monthKey) {
     const line=(label,val,color='',sign='')=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;${color?`color:${color};`:''}"><span>${label}</span><strong>${sign}${fmtAUD(val)}</strong></div>`;
     return `<div class="outstanding-card">
       <div class="outstanding-header" style="flex-wrap:wrap;gap:8px;">${ico('wrench')} ${esc(c.name)}
-        <span style="margin-left:auto;font-size:12.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'#22a06b'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
+        <span style="margin-left:auto;font-size:12.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'var(--success)'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
       </div>
       <div style="padding:10px 18px;border-bottom:1px solid var(--border);">
         ${line('Brought forward from earlier months',c.carriedIn)}
         ${line('Owed for this month\'s jobs',c.owedThisMonth)}
-        ${line('Paid this month',c.paidThisMonth,'#22a06b','− ')}
+        ${line('Paid this month',c.paidThisMonth,'var(--success)','− ')}
         <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;">${line('Carry to next month',c.carryOut,c.carryOut>0.004?'var(--danger)':'')}</div>
         <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openContractorPayoutModal(decodeURIComponent('${encodeURIComponent(c.name)}'),${Math.max(0,c.carryOut)})">${ico('cash')} Record payment to ${esc(c.name)}</button>
       </div>
@@ -2896,7 +2932,7 @@ function renderPayBySource(monthPays) {
           <div class="source-bar-wrap"><div class="source-bar" style="width:${pct}%;background:${srcColor(s)}"></div></div>
           <span class="source-amount">${fmtAUD(d.billed)}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-left:120px;">
+        <div class="source-stats">
           <div style="font-size:11.5px;color:var(--text2)">Jobs<br><strong style="color:var(--text)">${d.count}</strong></div>
           <div style="font-size:11.5px;color:var(--text2)">Received<br><strong style="color:var(--success)">${fmtAUD(d.received)}</strong></div>
           <div style="font-size:11.5px;color:var(--text2)">Platform Fee<br><strong style="color:var(--accent)">${fmtAUD(d.fees)}</strong></div>
@@ -2980,7 +3016,7 @@ function renderAssets(){
 
   return `<div class="search-bar" style="margin:0 0 4px;">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input id="asset-search" placeholder="Search assets…" value="${q}">
+    <input id="asset-search" aria-label="Search assets" placeholder="Search assets…" value="${q}">
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:12px 0;">
     <div class="stat-card">
@@ -3147,8 +3183,8 @@ function renderExpenses() {
     const col=expCatColor(c);
     const isActive=filter===c;
     const st=isActive
-      ?`border-color:${col};background:${col}22;color:${col};font-weight:600;`
-      :`border-color:${col}66;color:${col};`;
+      ?`border-color:${col};background:color-mix(in srgb,${col} 14%,transparent);color:color-mix(in srgb,${col} 60%,var(--text));font-weight:600;`
+      :`border-color:color-mix(in srgb,${col} 40%,transparent);color:color-mix(in srgb,${col} 60%,var(--text));`;
     return `<button class="exp-filter-chip" data-expfilter="${esc(c)}" style="${st}">${esc(c)}</button>`;
   }).join('');
 
@@ -3594,7 +3630,7 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="job-tc-number" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="job-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Total Hours</label>
@@ -3623,7 +3659,7 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
-              <input type="checkbox" name="serviceFinished" ${j.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:#22a06b;">
+              <input type="checkbox" name="serviceFinished" ${j.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:var(--success);">
               Service / Package Finished
             </label>
           </div>
@@ -4304,7 +4340,7 @@ Rules:
 
     extractedEl.style.display='block';
 
-    statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ Extracted!</span> Review above, then save.`;
+    statusEl.innerHTML=`<span style="color:var(--success);font-weight:600;">✓ Extracted!</span> Review above, then save.`;
     resetBtn.style.display='';
     editBtn.style.display='';
     editBtn.textContent='Edit Client First';
@@ -4450,8 +4486,8 @@ Rules:
     if(hasAppt) showCalButtons(extracted.appointment, extracted.name, extracted.address||'');
 
     statusEl.innerHTML=hasAppt
-      ? '<span style="color:#22a06b;font-weight:600;">✓ Done!</span> Client + appointment details found.'
-      : '<span style="color:#22a06b;font-weight:600;">✓ Details extracted!</span> Review above, then save.';
+      ? '<span style="color:var(--success);font-weight:600;">✓ Done!</span> Client + appointment details found.'
+      : '<span style="color:var(--success);font-weight:600;">✓ Details extracted!</span> Review above, then save.';
 
     resetBtn.style.display='';
     editBtn.style.display='';
@@ -4531,7 +4567,7 @@ Rules:
           </div>
         </div>`).join('');
     extractedEl.style.display='block';
-    statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ ${clients.length} clients found!</span> Review above, then save all.`;
+    statusEl.innerHTML=`<span style="color:var(--success);font-weight:600;">✓ ${clients.length} clients found!</span> Review above, then save all.`;
     resetBtn.style.display='';
     editBtn.style.display='none';
     analyseBtn.textContent=`Save All ${clients.length} Clients`;
@@ -4678,7 +4714,7 @@ async function openImportJobsModal() {
         <div style="margin-bottom:14px;padding:12px 14px;background:var(--surface2);border-radius:10px;">
           <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Client *</label>
           <div style="position:relative;">
-            <input id="job-import-client-search" class="form-input" placeholder="Type client name to search…" autocomplete="off" style="padding-right:36px;">
+            <input id="job-import-client-search" aria-label="Client for these jobs" class="form-input" placeholder="Type client name to search…" autocomplete="off" style="padding-right:36px;">
             <div id="job-import-client-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);max-height:160px;overflow-y:auto;margin-top:3px;"></div>
           </div>
           <div id="job-import-client-selected" style="display:none;margin-top:8px;padding:8px 10px;background:var(--primary-l);border-radius:7px;font-size:13px;font-weight:600;color:var(--primary);"></div>
@@ -4990,7 +5026,7 @@ Rules:
         statusEl.innerHTML='<span style="color:var(--accent);font-weight:600;">⚠️ No jobs found.</span> Try pasting more detailed text.';
         analyseBtn.textContent='Retry Analyse'; analyseBtn.disabled=false; extractedJobs=null;
       } else {
-        statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ Done!</span> Review the ${jobs.length} job${jobs.length!==1?'s':''} above, then save.`;
+        statusEl.innerHTML=`<span style="color:var(--success);font-weight:600;">✓ Done!</span> Review the ${jobs.length} job${jobs.length!==1?'s':''} above, then save.`;
         analyseBtn.textContent=`Save ${jobs.length} Job${jobs.length!==1?'s':''} for ${selectedClient.name}`;
         analyseBtn.disabled=false;
         resetBtn.style.display='';
@@ -5277,7 +5313,7 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="client-tc-number" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="client-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Client Tag</label>
@@ -5293,7 +5329,7 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           </div>
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
-              <input type="checkbox" name="serviceFinished" id="client-sf-chk" ${c.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:#22a06b;">
+              <input type="checkbox" name="serviceFinished" id="client-sf-chk" ${c.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:var(--success);">
               Service / Package Finished
             </label>
           </div>
@@ -5866,6 +5902,7 @@ function bindEvents() {
     state.payYear=d.getFullYear(); state.payMonth=d.getMonth(); render();
   }));
   document.querySelectorAll('[data-payview]').forEach(el=>el.addEventListener('click',()=>{ state.payView=el.dataset.payview; render(); }));
+  { const a=document.querySelector('.pay-tab.active'); if(a){ const row=a.parentElement; row.scrollLeft+=a.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-a.offsetWidth)/2; } } // keep the active tab in view on phone, without moving the page
   document.querySelectorAll('[data-editpay]').forEach(el=>el.addEventListener('click',()=>{
     const p=state.payments.find(x=>x.id===el.dataset.editpay); if(p) openPaymentModal(p);
   }));
