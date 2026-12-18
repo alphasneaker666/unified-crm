@@ -407,21 +407,37 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .exp-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
 .exp-filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;font-weight:500;transition:all .15s;}
 .exp-filter-chip.active{border-color:var(--primary);background:var(--primary-l);color:var(--primary);}
-.exp-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;transition:box-shadow .15s;}
+.exp-month{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 2px 8px;font-size:15px;font-weight:600;color:var(--text);}
+.exp-month:first-of-type{margin-top:4px;}
+.exp-month span{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--text2);}
+.exp-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;transition:box-shadow .15s;cursor:pointer;}
 .exp-row:hover{box-shadow:var(--shadow-md);}
-.exp-date{font-size:12.5px;color:var(--text2);min-width:76px;white-space:nowrap;}
-.exp-amount{font-weight:700;font-size:15px;min-width:68px;text-align:right;color:var(--danger);}
-.exp-desc{flex:1;font-size:14.5px;color:var(--text);min-width:0;}
-.exp-receipt-thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1px solid var(--border);cursor:pointer;flex-shrink:0;}
-.manage-cats-toggle{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--text2);cursor:pointer;padding:14px 0 10px;border-top:1px solid var(--border);margin-top:16px;user-select:none;}
+.exp-row:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.exp-main{flex:1;min-width:0;}
+.exp-desc{font-size:15px;color:var(--text);overflow-wrap:anywhere;}
+.exp-desc.is-empty{color:var(--text2);font-style:italic;}
+.exp-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:4px;}
+.exp-date{font-size:13.5px;color:var(--text2);white-space:nowrap;}
+.exp-amount{font-weight:700;font-size:15px;text-align:right;color:var(--danger);white-space:nowrap;flex:none;}
+.exp-receipt-btn{width:40px;height:40px;padding:0;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;overflow:hidden;}
+.exp-receipt-btn.is-empty{border:1.5px dashed var(--border);}
+.exp-receipt-btn:hover{border-color:var(--primary);color:var(--primary);}
+.exp-receipt-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.exp-receipt-thumb{width:100%;height:100%;object-fit:cover;display:block;}
+.exp-empty{text-align:center;padding:40px 16px;color:var(--text2);font-size:15px;}
+.manage-cats-toggle{display:flex;width:100%;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:14px;color:var(--text2);background:none;border:0;border-top:1px solid var(--border);border-radius:0;cursor:pointer;padding:14px 0 10px;margin-top:16px;text-align:left;user-select:none;}
+.manage-cats-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .manage-cats-toggle svg{transition:transform .2s;flex-shrink:0;}
 .manage-cats-toggle.open svg{transform:rotate(90deg);}
 .manage-cats-body{padding:4px 0 12px;}
 .receipt-label{cursor:pointer;}
 @media(max-width:600px){
-  .exp-row{flex-wrap:wrap;gap:8px;}
-  .exp-date{min-width:auto;}
-  .exp-amount{margin-left:auto;}
+  .exp-row{gap:10px;padding:12px;}
+  .exp-receipt-btn{width:44px;height:44px;}
+  /* One swipeable row of category chips instead of four wrapped rows */
+  .exp-filter-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+  .exp-filter-row::-webkit-scrollbar{display:none;}
+  .exp-filter-chip{flex:none;white-space:nowrap;}
 }
 /* ─── Client list (brand redesign) ─── */
 .clist h2{font-family:var(--font-display);}
@@ -1587,7 +1603,7 @@ function expCatColor(cat) {
 }
 function expCatBadgeHtml(cat) {
   const col=expCatColor(cat);
-  return `<span class="badge" style="background:color-mix(in srgb,${col} 14%,transparent);color:color-mix(in srgb,${col} 60%,var(--text))">${esc(cat)}</span>`;
+  return `<span class="badge" style="background:color-mix(in srgb,${col} 14%,transparent);color:color-mix(in srgb,${col} 50%,var(--text))">${esc(cat)}</span>`;
 }
 function buildGCalUrl(j) {
   const d=(j.scheduledDate||today()).replace(/-/g,'');
@@ -3279,36 +3295,54 @@ function openAssetModal(a={}){
   };
 }
 
+// Categories in use: the saved list plus any an expense still carries (e.g. after a category was removed)
+function expenseCatsInUse() {
+  const cats=[...(state.expenseCategories||[])];
+  (state.expenses||[]).forEach(e=>{ const c=e.category||'Other'; if(!cats.includes(c)) cats.push(c); });
+  return cats;
+}
 function renderExpenses() {
-  const filter=state.expenseFilter||'All';
+  const allCats=expenseCatsInUse();
+  let filter=state.expenseFilter||'All';
+  if(filter!=='All'&&!allCats.includes(filter)) filter=state.expenseFilter='All';
   const cats=state.expenseCategories||[];
-  const filtered=filter==='All'?state.expenses:state.expenses.filter(e=>e.category===filter);
-  const sorted=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const filtered=filter==='All'?state.expenses:state.expenses.filter(e=>(e.category||'Other')===filter);
+  const sorted=[...filtered].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
   const total=filtered.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
 
-  const filterChips=['All',...cats].map(c=>{
-    if(c==='All') return `<button class="exp-filter-chip${filter==='All'?' active':''}" data-expfilter="All">All</button>`;
-    const col=expCatColor(c);
+  const filterChips=['All',...allCats].map(c=>{
     const isActive=filter===c;
-    const st=isActive
-      ?`border-color:${col};background:color-mix(in srgb,${col} 14%,transparent);color:color-mix(in srgb,${col} 60%,var(--text));font-weight:600;`
-      :`border-color:color-mix(in srgb,${col} 40%,transparent);color:color-mix(in srgb,${col} 60%,var(--text));`;
-    return `<button class="exp-filter-chip" data-expfilter="${esc(c)}" style="${st}">${esc(c)}</button>`;
+    const col=c==='All'?'':expCatColor(c);
+    const st=(c==='All'||isActive)?'':` style="border-color:color-mix(in srgb,${col} 45%,var(--border));"`;
+    return `<button type="button" class="exp-filter-chip${isActive?' active':''}" data-expfilter="${esc(c)}" aria-pressed="${isActive}"${st}>${esc(c)}</button>`;
   }).join('');
 
+  const monthLabel=ym=>{ const [y,m]=ym.split('-').map(Number); return y&&m?new Date(y,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'}):'No date'; };
+  const monthTotals={};
+  sorted.forEach(e=>{ const k=(e.date||'').slice(0,7); monthTotals[k]=(monthTotals[k]||0)+(parseFloat(e.amount)||0); });
+  let lastMonth=null;
   const rows=sorted.map(e=>{
-    const thumb=e.receiptId?`<img class="exp-receipt-thumb" src="/_blob/${esc(e.receiptId)}" alt="Receipt" data-viewreceipt="/_blob/${esc(e.receiptId)}" title="Click to view full receipt" style="cursor:zoom-in;">`:
-      e.receiptUrl?`<img class="exp-receipt-thumb" src="${esc(e.receiptUrl)}" alt="Receipt" data-viewreceipt="${esc(e.receiptUrl)}" title="Click to view full receipt" style="cursor:zoom-in;">`:
-      `<span style="width:34px;height:34px;border-radius:6px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;" data-addreceipt="${esc(e.id)}" title="Attach receipt"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>`;
-    return `<div class="exp-row" data-expid="${esc(e.id)}">
-      <div class="exp-date">${e.date?fmtDate(e.date):'—'}</div>
-      ${expCatBadgeHtml(e.category||'Other')}
-      <div class="exp-desc">${esc(e.description||'')}</div>
-      <div class="exp-amount">-${fmtAUD(parseFloat(e.amount)||0)}</div>
-      ${thumb}
-      <button class="btn-icon" data-editexp="${esc(e.id)}" title="Edit" style="opacity:.6;padding:3px;"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+    const ym=(e.date||'').slice(0,7);
+    const head=ym!==lastMonth?`<h3 class="exp-month">${monthLabel(ym)}<span>-${fmtAUD(monthTotals[ym])}</span></h3>`:'';
+    lastMonth=ym;
+    const src=e.receiptId?`/_blob/${e.receiptId}`:(e.receiptUrl||'');
+    const receipt=src
+      ?`<button type="button" class="exp-receipt-btn" data-viewreceipt="${esc(src)}" aria-label="View receipt" title="View receipt"><img class="exp-receipt-thumb" src="${esc(src)}" alt=""></button>`
+      :`<button type="button" class="exp-receipt-btn is-empty" data-addreceipt="${esc(e.id)}" aria-label="Attach receipt" title="Attach receipt"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>`;
+    const amt=fmtAUD(parseFloat(e.amount)||0);
+    const desc=e.description||'';
+    return `${head}<div class="exp-row" data-editexp="${esc(e.id)}" role="button" tabindex="0" aria-label="Edit expense: ${esc(desc||e.category||'Other')}, ${amt}${e.date?', '+fmtDate(e.date):''}">
+      <div class="exp-main">
+        <div class="exp-desc${desc?'':' is-empty'}">${desc?esc(desc):'No description'}</div>
+        <div class="exp-meta"><span class="exp-date">${e.date?fmtDate(e.date):'No date'}</span>${expCatBadgeHtml(e.category||'Other')}</div>
+      </div>
+      <div class="exp-amount">-${amt}</div>
+      ${receipt}
     </div>`;
   }).join('');
+  const empty=state.expenses.length
+    ?`<div class="exp-empty">No expenses in ${esc(filter)}. Choose <strong>All</strong> to see every expense.</div>`
+    :`<div class="exp-empty">No expenses yet. Tap <strong>Add Expense</strong> to start tracking.</div>`;
 
   const catRows=cats.map(c=>makeExpCatRowHtml(c)).join('');
   const isOpen=state.expCatOpen;
@@ -3316,16 +3350,16 @@ function renderExpenses() {
   return `<div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <div>
-        <div style="font-size:14px;color:var(--text2);">${sorted.length} expense${sorted.length!==1?'s':''} ${filter!=='All'?'in '+filter:''}</div>
+        <div style="font-size:14px;color:var(--text2);">${sorted.length} expense${sorted.length!==1?'s':''}${filter!=='All'?' in '+esc(filter):''}, all time</div>
         <div style="font-size:22px;font-weight:800;color:var(--danger);">${sorted.length?'-'+fmtAUD(total):fmtAUD(0)}</div>
       </div>
     </div>
     <div class="exp-filter-row">${filterChips}</div>
-    ${rows||`<div style="text-align:center;padding:40px 0;color:var(--text2);font-size:15px;">No expenses yet — tap <strong>Add Expense</strong> to start tracking.</div>`}
-    <div class="manage-cats-toggle${isOpen?' open':''}" id="manage-exp-cats-toggle">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><polyline points="9,18 15,12 9,6"/></svg>
-      Manage Categories
-    </div>
+    ${rows||empty}
+    <button type="button" class="manage-cats-toggle${isOpen?' open':''}" id="manage-exp-cats-toggle" aria-expanded="${!!isOpen}" aria-controls="manage-exp-cats-body">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polyline points="9,18 15,12 9,6"/></svg>
+      Manage categories
+    </button>
     <div id="manage-exp-cats-body" ${isOpen?'':'hidden'}>
       <div class="manage-cats-body" id="exp-cats-list">${catRows}</div>
       <div id="add-expcat-form" hidden style="display:none;align-items:center;gap:8px;padding:6px 0 10px;">
@@ -3341,12 +3375,14 @@ function renderExpenses() {
 /* ─── EXPENSE MODAL ─── */
 function openExpenseModal(existing=null) {
   const e=existing||{};
-  const cats=state.expenseCategories||['Other'];
+  const cats=[...(state.expenseCategories||['Other'])];
+  // Keep a category the expense already has, even if it was removed from the list, so editing doesn't change it
+  if(e.category&&!cats.includes(e.category)) cats.push(e.category);
   const catOptions=cats.map(c=>`<option value="${esc(c)}"${e.category===c?' selected':''}>${esc(c)}</option>`).join('');
   const hasReceipt=!!(e.receiptId||e.receiptUrl);
   const receiptSrc=e.receiptId?`/_blob/${esc(e.receiptId)}`:e.receiptUrl?esc(e.receiptUrl):'';
-  const receiptThumb=receiptSrc?`<img src="${receiptSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${receiptSrc}')">
-    <button type="button" onclick="openReceiptOverlay('${receiptSrc}')" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`:
+  const receiptThumb=receiptSrc?`<img src="${receiptSrc}" alt="Receipt" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" data-viewreceipt="${receiptSrc}">
+    <button type="button" data-viewreceipt="${receiptSrc}" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`:
     '';
   const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal">
@@ -3362,7 +3398,7 @@ function openExpenseModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Amount (AUD) *</label>
-            <input class="form-input" type="number" inputmode="decimal" name="amount" min="0" step="0.01" value="${e.amount||''}" placeholder="0.00" required>
+            <input class="form-input" type="number" inputmode="decimal" name="amount" min="0.01" step="0.01" value="${e.amount||''}" placeholder="0.00" required>
           </div>
           <div class="form-group full">
             <label class="form-label">Category *</label>
@@ -3412,6 +3448,10 @@ function openExpenseModal(existing=null) {
   const catSel=document.getElementById('exp-cat-select');
   const newCatDiv=document.getElementById('new-cat-inline');
   const newCatInp=document.getElementById('new-cat-inline-input');
+  newCatInp.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); document.getElementById('new-cat-inline-save').click(); }
+    else if(ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); document.getElementById('new-cat-inline-cancel').click(); catSel.focus(); }
+  });
   catSel.addEventListener('change',()=>{
     if(catSel.value==='__new__'){
       newCatDiv.hidden=false; newCatDiv.style.display='flex';
@@ -3427,21 +3467,26 @@ function openExpenseModal(existing=null) {
       state.expenseCategories.push(trimmed);
       saveExpenseCategories();
     }
-    // Add option and select it
-    const opt=document.createElement('option');
-    opt.value=trimmed; opt.textContent=trimmed; opt.selected=true;
-    catSel.insertBefore(opt, catSel.querySelector('[value=__new__]'));
+    // Add option (unless already listed) and select it
+    if(![...catSel.options].some(o=>o.value===trimmed)){
+      const opt=document.createElement('option');
+      opt.value=trimmed; opt.textContent=trimmed;
+      catSel.insertBefore(opt, catSel.querySelector('[value="__new__"]'));
+    }
     catSel.value=trimmed;
     newCatDiv.hidden=true; newCatDiv.style.display='none';
     newCatInp.value='';
     toast(`Category "${trimmed}" added`);
   });
   document.getElementById('new-cat-inline-cancel').addEventListener('click',()=>{
-    catSel.value=cats[0]||'Other';
+    catSel.value=e.category&&cats.includes(e.category)?e.category:(cats[0]||'Other');
     newCatDiv.hidden=true; newCatDiv.style.display='none';
     newCatInp.value='';
   });
 
+  document.getElementById('receipt-preview')?.addEventListener('click',ev=>{
+    const t=ev.target.closest('[data-viewreceipt]'); if(t) openReceiptOverlay(t.dataset.viewreceipt);
+  });
   // Receipt file upload
   const fileInput=document.getElementById('receipt-file-input');
   if(fileInput) {
@@ -3455,8 +3500,8 @@ function openExpenseModal(existing=null) {
         const blobSrc=await shrinkImage(file,1600,0.8);
         document.querySelector('[name=receiptId]').value='';
         document.querySelector('[name=receiptUrl]').value=blobSrc;
-        if(preview) preview.innerHTML=`<img src="${blobSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${blobSrc}')">
-          <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`;
+        if(preview) preview.innerHTML=`<img src="${blobSrc}" alt="Receipt" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" data-viewreceipt="${blobSrc}">
+          <button type="button" data-viewreceipt="${blobSrc}" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`;
         if(statusEl) statusEl.textContent='Attached ✓ — click Save to keep it';
       } catch(err) {
         if(statusEl) statusEl.textContent='Could not attach: '+err.message;
@@ -3488,7 +3533,9 @@ function openExpenseModal(existing=null) {
   });
 
   document.querySelector('[data-delexp]')?.addEventListener('click',async()=>{
-    await dbDel('expenses',e.id); toast('Expense deleted'); closeModal();
+    if(!confirm(`Delete the ${fmtAUD(parseFloat(e.amount)||0)} expense${e.description?` "${e.description}"`:''}${e.date?` on ${fmtDate(e.date)}`:''}?\n\nThis can't be undone.`)) return;
+    try { await dbDel('expenses',e.id); toast('Expense deleted'); modalDirty=false; closeModal(); }
+    catch(err){ toast('Error: '+err.message); }
   });
 }
 
@@ -6218,24 +6265,28 @@ function bindEvents() {
   /* ── Expenses ── */
   // Filter chips
   document.querySelectorAll('[data-expfilter]').forEach(btn=>{
-    btn.addEventListener('click',()=>{ state.expenseFilter=btn.dataset.expfilter; render(); });
-  });
-  // Edit expense row
-  document.querySelectorAll('[data-editexp]').forEach(btn=>{
     btn.addEventListener('click',()=>{
-      const exp=state.expenses.find(e=>e.id===btn.dataset.editexp);
-      if(exp) openExpenseModal(exp);
+      state.expenseFilter=btn.dataset.expfilter; render();
+      const chip=document.querySelector(`[data-expfilter="${CSS.escape(state.expenseFilter)}"]`);
+      chip?.focus({preventScroll:true}); chip?.scrollIntoView({block:'nearest',inline:'nearest'});
     });
   });
-  // Add receipt from row thumbnail placeholder
+  // Edit expense: tap/click the row, or Enter/Space when it has focus
+  document.querySelectorAll('.exp-row[data-editexp]').forEach(row=>{
+    const open=()=>{ const exp=state.expenses.find(e=>e.id===row.dataset.editexp); if(exp) openExpenseModal(exp); };
+    row.addEventListener('click',open);
+    row.addEventListener('keydown',ev=>{ if(ev.target===row&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); open(); } });
+  });
+  // Attach receipt from the empty receipt button
   document.querySelectorAll('[data-addreceipt]').forEach(el=>{
-    el.addEventListener('click',()=>{
+    el.addEventListener('click',ev=>{
+      ev.stopPropagation();
       const exp=state.expenses.find(e=>e.id===el.dataset.addreceipt);
       if(exp) openExpenseModal(exp);
     });
   });
   // View receipt full size
-  document.querySelectorAll('[data-viewreceipt]').forEach(img=>{
+  document.querySelectorAll('.exp-row [data-viewreceipt]').forEach(img=>{
     img.addEventListener('click',e=>{
       e.stopPropagation();
       openReceiptOverlay(img.dataset.viewreceipt);
@@ -6247,7 +6298,7 @@ function bindEvents() {
     const body=document.getElementById('manage-exp-cats-body');
     const toggle=document.getElementById('manage-exp-cats-toggle');
     if(body){ body.hidden=!state.expCatOpen; }
-    if(toggle) toggle.classList.toggle('open',state.expCatOpen);
+    if(toggle){ toggle.classList.toggle('open',state.expCatOpen); toggle.setAttribute('aria-expanded',String(state.expCatOpen)); }
   });
   // Add category button — show inline form
   document.getElementById('add-expcat-btn')?.addEventListener('click',()=>{
@@ -6275,6 +6326,10 @@ function bindEvents() {
     if(list) list.innerHTML=state.expenseCategories.map(c=>makeExpCatRowHtml(c)).join('');
     toast(`"${trimmed}" added`);
   });
+  document.getElementById('new-expcat-name')?.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); document.getElementById('save-add-expcat')?.click(); }
+    else if(ev.key==='Escape'){ ev.preventDefault(); document.getElementById('cancel-add-expcat')?.click(); }
+  });
   // Cancel add category
   document.getElementById('cancel-add-expcat')?.addEventListener('click',()=>{
     const form=document.getElementById('add-expcat-form');
@@ -6293,6 +6348,15 @@ function bindEvents() {
       row.querySelector('.platform-badge-wrap').hidden=true;
       const wrap=row.querySelector('.expcat-edit-wrap');
       wrap.hidden=false; wrap.style.display='flex';
+      const inp=wrap.querySelector('input[type=text]');
+      if(inp){ inp.focus(); inp.select(); }
+    });
+  });
+  document.querySelectorAll('.expcat-edit-wrap input[type=text]').forEach(inp=>{
+    inp.addEventListener('keydown',ev=>{
+      const wrap=inp.closest('.expcat-edit-wrap');
+      if(ev.key==='Enter'){ ev.preventDefault(); wrap.querySelector('.btn-save-expcat-rename')?.click(); }
+      else if(ev.key==='Escape'){ ev.preventDefault(); wrap.querySelector('.btn-cancel-expcat-rename')?.click(); }
     });
   });
   // Cancel category rename
@@ -6315,6 +6379,7 @@ function bindEvents() {
       if(state.expenseCategories.includes(newCat)){ toast('Category already exists'); return; }
       const idx=state.expenseCategories.indexOf(oldCat);
       if(idx>=0) state.expenseCategories[idx]=newCat;
+      if(state.expenseFilter===oldCat) state.expenseFilter=newCat;
       // Rename in expenses
       state.expenses.forEach(e=>{ if(e.category===oldCat){ e.category=newCat; dbSet('expenses',e.id,e).catch(()=>{}); }});
       saveExpenseCategories();
@@ -6326,6 +6391,8 @@ function bindEvents() {
   document.querySelectorAll('.btn-delete-expcat').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const cat=btn.dataset.delcat;
+      const used=state.expenses.filter(e=>(e.category||'Other')===cat).length;
+      if(!confirm(`Remove the "${cat}" category?${used?`\n\n${used} expense${used!==1?'s':''} will keep "${cat}" as ${used!==1?'their':'its'} category.`:''}`)) return;
       state.expenseCategories=state.expenseCategories.filter(c=>c!==cat);
       if(state.expenseFilter===cat) state.expenseFilter='All';
       saveExpenseCategories();
@@ -6372,15 +6439,23 @@ function bindEvents() {
 /* ─── Receipt overlay ─── */
 function openReceiptOverlay(src) {
   if(!src) return;
+  const opener=document.activeElement;
   const overlay=document.createElement('div');
+  overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.setAttribute('aria-label','Receipt');
   overlay.style.cssText='position:fixed;inset:0;background:#000a;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;';
   overlay.innerHTML=`<div style="position:relative;max-width:95vw;max-height:92vh;">
-    <img src="${esc(src)}" style="max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 12px 48px #0008;display:block;">
-    <button onclick="this.closest('[style]').remove();this.closest('[style]').remove();" style="position:absolute;top:-12px;right:-12px;width:30px;height:30px;border-radius:50%;border:none;background:#fff;color:#000;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0005;line-height:1;">✕</button>
+    <img src="${esc(src)}" alt="Receipt" style="max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 12px 48px #0008;display:block;">
+    <button type="button" aria-label="Close receipt" style="position:absolute;top:-14px;right:-14px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:#000;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0005;line-height:1;">✕</button>
   </div>`;
-  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
-  overlay.querySelector('button').addEventListener('click',e=>{ e.stopPropagation(); overlay.remove(); });
+  const close=()=>{ overlay.remove(); document.removeEventListener('keydown',onKey,true); opener?.focus?.({preventScroll:true}); };
+  // Esc closes only the receipt, not the form underneath; Tab stays on the close button
+  const onKey=e=>{ if(e.key==='Escape'||e.key==='Tab'){ e.preventDefault(); e.stopPropagation(); if(e.key==='Escape') close(); } };
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) close(); });
+  const btn=overlay.querySelector('button');
+  btn.addEventListener('click',e=>{ e.stopPropagation(); close(); });
+  document.addEventListener('keydown',onKey,true);
   document.body.appendChild(overlay);
+  btn.focus();
 }
 
 /* ─── Notifications ─── */
