@@ -2,11 +2,13 @@
 <title>Unified Solution(s) CRM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..500&family=Sora:wght@600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#eef3f7;--surface:#ffffff;--surface2:#f3f6fa;--border:#dce4ee;
-  --text:#0f1f38;--text2:#5b6b82;--text3:#5b6a80;
+  --font-display:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;
+  --font-body:'Barlow',system-ui,sans-serif;
+  --bg:#edf1ec;--surface:#ffffff;--surface2:#f2f5f1;--border:#d6ded5;
+  --text:#0f1f38;--text2:#52615a;--text3:#56645c;
   --primary:#0a6fc2;--primary-d:#085a9e;--primary-l:#e3f1fc;
   --navy:#0a2556;--navy-fill:#0a2556;--leaf:#3f8f24;
   --accent:#8a5300;--accent-l:#fbf1de;
@@ -14,20 +16,20 @@
   --success:#2f6f1a;--success-l:#e7f3e0;
   --svc-cleaning:#0b8fe0;--svc-lawn:#4e9f2e;--svc-garden:#2e7d4f;--svc-other:#8b5cf6;
   --src-vicinity:#a83a0b;--src-mable:#be185d;--src-acna:#0e7490;--src-private:#4f46e5;
-  --st-enquiry:#5b6b82;--st-enquiry-bg:#f1f5f9;
+  --st-enquiry:#52615a;--st-enquiry-bg:#eef2ed;
   --st-quote:#3b82f6;--st-quote-bg:#eff6ff;
   --st-confirmed:#0961a8;--st-confirmed-bg:#e3f1fc;
   --st-completed:#2f6f1a;--st-completed-bg:#e7f3e0;
   --st-invoiced:#8a5300;--st-invoiced-bg:#fbf1de;
   --st-paid:#1f7a4d;--st-paid-bg:#dff1e7;
-  --radius:12px;--radius-sm:8px;
+  --radius:14px;--radius-sm:10px;
   --shadow:0 0 0 1px var(--border);
   --shadow-md:0 4px 16px rgba(0,0,0,.1);
   --sidebar-w:220px;--bottom-h:60px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
-  --text:#e2eaf4;--text2:#7a93b0;--text3:#7f93ad;
+  --bg:#0c1417;--surface:#141f24;--surface2:#1a282e;--border:#27373d;
+  --text:#e3ece8;--text2:#8fa39c;--text3:#8a9e97;
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
@@ -35,7 +37,7 @@
   --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
-  --st-enquiry:#7a93b0;--st-enquiry-bg:#1e2a3d;
+  --st-enquiry:#8fa39c;--st-enquiry-bg:#1a282e;
   --st-quote:#60a5fa;--st-quote-bg:#1a2744;
   --st-confirmed:#38bdf8;--st-confirmed-bg:#0c2a40;
   --st-completed:#34d399;--st-completed-bg:#062b1e;
@@ -44,8 +46,8 @@
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0e1420;--surface:#18202e;--surface2:#1e2a3d;--border:#283348;
-  --text:#e2eaf4;--text2:#7a93b0;--text3:#7f93ad;
+  --bg:#0c1417;--surface:#141f24;--surface2:#1a282e;--border:#27373d;
+  --text:#e3ece8;--text2:#8fa39c;--text3:#8a9e97;
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
@@ -53,7 +55,7 @@
   --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
-  --st-enquiry:#7a93b0;--st-enquiry-bg:#1e2a3d;
+  --st-enquiry:#8fa39c;--st-enquiry-bg:#1a282e;
   --st-quote:#60a5fa;--st-quote-bg:#1a2744;
   --st-confirmed:#38bdf8;--st-confirmed-bg:#0c2a40;
   --st-completed:#34d399;--st-completed-bg:#062b1e;
@@ -63,8 +65,8 @@
 }
 *,*::before,*::after{box-sizing:border-box;}
 html{height:100%;}
-body{margin:0;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;background:var(--bg);color:var(--text);display:flex;height:100dvh;overflow:hidden;}
-h1,h2,h3,h4{font-family:'Sora',sans-serif;margin:0;}
+body{margin:0;font-family:var(--font-body);font-size:15px;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);display:flex;height:100dvh;overflow:hidden;}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:0;margin:0;}
 button{font-family:inherit;cursor:pointer;}
 input,select,textarea{font-family:inherit;}
 
@@ -75,24 +77,24 @@ input,select,textarea{font-family:inherit;}
 .logo-icon{width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .logo-icon img{width:28px;height:28px;object-fit:contain;display:block;}
 .logo-text{display:flex;flex-direction:column;}
-.logo-name{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text);line-height:1.1;}
-.logo-sub{font-size:11px;color:var(--text2);letter-spacing:.3px;}
+.logo-name{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);line-height:1.1;}
+.logo-sub{font-size:12px;color:var(--text2);letter-spacing:.3px;}
 nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;background:none;color:var(--text2);font-size:13.5px;font-weight:500;width:100%;text-align:left;transition:background .15s,color .15s;position:relative;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;background:none;color:var(--text2);font-size:14.5px;font-weight:500;width:100%;text-align:left;transition:background .15s,color .15s;position:relative;}
 .nav-item svg{width:18px;height:18px;flex-shrink:0;}
 .nav-item:hover{background:var(--surface2);color:var(--text);}
 .nav-item.active{background:var(--primary-l);color:var(--primary);font-weight:600;}
-.nav-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:10px;font-weight:700;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+.nav-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:11px;font-weight:700;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
 
 /* Main */
 .main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;height:100%;overflow:hidden;}
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 max(24px,env(safe-area-inset-right,0px)) 0 24px;height:56px;display:flex;align-items:center;gap:12px;flex-shrink:0;position:sticky;top:0;z-index:5;}
-.topbar-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;flex:1;}
+.topbar-title{font-family:var(--font-display);font-size:21px;font-weight:600;flex:1;}
 .topbar-actions{display:flex;align-items:center;gap:8px;}
 .content{flex:1;overflow-y:auto;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px));}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;font-size:13.5px;font-weight:600;transition:background .15s,opacity .15s;white-space:nowrap;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;font-family:var(--font-display);font-size:15px;font-weight:600;letter-spacing:.01em;transition:background .15s,opacity .15s;white-space:nowrap;}
 .btn-primary{background:var(--primary);color:#fff;}
 .btn-primary:hover{background:var(--primary-d);}
 .btn-ghost{background:var(--surface2);color:var(--text2);}
@@ -101,14 +103,14 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .btn-danger:hover{background:var(--danger);color:#fff;}
 .btn-success{background:var(--success-l);color:var(--success);}
 .btn-success:hover{background:var(--success);color:#fff;}
-.btn-sm{padding:5px 12px;font-size:12.5px;}
+.btn-sm{padding:5px 12px;font-size:14px;}
 .btn-icon{padding:7px;border-radius:7px;background:var(--surface2);color:var(--text2);border:none;display:inline-flex;}
 .btn-icon:hover{background:var(--border);color:var(--text);}
 .btn svg{width:15px;height:15px;flex-shrink:0;}
 .btn-icon svg{width:16px;height:16px;}
 
 /* Badges */
-.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:5px;font-family:var(--font-display);font-size:13.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;}
 .badge-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
 .st-enquiry{background:var(--st-enquiry-bg);color:var(--st-enquiry);}
 .st-quote{background:var(--st-quote-bg);color:var(--st-quote);}
@@ -129,21 +131,21 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px;}
 .stat-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;}
-.stat-label{font-size:12px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
-.stat-value{font-family:'Sora',sans-serif;font-size:26px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
-.stat-sub{font-size:12px;color:var(--text2);margin-top:4px;}
+.stat-label{font-size:13px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.stat-value{font-family:var(--font-display);font-size:30px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;line-height:1;}
+.stat-sub{font-size:13px;color:var(--text2);margin-top:4px;}
 .stat-card.highlight-green .stat-value{color:var(--success);}
 .stat-card.highlight-red .stat-value{color:var(--danger);}
 .stat-card.highlight-amber .stat-value{color:var(--accent);}
 
 /* Previous months landscape box */
 .prev-months-box{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin-bottom:20px;}
-.prev-months-title{font-size:12px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.prev-months-title{font-size:13px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
 .prev-months-row{display:flex;align-items:stretch;overflow-x:auto;gap:0;scrollbar-width:thin;}
 .prev-month-col{flex:1;min-width:90px;text-align:center;padding:6px 12px;}
-.prev-month-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:6px;}
-.prev-month-rev{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--success);font-variant-numeric:tabular-nums;line-height:1;}
-.prev-month-count{font-size:11px;color:var(--text2);margin-top:3px;}
+.prev-month-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px;}
+.prev-month-rev{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--success);font-variant-numeric:tabular-nums;line-height:1;}
+.prev-month-count{font-size:12px;color:var(--text2);margin-top:3px;}
 .prev-month-divider{width:1px;background:var(--border);align-self:stretch;flex-shrink:0;}
 
 /* Section headers */
@@ -161,30 +163,30 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .job-card.svc-other{border-left-color:var(--svc-other);}
 .job-main{flex:1;min-width:0;}
 .job-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
-.job-name{font-weight:600;font-size:14.5px;color:var(--text);}
-.job-meta{font-size:12.5px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;}
+.job-name{font-weight:600;font-size:15.5px;color:var(--text);}
+.job-meta{font-size:13.5px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px;}
 .meta-item{display:flex;align-items:center;gap:4px;}
 .meta-item svg{width:12px;height:12px;flex-shrink:0;}
 .job-actions{display:flex;gap:6px;align-items:flex-start;flex-shrink:0;}
 .client-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:box-shadow .15s;}
 .client-card:hover{box-shadow:var(--shadow-md);}
-.client-avatar{width:42px;height:42px;border-radius:50%;background:var(--primary-l);color:var(--primary);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;flex-shrink:0;}
+.client-avatar{width:42px;height:42px;border-radius:50%;background:var(--primary-l);color:var(--primary);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:16px;font-weight:700;flex-shrink:0;}
 .client-main{flex:1;min-width:0;}
-.client-name{font-weight:600;font-size:14.5px;color:var(--text);margin-bottom:3px;}
-.client-meta{font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:4px 12px;}
+.client-name{font-weight:600;font-size:15.5px;color:var(--text);margin-bottom:3px;}
+.client-meta{font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:4px 12px;}
 
 /* Search bar */
 .search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:14px;}
 .search-bar svg{width:16px;height:16px;color:var(--text3);flex-shrink:0;}
-.search-bar input{border:none;background:none;outline:none;flex:1;font-size:13.5px;color:var(--text);}
+.search-bar input{border:none;background:none;outline:none;flex:1;font-size:14.5px;color:var(--text);}
 .search-bar input::placeholder{color:var(--text3);}
 
 /* Filter chips */
 .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
 .job-group-hd{display:flex;align-items:center;gap:10px;margin:20px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
 .job-group-hd:first-child{margin-top:4px;}
-.job-group-ct{font-size:12px;color:var(--text2);font-weight:600;margin-left:auto;}
-.chip{padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .12s;}
+.job-group-ct{font-size:13px;color:var(--text2);font-weight:600;margin-left:auto;}
+.chip{padding:5px 12px;border-radius:99px;font-size:13.5px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .12s;}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;}
 .chip:hover:not(.active){border-color:var(--primary);color:var(--primary);}
 
@@ -193,32 +195,32 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .cal-header{display:flex;align-items:center;gap:0;margin-bottom:0;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:16px 16px 12px;border:1px solid var(--border);border-bottom:none;}
 .cal-nav-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text2);transition:all .15s;flex-shrink:0;}
 .cal-nav-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
-.cal-month-label{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;flex:1;text-align:center;color:var(--text);}
-.cal-today-btn{font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;}
+.cal-month-label{font-family:var(--font-display);font-size:20px;font-weight:700;flex:1;text-align:center;color:var(--text);}
+.cal-today-btn{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;}
 .cal-today-btn:hover{border-color:var(--primary);color:var(--primary);}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--border);}
-.cal-wd{text-align:center;padding:9px 4px 7px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);background:var(--surface2);border-bottom:1.5px solid var(--border);}
+.cal-wd{text-align:center;padding:9px 4px 7px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);background:var(--surface2);border-bottom:1.5px solid var(--border);}
 .cal-wd:first-child,.cal-wd:nth-child(7){color:var(--accent,#e85d4a);}
 .cal-day{min-height:88px;padding:8px 6px 6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s,box-shadow .12s;position:relative;}
 .cal-day:nth-child(7n){border-right:none;}
 .cal-day:nth-last-child(-n+7){border-bottom:none;}
 .cal-day:hover:not(.today):not(.selected){background:color-mix(in srgb,var(--primary) 5%,transparent);}
 .cal-day.today{background:color-mix(in srgb,var(--primary) 7%,transparent);}
-.cal-day.today .cal-daynum{background:var(--primary);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.cal-day.today .cal-daynum{background:var(--primary);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
 .cal-day.other-month{background:var(--surface2);}
 .cal-day.other-month .cal-daynum{color:var(--text3);}
 .cal-day.selected{background:color-mix(in srgb,var(--primary) 12%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--primary) 40%,transparent);}
 .cal-day.selected.today .cal-daynum{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent);}
-.cal-daynum{font-size:13px;font-weight:600;margin-bottom:5px;color:var(--text);line-height:1;}
+.cal-daynum{font-size:14px;font-weight:600;margin-bottom:5px;color:var(--text);line-height:1;}
 .cal-jobs{display:flex;flex-direction:column;gap:2px;margin-top:2px;}
-.cal-job-pill{font-size:10px;font-weight:600;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;color:#fff;max-width:100%;}
-.cal-more{font-size:10px;color:var(--text2);font-weight:600;padding:1px 2px;}
+.cal-job-pill{font-size:11px;font-weight:600;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;color:#fff;max-width:100%;}
+.cal-more{font-size:11px;color:var(--text2);font-weight:600;padding:1px 2px;}
 
 /* Day panel */
 .day-panel{margin-top:12px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;animation:fadeIn .18s ease;}
 .day-panel-header{padding:14px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
-.day-panel-date{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--text);flex:1;}
-.day-panel-count{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--surface2);color:var(--text2);}
+.day-panel-date{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text);flex:1;}
+.day-panel-count{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--surface2);color:var(--text2);}
 .day-panel-body{padding:10px 12px 12px;}
 
 /* Modal */
@@ -242,27 +244,27 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .form-row>.form-group{flex:1 1 180px!important;min-width:0;}
 .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
 .form-group.full{grid-column:1/-1;}
-.form-label{font-size:12.5px;font-weight:600;color:var(--text2);letter-spacing:.3px;}
-.form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none;min-width:0;max-width:100%;transition:border-color .15s;}
+.form-label{font-size:13.5px;font-weight:600;color:var(--text2);letter-spacing:.3px;}
+.form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;outline:none;min-width:0;max-width:100%;transition:border-color .15s;}
 .form-input:focus{border-color:var(--primary);}
 .form-input::placeholder{color:var(--text3);}
 select.form-input{appearance:none;cursor:pointer;}
 textarea.form-input{resize:vertical;min-height:72px;}
 .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
 .checkbox-group{display:flex;flex-direction:column;gap:8px;}
-.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;color:var(--text);}
+.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14.5px;color:var(--text);}
 .checkbox-label input[type=checkbox]{width:15px;height:15px;accent-color:var(--primary);}
 
 /* Empty state */
 .empty{text-align:center;padding:48px 24px;color:var(--text2);}
 .empty-icon{font-size:40px;margin-bottom:12px;opacity:.5;}
 .empty h3{font-size:15px;color:var(--text);margin-bottom:6px;}
-.empty p{font-size:13px;}
-.empty-state{text-align:center;padding:40px 20px;color:var(--text2);font-size:13px;}
+.empty p{font-size:14px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2);font-size:14px;}
 .empty-state svg{display:block;margin:0 auto 8px;}
 
 /* Toast */
-.toast{position:fixed;bottom:max(80px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:13.5px;font-weight:500;box-shadow:var(--shadow-md);z-index:999;white-space:nowrap;animation:fadeIn .2s ease;}
+.toast{position:fixed;bottom:max(80px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:14.5px;font-weight:500;box-shadow:var(--shadow-md);z-index:999;white-space:nowrap;animation:fadeIn .2s ease;}
 
 /* Loading */
 .loading-state{padding:48px;text-align:center;color:var(--text2);}
@@ -271,27 +273,27 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .notif-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;position:absolute;top:8px;right:8px;}
 
 /* Alert strip */
-.alert-strip{background:var(--accent-l);border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:#92400e;}
+.alert-strip{background:var(--accent-l);border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:14px;color:#92400e;}
 .alert-strip svg{width:16px;height:16px;flex-shrink:0;color:var(--accent);}
 
 /* Pipeline */
 .pipeline-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
 @media(max-width:700px){.pipeline-row{grid-template-columns:repeat(2,1fr);}}
 .pipe-mini{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;}
-.pipe-mini-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:6px;}
-.pipe-mini-count{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.pipe-mini-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:6px;}
+.pipe-mini-count{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
 
 /* ── Payment Tracker Styles ── */
 .pay-month-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;}
-.pay-month-label{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;flex:1;text-align:center;}
+.pay-month-label{font-family:var(--font-display);font-size:16px;font-weight:700;flex:1;text-align:center;}
 .pay-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:4px;margin-bottom:20px;}
-.pay-tab{flex:1;padding:7px 10px;border-radius:6px;border:none;background:none;color:var(--text2);font-size:12.5px;font-weight:500;cursor:pointer;text-align:center;transition:all .12s;}
+.pay-tab{flex:1;padding:7px 10px;border-radius:6px;border:none;background:none;color:var(--text2);font-size:13.5px;font-weight:500;cursor:pointer;text-align:center;transition:all .12s;}
 .pay-tab.active{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08);}
 
 /* Payment table */
 .pay-table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);}
-.pay-table{width:100%;border-collapse:collapse;background:var(--surface);font-size:13px;}
-.pay-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;}
+.pay-table{width:100%;border-collapse:collapse;background:var(--surface);font-size:14px;}
+.pay-table th{padding:10px 14px;text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;}
 .pay-table td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
 .pay-table tr:last-child td{border-bottom:none;}
 .pay-table tr:hover td{background:var(--surface2);}
@@ -300,59 +302,59 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .pay-table .amount.red{color:var(--danger);}
 .pay-table .amount.amber{color:var(--accent);}
 .pay-table th.amount{text-align:right;}
-.pay-table tfoot td{font-weight:700;background:var(--surface2);font-size:13px;}
+.pay-table tfoot td{font-weight:700;background:var(--surface2);font-size:14px;}
 /* Phone: each payment becomes a small card instead of a wide table */
 @media(max-width:700px){
   .pay-table thead{display:none;}
   .pay-table,.pay-table tbody,.pay-table tfoot,.pay-table tr,.pay-table td{display:block;width:100%;}
   .pay-table tr{position:relative;padding:8px 0;border-bottom:1px solid var(--border);}
   .pay-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 14px;border:none;text-align:right;}
-  .pay-table td[data-label]::before{content:attr(data-label);color:var(--text2);font-weight:500;font-size:12.5px;text-align:left;}
+  .pay-table td[data-label]::before{content:attr(data-label);color:var(--text2);font-weight:500;font-size:13.5px;text-align:left;}
   .pay-table td.pt-edit{position:absolute;top:4px;right:4px;width:auto;padding:0;}
   .pay-table tbody td:first-child{padding-right:60px;}
   .clist-link{display:inline-block;padding:5px 0;} /* easier to tap */
-  .pay-table td.pt-total{font-size:14px;}
+  .pay-table td.pt-total{font-size:15px;}
   .pay-table tr:hover td{background:none;}
 }
 
 /* Outstanding items */
 .outstanding-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:0;overflow:hidden;margin-bottom:16px;}
-.outstanding-header{padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:10px;}
-.outstanding-item{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;font-size:13px;}
+.outstanding-header{padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border);font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:10px;}
+.outstanding-item{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;font-size:14px;}
 .outstanding-item:last-child{border-bottom:none;}
 .outstanding-item .oi-name{flex:1;font-weight:600;color:var(--text);}
-.outstanding-item .oi-detail{color:var(--text2);font-size:12px;}
-.outstanding-item .oi-amount{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;margin-left:auto;}
+.outstanding-item .oi-detail{color:var(--text2);font-size:13px;}
+.outstanding-item .oi-amount{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;margin-left:auto;}
 
 /* Platform fee settings panel */
 .fee-settings{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:20px;}
-.fee-settings-title{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.fee-settings-title{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
 .fee-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
 .fee-row:last-child{margin-bottom:0;}
 .source-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-left:120px;}
-.fee-platform{font-size:13px;font-weight:600;min-width:110px;}
-.fee-type-select{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12.5px;font-family:inherit;}
-.fee-val-input{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12.5px;width:72px;font-family:inherit;}
-.fee-unit{font-size:12px;color:var(--text2);}
-.fee-platform-input{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:12.5px;min-width:90px;max-width:150px;font-family:inherit;font-weight:600;}
-.btn-gcal{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:6px;background:#1a73e8;color:#fff!important;font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s;}
+.fee-platform{font-size:14px;font-weight:600;min-width:110px;}
+.fee-type-select{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;font-family:inherit;}
+.fee-val-input{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;width:72px;font-family:inherit;}
+.fee-unit{font-size:13px;color:var(--text2);}
+.fee-platform-input{padding:5px 8px;border:1.5px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:13.5px;min-width:90px;max-width:150px;font-family:inherit;font-weight:600;}
+.btn-gcal{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:6px;background:#1a73e8;color:#fff!important;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s;}
 .btn-gcal:hover{background:#1557b0;}
-.btn-wa{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:6px;background:#25d366;color:#fff!important;font-size:11.5px;font-weight:600;border:none;white-space:nowrap;cursor:pointer;transition:background .15s,transform .1s;}
+.btn-wa{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;border-radius:6px;background:#25d366;color:#fff!important;font-size:12.5px;font-weight:600;border:none;white-space:nowrap;cursor:pointer;transition:background .15s,transform .1s;}
 .btn-wa:hover{background:#1da851;}
 .btn-wa:active{transform:scale(.96);}
-.btn-wa-today{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:#25d366;color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;}
+.btn-wa-today{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:#25d366;color:#fff;font-size:14px;font-weight:600;border:none;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;}
 .btn-wa-today:hover{background:#1da851;}
 .btn-wa-today:active{transform:scale(.97);}
-.btn-invoice{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;background:var(--accent-l);color:var(--accent);font-size:11.5px;font-weight:700;border:1px solid var(--accent);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;}
+.btn-invoice{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;background:var(--accent-l);color:var(--accent);font-size:12.5px;font-weight:700;border:1px solid var(--accent);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;}
 .btn-invoice:hover{background:var(--accent);color:#fff;}
 .btn-invoice:active{transform:scale(.96);}
 
 /* Source breakdown bars */
 .source-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
-.source-label{min-width:110px;font-size:13px;font-weight:600;}
+.source-label{min-width:110px;font-size:14px;font-weight:600;}
 .source-bar-wrap{flex:1;background:var(--surface2);border-radius:99px;height:8px;overflow:hidden;}
 .source-bar{height:100%;border-radius:99px;}
-.source-amount{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-width:70px;text-align:right;}
+.source-amount{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;min-width:70px;text-align:right;}
 
 /* Responsive bottom nav */
 @media(max-width:700px){
@@ -360,10 +362,10 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .sidebar{display:none;}
   .main{margin-left:0;}
   .bottom-nav{display:flex !important;flex-direction:row;gap:0;flex:none;background:var(--surface);border-top:1px solid var(--border);padding:4px 0 max(8px,env(safe-area-inset-bottom,0px));position:fixed;bottom:0;left:0;right:0;z-index:10;}
-  .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:none;border:none;color:var(--text2);font-size:10px;font-weight:500;cursor:pointer;position:relative;}
+  .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:none;border:none;color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;position:relative;}
   .bottom-nav-item svg{width:22px;height:22px;}
   .bottom-nav-item.active{color:var(--primary);}
-  .bottom-nav-item{font-size:11px;}
+  .bottom-nav-item{font-size:12px;}
   /* "More" menu: Expenses, Assets, Settings */
   .nav-more-sheet{position:absolute;right:8px;bottom:calc(100% + 8px);min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(10,37,86,.18);padding:6px;display:flex;flex-direction:column;}
   .nav-more-sheet[hidden]{display:none;}
@@ -380,11 +382,11 @@ textarea.form-input{resize:vertical;min-height:72px;}
   /* One scrolling row, like the asset chips, so tabs don't wrap into uneven rows */
   .pay-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
   .pay-tabs::-webkit-scrollbar{display:none;}
-  .pay-tab{flex:0 0 auto;white-space:nowrap;font-size:13px;padding:7px 14px;}
+  .pay-tab{flex:0 0 auto;white-space:nowrap;font-size:14px;padding:7px 14px;}
   .source-stats{grid-template-columns:repeat(2,1fr);padding-left:0;row-gap:10px;}
   /* Calendar: 7 narrow columns, so jobs show as coloured bars; tap a day to see them */
   .cal-day{min-height:64px;padding:6px 3px 4px;}
-  .cal-wd{padding:8px 0 6px;font-size:11px;}
+  .cal-wd{padding:8px 0 6px;font-size:12px;}
   .cal-job-pill{font-size:0;height:6px;padding:0;border-radius:3px;}
   .cal-more{font-size:9.5px;padding:0;white-space:nowrap;}
   .btn-icon{display:inline-flex;align-items:center;justify-content:center;} /* 44px boxes: keep the icon centred */
@@ -400,15 +402,15 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .bottom-nav{display:none;}
 /* ─── Expenses tab ─── */
 .exp-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
-.exp-filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;font-weight:500;transition:all .15s;}
+.exp-filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;font-weight:500;transition:all .15s;}
 .exp-filter-chip.active{border-color:var(--primary);background:var(--primary-l);color:var(--primary);}
 .exp-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;transition:box-shadow .15s;}
 .exp-row:hover{box-shadow:var(--shadow-md);}
-.exp-date{font-size:11.5px;color:var(--text2);min-width:76px;white-space:nowrap;}
+.exp-date{font-size:12.5px;color:var(--text2);min-width:76px;white-space:nowrap;}
 .exp-amount{font-weight:700;font-size:15px;min-width:68px;text-align:right;color:var(--danger);}
-.exp-desc{flex:1;font-size:13.5px;color:var(--text);min-width:0;}
+.exp-desc{flex:1;font-size:14.5px;color:var(--text);min-width:0;}
 .exp-receipt-thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1px solid var(--border);cursor:pointer;flex-shrink:0;}
-.manage-cats-toggle{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:var(--text2);cursor:pointer;padding:14px 0 10px;border-top:1px solid var(--border);margin-top:16px;user-select:none;}
+.manage-cats-toggle{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--text2);cursor:pointer;padding:14px 0 10px;border-top:1px solid var(--border);margin-top:16px;user-select:none;}
 .manage-cats-toggle svg{transition:transform .2s;flex-shrink:0;}
 .manage-cats-toggle.open svg{transform:rotate(90deg);}
 .manage-cats-body{padding:4px 0 12px;}
@@ -419,17 +421,17 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .exp-amount{margin-left:auto;}
 }
 /* ─── Client list (brand redesign) ─── */
-.clist h2{font-family:'Lexend','DM Sans',sans-serif;}
+.clist h2{font-family:var(--font-display);}
 .clist-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
 .clist-search{flex:1 1 320px;margin:0;border-radius:10px;padding:10px 14px;}
 .clist-search:focus-within{border-color:var(--b-blue);box-shadow:0 0 0 3px rgba(11,143,224,.18);}
-.clist-summary{margin:0;font-size:13px;color:var(--text2);}
+.clist-summary{margin:0;font-size:14px;color:var(--text2);}
 .clist-group{margin-bottom:22px;}
 .clist-group-h{font-size:15px;font-weight:600;color:var(--b-ink);display:flex;align-items:center;gap:8px;margin:0 0 10px;}
-.clist-group-h span{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--text2);}
-.clist-note{margin:-4px 0 10px;font-size:12.5px;color:var(--text2);}
+.clist-group-h span{font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--text2);}
+.clist-note{margin:-4px 0 10px;font-size:13.5px;color:var(--text2);}
 .clist-rows{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;container-type:inline-size;}
-.clist-empty{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:18px 20px;font-size:13.5px;color:var(--text2);}
+.clist-empty{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:18px 20px;font-size:14.5px;color:var(--text2);}
 .clist-empty strong{color:var(--text);}
 .clist-archived{margin-top:8px;}
 .clist-archived .clist-group{margin-top:14px;}
@@ -441,37 +443,37 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .clist .clist-row:hover{background:var(--surface2);box-shadow:none;}
 .clist .clist-row:focus-visible{outline:2px solid var(--b-blue);outline-offset:-2px;}
 .clist .clist-row.is-archived{opacity:.72;}
-.clist-av{width:40px;height:40px;font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;background:#e4ebf5;color:var(--b-navy);}
+.clist-av{width:40px;height:40px;font-family:var(--font-display);font-size:15px;font-weight:600;background:#e4ebf5;color:var(--b-navy);}
 .clist-row.is-finished .clist-av{background:var(--b-leaf-l);color:var(--b-leaf);}
 .clist-row.is-archived .clist-av{background:var(--surface2);color:var(--text3);}
 .clist-who{min-width:0;}
-.clist-name{font-weight:600;font-size:14.5px;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.clist-name{font-weight:600;font-size:15.5px;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .clist-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px;}
 .clist-link:hover{color:var(--primary);text-decoration-color:currentColor;}
-.clist-contact{font-size:12.5px;color:var(--text2);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-variant-numeric:tabular-nums;}
+.clist-contact{font-size:13.5px;color:var(--text2);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-variant-numeric:tabular-nums;}
 .clist-sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text3);margin:0 8px;}
-.clist-chip{display:inline-flex;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
-.clist-quote{font-size:12px;color:var(--accent);font-weight:600;margin-top:4px;}
+.clist-chip{display:inline-flex;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.clist-quote{font-size:13px;color:var(--accent);font-weight:600;margin-top:4px;}
 .clist-plan{min-width:0;display:flex;flex-direction:column;gap:6px;}
-.clist-plan-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);}
+.clist-plan-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--text2);}
 .clist-freq{color:var(--text);font-weight:500;}
 .clist-jobs{color:var(--text2);}
-.clist-track{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);}
+.clist-track{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);}
 .clist-pips{display:flex;gap:3px;}
 .clist-pips i{width:10px;height:10px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);}
 .clist-pips i.on{background:var(--b-leaf);border-color:var(--b-leaf);}
 .clist-meter{width:90px;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;}
 .clist-meter span{display:block;height:100%;background:var(--b-leaf);}
-.clist-next{display:flex;flex-direction:column;font-size:12px;color:var(--text2);min-width:0;}
-.clist-next strong{font-family:'Lexend',sans-serif;font-size:14px;font-weight:600;color:var(--b-navy);font-variant-numeric:tabular-nums;}
-.clist-next strong span{font-family:'DM Sans',sans-serif;font-weight:500;font-size:12.5px;color:var(--text2);margin-left:6px;}
-.clist-none{color:var(--text3);font-size:12.5px;}
-.clist-finished{display:inline-flex;align-items:center;gap:5px;color:var(--b-leaf);font-weight:600;font-size:12.5px;}
+.clist-next{display:flex;flex-direction:column;font-size:13px;color:var(--text2);min-width:0;}
+.clist-next strong{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--b-navy);font-variant-numeric:tabular-nums;}
+.clist-next strong span{font-family:var(--font-body);font-weight:500;font-size:13.5px;color:var(--text2);margin-left:6px;}
+.clist-none{color:var(--text3);font-size:13.5px;}
+.clist-finished{display:inline-flex;align-items:center;gap:5px;color:var(--b-leaf);font-weight:600;font-size:13.5px;}
 .clist-finished svg{width:14px;height:14px;}
 .clist-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
 .clist-contractor{display:flex;flex-direction:column;gap:2px;}
-.clist-contractor-k{font-size:11px;color:var(--text2);}
-.clist-contractor select{width:auto;padding:5px 8px;font-size:12.5px;height:auto;max-width:240px;border-radius:8px;}
+.clist-contractor-k{font-size:12px;color:var(--text2);}
+.clist-contractor select{width:auto;padding:5px 8px;font-size:13.5px;height:auto;max-width:240px;border-radius:8px;}
 .clist-addr{flex-wrap:nowrap;align-items:flex-start;gap:4px;}
 .clist-addr .ico{margin-top:2px;}
 .clist-addjob{white-space:nowrap;}
@@ -511,7 +513,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 }
 @container (max-width:470px){
   .clist .clist-row{grid-template-columns:36px 1fr;grid-template-areas:"av who" "av next" "av plan" "act act";padding:12px;}
-  .clist-av{width:36px;height:36px;font-size:13px;}
+  .clist-av{width:36px;height:36px;font-size:14px;}
   .clist-next{text-align:left;flex-direction:row;gap:6px;align-items:baseline;flex-wrap:wrap;}
 }
 /* ─── Dashboard (brand redesign) ───
@@ -531,7 +533,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
   --b-leaf:#7cc35a;--b-leaf-l:#14301a;--b-amber:#f0b24a;--b-amber-l:#33240a;--b-red:#f08a78;--b-red-l:#3a1712;--b-blue-l:#0c2a40;
   --b-ink:#e2eaf4;--b-muted:#8ea3bd;
 }
-.dash h1,.dash h2,.dash h3{font-family:'Lexend','DM Sans',sans-serif;}
+.dash h1,.dash h2,.dash h3{font-family:var(--font-display);}
 
 /* Hero: today's run sheet */
 .dash-hero{background:var(--b-navy);color:#fff;border-radius:16px;padding:22px 24px 20px;margin-bottom:18px;position:relative;overflow:hidden;}
@@ -541,7 +543,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .dash-mark{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;flex-shrink:0;}
 .dash-hero-date h1{font-size:clamp(22px,3.2vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.15;color:#fff;}
 .dash-day{font-weight:400;color:#9fc8ee;}
-.dash-hero-date p{margin:4px 0 0;font-size:14px;color:#c9d8ea;}
+.dash-hero-date p{margin:4px 0 0;font-size:15px;color:#c9d8ea;}
 .dash-run{list-style:none;margin:20px 0 0;padding:0;display:flex;gap:0;overflow-x:auto;position:relative;z-index:1;scrollbar-width:thin;}
 .dash-stop{flex:1 0 150px;max-width:240px;position:relative;}
 .dash-stop::before{content:"";position:absolute;left:11px;right:0;top:11px;height:2px;background:rgba(255,255,255,.22);}
@@ -553,15 +555,15 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .dash-stop-dot svg{width:12px;height:12px;color:#fff;}
 .dash-stop.is-done .dash-stop-dot{background:var(--b-leaf);border-color:var(--b-leaf);}
 .dash-stop.is-next .dash-stop-dot{border-color:var(--b-blue);box-shadow:0 0 0 4px rgba(11,143,224,.35);background:#fff;}
-.dash-stop-time{font-family:'Lexend',sans-serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff;}
+.dash-stop-time{font-family:var(--font-display);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff;}
 .dash-stop.is-done .dash-stop-time,.dash-stop.is-done .dash-stop-name{color:#b9c9dc;}
-.dash-stop-name{font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.dash-stop-meta{font-size:12px;color:#9fb4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dash-stop-name{font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dash-stop-meta{font-size:13px;color:#9fb4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dash-stop-meta em{font-style:normal;font-weight:700;color:#7fd0ff;margin-left:4px;}
 .dash-stop-btn:hover .dash-stop-name{text-decoration:underline;text-underline-offset:3px;}
-.dash-run-empty{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#c9d8ea;position:relative;z-index:1;}
+.dash-run-empty{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:#c9d8ea;position:relative;z-index:1;}
 .dash-run-empty strong{color:#fff;}
-.dash-hero-btn{border:none;background:#fff;color:var(--b-navy);font-weight:700;font-size:13px;padding:8px 16px;border-radius:99px;}
+.dash-hero-btn{border:none;background:#fff;color:var(--b-navy);font-weight:700;font-size:14px;padding:8px 16px;border-radius:99px;}
 .dash-hero-btn:hover{background:#e3f1fc;}
 
 /* Two panels side by side */
@@ -577,40 +579,40 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .dash-attn-row.tone-red{background:var(--b-red-l);border-color:var(--b-red);}
 .dash-attn-row.tone-blue{background:var(--b-blue-l);border-color:var(--b-blue);}
 .dash-attn-text{flex:1;min-width:0;display:flex;flex-direction:column;}
-.dash-attn-text strong{font-size:13.5px;color:var(--text);}
-.dash-attn-text span{font-size:12px;color:var(--text2);}
-.dash-attn-amt{font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
+.dash-attn-text strong{font-size:14.5px;color:var(--text);}
+.dash-attn-text span{font-size:13px;color:var(--text2);}
+.dash-attn-amt{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
 .dash-attn-go{width:16px;height:16px;color:var(--text2);flex-shrink:0;}
 .dash-attn-row:hover .dash-attn-go{color:var(--text);}
-.dash-attn-clear{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2);padding:8px 0;}
+.dash-attn-clear{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text2);padding:8px 0;}
 .dash-attn-clear svg{width:20px;height:20px;color:var(--b-leaf);flex-shrink:0;}
 
 /* This month */
 .dash-month{display:flex;flex-direction:column;gap:18px;}
 .dash-month-main{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
-.dash-figure{font-family:'Lexend',sans-serif;font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--b-leaf);font-variant-numeric:tabular-nums;}
-.dash-figure-sub{font-size:13px;color:var(--text2);margin-top:6px;}
+.dash-figure{font-family:var(--font-display);font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--b-leaf);font-variant-numeric:tabular-nums;}
+.dash-figure-sub{font-size:14px;color:var(--text2);margin-top:6px;}
 .dash-mini{display:flex;gap:22px;margin:0;}
 .dash-mini div{display:flex;flex-direction:column-reverse;}
-.dash-mini dt{font-size:12px;color:var(--text2);}
-.dash-mini dd{margin:0;font-family:'Lexend',sans-serif;font-size:20px;font-weight:600;color:var(--b-ink);font-variant-numeric:tabular-nums;}
+.dash-mini dt{font-size:13px;color:var(--text2);}
+.dash-mini dd{margin:0;font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--b-ink);font-variant-numeric:tabular-nums;}
 .dash-bars{display:flex;align-items:flex-end;gap:8px;height:100px;}
 .dash-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;}
 .dash-bar-fill{width:100%;max-width:26px;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--b-leaf) 50%,var(--surface));}
 .dash-bar.is-now .dash-bar-fill{background:var(--b-leaf);}
-.dash-bar-val{font-size:10.5px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.dash-bar-val{font-size:11.5px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .dash-bar.is-now .dash-bar-val{color:var(--b-leaf);font-weight:700;}
-.dash-bar-lbl{font-size:11px;color:var(--text2);}
+.dash-bar-lbl{font-size:12px;color:var(--text2);}
 .dash-bar.is-now .dash-bar-lbl{color:var(--b-ink);font-weight:700;}
 
 /* Job lists */
 .dash-head{margin-top:6px;}
 .dash-head h2{font-size:16px;font-weight:600;color:var(--b-ink);}
-.dash-count{font-size:12.5px;color:var(--text2);}
+.dash-count{font-size:13.5px;color:var(--text2);}
 .dash-list{margin-bottom:22px;}
 .dash-list.is-done{opacity:.72;}
-.dash-subhead{font-size:13px;font-weight:600;color:var(--text2);margin:6px 0 10px;}
-.dash-empty{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:16px 18px;font-size:13.5px;color:var(--text2);margin-bottom:22px;}
+.dash-subhead{font-size:14px;font-weight:600;color:var(--text2);margin:6px 0 10px;}
+.dash-empty{background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:16px 18px;font-size:14.5px;color:var(--text2);margin-bottom:22px;}
 .dash-link{all:unset;cursor:pointer;color:var(--b-blue);font-weight:600;margin-left:6px;}
 .dash-link:hover{text-decoration:underline;}
 .dash-link:focus-visible{outline:2px solid var(--b-blue);outline-offset:2px;border-radius:4px;}
@@ -619,15 +621,15 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .dash-pipe{margin-bottom:16px;}
 .dash-pipe-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--surface2);}
 .dash-pipe-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;}
-.dash-pipe-legend li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);}
+.dash-pipe-legend li{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--text2);}
 .dash-pipe-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
-.dash-pipe-legend b{font-family:'Lexend',sans-serif;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+.dash-pipe-legend b{font-family:var(--font-display);font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
 
 /* Clients by source */
 .dash-src-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .dash-src-track{flex:1;background:var(--surface2);border-radius:99px;height:8px;overflow:hidden;}
 .dash-src-track div{height:100%;border-radius:99px;}
-.dash-src-n{font-size:13px;font-weight:600;color:var(--text);min-width:24px;text-align:right;font-variant-numeric:tabular-nums;}
+.dash-src-n{font-size:14px;font-weight:600;color:var(--text);min-width:24px;text-align:right;font-variant-numeric:tabular-nums;}
 
 @media (max-width:640px){
   .dash-hero{padding:18px 16px;border-radius:14px;}
@@ -637,22 +639,22 @@ textarea.form-input{resize:vertical;min-height:72px;}
 }
 /* ═══ Unified Solution Services brand theme (all tabs and forms) ═══
    Builds on the shared components above: flat white panels with a thin border,
-   Lexend for headings and figures, navy for headings and selected states,
+   Barlow Semi Condensed for headings and figures, navy for headings and selected states,
    brand blue for actions, leaf green for done / paid. */
 h1,h2,h3,h4,.topbar-title,.logo-name,.modal-title,.stat-value,.cal-month-label,.day-panel-date,
-.pay-month-label,.pipe-mini-count,.prev-month-rev,.client-avatar{font-family:'Lexend','DM Sans',sans-serif;}
+.pay-month-label,.pipe-mini-count,.prev-month-rev,.client-avatar{font-family:var(--font-display);}
 h1,h2,h3,.topbar-title,.modal-title,.section-head h2,.cal-month-label,.day-panel-date,.pay-month-label{color:var(--navy);}
-.topbar-title{font-weight:600;font-size:17px;}
+.topbar-title{font-weight:600;font-size:21px;}
 .section-head h2{font-weight:600;}
 
 /* Side menu */
-.nav-item{border-radius:10px;}
-.nav-item.active{background:var(--primary-l);color:var(--navy);font-weight:600;box-shadow:inset 3px 0 0 var(--leaf);}
+.nav-item{border-radius:8px;font-size:15.5px;}
+.nav-item.active{background:var(--surface2);color:var(--navy);font-weight:700;box-shadow:inset 3px 0 0 var(--navy);border-radius:2px 8px 8px 2px;}
 .nav-item.active svg{color:var(--primary);}
 .nav-badge{background:var(--navy-fill);}
 
 /* Buttons */
-.btn{border-radius:10px;}
+.btn{border-radius:8px;}
 .btn-primary{background:var(--primary);}
 .btn-primary:hover{background:var(--primary-d);}
 .btn-ghost{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border);}
@@ -663,21 +665,21 @@ h1,h2,h3,.topbar-title,.modal-title,.section-head h2,.cal-month-label,.day-panel
 
 /* Panels: flat, thin border */
 .card,.stat-card,.job-card,.client-card,.outstanding-card,.fee-settings,.pay-month-nav,.pipe-mini,.prev-months-box,.day-panel,.pay-table-wrap{box-shadow:none;border:1px solid var(--border);border-radius:14px;}
-.job-card{border-left-width:4px;}
+.job-card{border-left-width:4px;border-radius:10px;}
 .job-card:hover,.client-card:hover{box-shadow:none;background:var(--surface2);}
 .exp-row{border-radius:12px;}
 .exp-row:hover{box-shadow:none;background:var(--surface2);}
 
 /* Stat tiles: sentence-case labels, navy figures */
-.stat-label{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;}
+.stat-label{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;}
 .stat-value{font-weight:600;color:var(--navy);letter-spacing:-.01em;}
 .stat-card.highlight-green .stat-value{color:var(--success);}
 .stat-card.highlight-red .stat-value{color:var(--danger);}
 .stat-card.highlight-amber .stat-value{color:var(--accent);}
-.pipe-mini-label,.prev-months-title{text-transform:none;letter-spacing:0;font-size:12.5px;}
+.pipe-mini-label,.prev-months-title{text-transform:none;letter-spacing:0;font-size:13.5px;}
 
 /* Filter chips */
-.chip,.exp-filter-chip{border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text2);}
+.chip,.exp-filter-chip{border-radius:8px;font-family:var(--font-display);font-size:15px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text2);}
 .chip.active,.exp-filter-chip.active{background:var(--navy-fill);border-color:var(--navy-fill);color:#fff;}
 .chip:hover:not(.active),.exp-filter-chip:hover:not(.active){border-color:var(--primary);color:var(--primary);}
 .job-group-hd{border-bottom-color:var(--border);}
@@ -695,7 +697,7 @@ h1,h2,h3,.topbar-title,.modal-title,.section-head h2,.cal-month-label,.day-panel
 .modal-close{background:var(--surface2);}
 .modal-close:hover{background:var(--border);color:var(--text);}
 .form-grid{gap:14px 16px;}
-.form-label{font-weight:600;color:var(--text2);letter-spacing:0;font-size:12.5px;}
+.form-label{font-weight:600;color:var(--text2);letter-spacing:0;font-size:13.5px;}
 .form-input{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;transition:border-color .15s,box-shadow .15s;}
 .form-input:hover{border-color:color-mix(in srgb,var(--primary) 35%,var(--border));}
 .form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent);}
@@ -706,7 +708,7 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 /* Calendar */
 .cal-header{border-radius:14px 14px 0 0;}
 .cal-grid{border-radius:0 0 14px 14px;box-shadow:none;}
-.cal-wd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;background:var(--surface2);}
+.cal-wd{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;background:var(--surface2);}
 .cal-wd:first-child,.cal-wd:nth-child(7){color:var(--text2);}
 .cal-nav-btn:hover{background:var(--navy-fill);border-color:var(--navy-fill);}
 .cal-day.today{background:var(--primary-l);}
@@ -721,23 +723,23 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 .pay-tab{border-radius:9px;color:var(--text2);}
 .pay-tab:hover:not(.active){color:var(--text);background:var(--surface2);}
 .pay-tab.active{background:var(--navy-fill);color:#fff;box-shadow:none;}
-.pay-table th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;}
+.pay-table th{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;}
 .pay-table .amount.green{color:var(--success);}
-.outstanding-header{background:var(--surface);font-family:'Lexend','DM Sans',sans-serif;font-weight:600;color:var(--navy);}
+.outstanding-header{background:var(--surface);font-family:var(--font-display);font-weight:600;color:var(--navy);}
 .fee-settings-title{font-weight:600;}
 .fee-type-select,.fee-val-input,.fee-platform-input{border:1px solid var(--border);border-radius:8px;background:var(--surface);}
 
 /* Maintenance: card titles */
-.settings-page > .card > div:first-child{font-family:'Lexend','DM Sans',sans-serif;font-weight:600 !important;color:var(--navy);font-size:15.5px !important;}
+.settings-page > .card > div:first-child{font-family:var(--font-display);font-weight:600 !important;color:var(--navy);font-size:15.5px !important;}
 
 /* Jobs tab: jobs clubbed under each client */
 .jobs-client{margin:0 0 14px;}
-.jobs-client-h{font-family:'Lexend','DM Sans',sans-serif;font-weight:600;font-size:14px;color:var(--navy);margin:4px 2px 8px;display:flex;align-items:baseline;gap:8px;}
-.jobs-client-h span{font-family:'DM Sans',sans-serif;font-weight:500;font-size:12px;color:var(--text2);}
+.jobs-client-h{font-family:var(--font-display);font-weight:600;font-size:15px;color:var(--navy);margin:4px 2px 8px;display:flex;align-items:baseline;gap:8px;}
+.jobs-client-h span{font-family:var(--font-body);font-weight:500;font-size:13px;color:var(--text2);}
 
 /* Notices */
 .alert-strip{background:var(--accent-l);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;color:var(--text);}
-.empty h3{font-family:'Lexend','DM Sans',sans-serif;color:var(--navy);font-weight:600;}
+.empty h3{font-family:var(--font-display);color:var(--navy);font-weight:600;}
 .toast{background:var(--navy-fill);color:#fff;}
 :root[data-theme="dark"] .toast{background:#e2eaf4;color:#0e1420;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:#e2eaf4;color:#0e1420;}}
@@ -808,7 +810,7 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
     </button>
   </nav>
   <div style="padding:12px 10px 0;border-top:1px solid var(--border);margin-top:auto;">
-    <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:12.5px;" id="notif-btn" title="Open in your browser for reminders">
+    <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:13.5px;" id="notif-btn" title="Open in your browser for reminders">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Job reminders
     </button>
   </div>
@@ -1095,7 +1097,7 @@ function askAddJobFor(client, jobPrefill) {
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div style="padding:4px 20px 20px;">
-        <p style="font-size:13.5px;color:var(--text2);margin:0 0 16px;">Add a job for ${esc(client.name||'this client')} now, or send a quote first?${jobPrefill&&jobPrefill.scheduledDate?` The imported appointment (${fmtDate(jobPrefill.scheduledDate)}${jobPrefill.scheduledTime?' '+fmtTime(jobPrefill.scheduledTime):''}) will be filled in.`:''}</p>
+        <p style="font-size:14.5px;color:var(--text2);margin:0 0 16px;">Add a job for ${esc(client.name||'this client')} now, or send a quote first?${jobPrefill&&jobPrefill.scheduledDate?` The imported appointment (${fmtDate(jobPrefill.scheduledDate)}${jobPrefill.scheduledTime?' '+fmtTime(jobPrefill.scheduledTime):''}) will be filled in.`:''}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Not now</button>
           <button type="button" class="btn btn-ghost" onclick="closeModal();openQuoteModal('${client.id}')">Create quote</button>
@@ -1136,7 +1138,7 @@ function openQueuedJob() {
   if(!form) return;
   form.dataset.queued='1';
   const banner=document.createElement('div');
-  banner.style.cssText='margin:0 20px 12px;padding:10px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:12.5px;color:var(--text2);line-height:1.5;';
+  banner.style.cssText='margin:0 20px 12px;padding:10px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:13.5px;color:var(--text2);line-height:1.5;';
   banner.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
       <span><strong style="color:var(--text);">Client ${jobQueue.idx+1} of ${n}: ${esc(it.clientName)}</strong></span>
       <span style="display:flex;gap:6px;">
@@ -1325,10 +1327,10 @@ function showCalDropdown(e, jobId, btn) {
   dd.style.cssText = `position:fixed;z-index:9999;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;min-width:270px;max-width:320px;top:${top}px;left:${left}px;`;
   const todayStr = today();
   dd.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <span style="font-size:12px;font-weight:600;color:var(--text2);">${ico('calendar')} ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
+    <span style="font-size:13px;font-weight:600;color:var(--text2);">${ico('calendar')} ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
     <button onclick="document.getElementById('cal-sessions-dropdown').remove()" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;color:var(--text2);padding:0 4px;">&times;</button>
   </div>
-  <div style="font-size:11.5px;color:var(--text3);margin:-4px 0 8px;">${addedCount?`<span style="color:var(--success);font-weight:600;">✓ ${addedCount} of ${sessions.length} already in your calendar.</span> `:''}Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
+  <div style="font-size:12.5px;color:var(--text3);margin:-4px 0 8px;">${addedCount?`<span style="color:var(--success);font-weight:600;">✓ ${addedCount} of ${sessions.length} already in your calendar.</span> `:''}Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
   <div style="display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;">${sessions.map((s, i) => {
     const url = gcalUrlForSession(s.job||j, s.date, s.time);
     const isPast = s.date < todayStr;
@@ -1336,14 +1338,14 @@ function showCalDropdown(e, jobId, btn) {
     return `<a href="${url}" target="_blank" rel="noopener" data-cal-idx="${i}"
       style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:8px;background:${at?'color-mix(in srgb,var(--success) 10%,var(--surface2))':'var(--surface2)'};text-decoration:none;gap:8px;border:1px solid transparent;transition:border-color .15s;"
       onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='transparent'">
-      <span style="font-size:12.5px;color:${isPast?'var(--accent)':'var(--text)'};">${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' (overdue)':''}${s.projected?' · not yet booked':''}<span class="cal-added" style="color:var(--success);font-weight:600;">${at?' · ✓ added '+fmtAddedAt(at):''}</span></span>
+      <span style="font-size:13.5px;color:${isPast?'var(--accent)':'var(--text)'};">${fmtDate(s.date)}${s.time?' at '+fmtTime(s.time):''}${isPast?' (overdue)':''}${s.projected?' · not yet booked':''}<span class="cal-added" style="color:var(--success);font-weight:600;">${at?' · ✓ added '+fmtAddedAt(at):''}</span></span>
       ${at?'<span style="color:var(--success);font-weight:700;">✓</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'}
     </a>`;
   }).join('')}</div>
   ${notAdded.length
     ? `<button type="button" id="cal-all-ics" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;">${ico('calendar')} Add ${notAdded.length===sessions.length?'all '+sessions.length:'the '+notAdded.length+' not yet added'} at once (.ics file)</button>
-       <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">On a phone, open the downloaded file to add them all. On a computer: Google Calendar → Settings → Import.</div>`
-    : `<div style="margin-top:10px;font-size:12px;color:var(--success);font-weight:600;text-align:center;">✓ All ${sessions.length} sessions are already in your calendar</div>`}`;
+       <div style="font-size:12px;color:var(--text3);margin-top:4px;line-height:1.4;">On a phone, open the downloaded file to add them all. On a computer: Google Calendar → Settings → Import.</div>`
+    : `<div style="margin-top:10px;font-size:13px;color:var(--success);font-weight:600;text-align:center;">✓ All ${sessions.length} sessions are already in your calendar</div>`}`;
   document.body.appendChild(dd);
   dd.querySelectorAll('a[data-cal-idx]').forEach(a => a.addEventListener('click', ev => {
     ev.stopPropagation();
@@ -1614,8 +1616,8 @@ function makeExpCatRowHtml(cat) {
       </span>
       <span class="expcat-edit-wrap" hidden style="display:none;align-items:center;gap:4px;">
         <input class="fee-platform-input" type="text" value="${esc(cat)}" data-editcat="${esc(cat)}" placeholder="Category name" style="width:140px;">
-        <button class="btn-save-expcat-rename" data-rencat="${esc(cat)}" style="padding:3px 9px;border-radius:5px;border:none;background:var(--primary);color:#fff;font-size:11.5px;cursor:pointer;font-weight:600;">Save</button>
-        <button class="btn-cancel-expcat-rename" style="padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11.5px;cursor:pointer;">✕</button>
+        <button class="btn-save-expcat-rename" data-rencat="${esc(cat)}" style="padding:3px 9px;border-radius:5px;border:none;background:var(--primary);color:#fff;font-size:12.5px;cursor:pointer;font-weight:600;">Save</button>
+        <button class="btn-cancel-expcat-rename" style="padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">✕</button>
       </span>
     </div>
     <button class="btn-icon btn-delete-expcat" data-delcat="${esc(cat)}" title="Remove category" style="color:var(--danger);">✕</button>
@@ -1633,8 +1635,8 @@ function makePlatformRowHtml(src) {
       </span>
       <span class="platform-edit-wrap" hidden style="display:none;align-items:center;gap:4px;">
         <input class="fee-platform-input" type="text" value="${esc(src)}" data-feesrc="${esc(src)}" placeholder="Platform name" style="width:120px;">
-        <button class="btn-save-rename" data-rensrc="${esc(src)}" style="padding:3px 9px;border-radius:5px;border:none;background:var(--primary);color:#fff;font-size:11.5px;cursor:pointer;font-weight:600;">Save</button>
-        <button class="btn-cancel-rename" style="padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:11.5px;cursor:pointer;">✕</button>
+        <button class="btn-save-rename" data-rensrc="${esc(src)}" style="padding:3px 9px;border-radius:5px;border:none;background:var(--primary);color:#fff;font-size:12.5px;cursor:pointer;font-weight:600;">Save</button>
+        <button class="btn-cancel-rename" style="padding:3px 7px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">✕</button>
       </span>
     </div>
     <select class="fee-type-select" data-feesrc="${esc(src)}" data-feeprop="type" aria-label="${esc(src)} fee type">
@@ -1924,7 +1926,7 @@ function renderFinanceDonut(monthStr) {
   ].filter(s=>s.value>0);
 
   const total=segments.reduce((s,seg)=>s+seg.value,0);
-  if(total===0) return `<div style="text-align:center;padding:20px 0;color:var(--text2);font-size:13px;">No financial data for this month yet.</div>`;
+  if(total===0) return `<div style="text-align:center;padding:20px 0;color:var(--text2);font-size:14px;">No financial data for this month yet.</div>`;
 
   const r=58,cx=80,cy=80,circ=2*Math.PI*r;
   let offsetAngle=0;
@@ -1937,8 +1939,8 @@ function renderFinanceDonut(monthStr) {
 
   const legend=segments.map(seg=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
     <div style="width:11px;height:11px;border-radius:2px;background:${seg.color};flex-shrink:0;"></div>
-    <span style="font-size:13px;color:var(--text);flex:1;">${seg.label}</span>
-    <span style="font-size:13px;font-weight:700;color:var(--text);">$${seg.value.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0})}</span>
+    <span style="font-size:14px;color:var(--text);flex:1;">${seg.label}</span>
+    <span style="font-size:14px;font-weight:700;color:var(--text);">$${seg.value.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0})}</span>
   </div>`).join('');
 
   const profit=incomeVal-contractorPaid-expensesTotal;
@@ -1954,8 +1956,8 @@ function renderFinanceDonut(monthStr) {
     <div style="flex:1;min-width:155px;">
       ${legend}
       <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:12.5px;color:var(--text2);">Net profit</span>
-        <span style="font-size:14px;font-weight:700;color:${profitColor};">${profit>=0?'+':'-'}$${Math.abs(profit).toFixed(0)}</span>
+        <span style="font-size:13.5px;color:var(--text2);">Net profit</span>
+        <span style="font-size:15px;font-weight:700;color:${profitColor};">${profit>=0?'+':'-'}$${Math.abs(profit).toFixed(0)}</span>
       </div>
     </div>
   </div>`;
@@ -2027,7 +2029,7 @@ function renderJobs() {
   const chips=`<div class="filter-row">
     ${['All',...STATUSES].map(f=>{
       const cnt=f==='All'?state.jobs.length:state.jobs.filter(j=>j.status===f).length;
-      return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.75;font-size:11.5px;">(${cnt})</span>`:''}</button>`;
+      return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.75;font-size:12.5px;">(${cnt})</span>`:''}</button>`;
     }).join('')}
   </div>`;
   if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">${ico('folder')}</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
@@ -2040,7 +2042,7 @@ function renderJobs() {
     const grp=sorted.filter(j=>j.status===s);
     if(!grp.length) return '';
     return `<div class="job-group-hd">
-      <span class="badge ${ST_CLASS[s]||''}" style="font-size:13px;padding:4px 12px;">${s}</span>
+      <span class="badge ${ST_CLASS[s]||''}" style="font-size:14px;padding:4px 12px;">${s}</span>
       <span class="job-group-ct">${grp.length} job${grp.length!==1?'s':''}</span>
     </div>
     <div style="margin-bottom:8px;">${byClient(grp,OPEN_STATUSES.includes(s))}</div>`;
@@ -2071,10 +2073,10 @@ ${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc)
         ${j.serviceFinished?`<span class="meta-item" style="color:var(--success);font-weight:700;">${ico('check')} Finished</span>`:''}
         ${j.nextJobDate?`<span class="meta-item" style="color:var(--primary)">${ico('calendar')} Next: ${dayLabel(j.nextJobDate)}</span>`:''}
       </div>
-      ${j.notes?`<div style="font-size:12px;color:var(--text2);margin-top:5px;font-style:italic"><span style="font-weight:600;font-style:normal;">Notes: </span>${esc(j.notes).slice(0,80)}${j.notes.length>80?'…':''}</div>`:''}
+      ${j.notes?`<div style="font-size:13px;color:var(--text2);margin-top:5px;font-style:italic"><span style="font-weight:600;font-style:normal;">Notes: </span>${esc(j.notes).slice(0,80)}${j.notes.length>80?'…':''}</div>`:''}
     </div>
     <div class="job-actions">
-      ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:var(--success);':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:11px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
+      ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:var(--success);':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:12px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
 
       ${j.status==='Completed'&&isPersonalSource(j.leadSource)?`<button class="btn-invoice" title="Billed on ${esc(j.leadSource)} — record the payment" onclick="event.stopPropagation();openJobModal({...state.jobs.find(x=>x.id==='${j.id}'),status:'Paid'})">✓ Mark paid</button>`:''}
       ${(j.status==='Completed'||j.status==='Invoiced')&&!isPersonalSource(j.leadSource)?`<button class="btn-invoice" data-geninvoice="${j.id}" title="Generate Invoice" onclick="event.stopPropagation()">${ico('receipt')} ${j.status==='Invoiced'?'Re-Invoice':'Invoice'}</button>`:''}
@@ -2170,9 +2172,9 @@ function reChipList(stateKey, containerId) {
   const container=document.getElementById(containerId);
   if(!container) return;
   const items=state[stateKey];
-  container.innerHTML=items.map((item,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:500;">
+  container.innerHTML=items.map((item,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:14px;font-weight:500;">
     ${esc(item)}
-    <button type="button" onclick="removeChipItem('${stateKey}',${i})" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;" title="Remove">×</button>
+    <button type="button" onclick="removeChipItem('${stateKey}',${i})" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:15px;line-height:1;padding:0 2px;" title="Remove">×</button>
   </span>`).join('');
 }
 function addClientTag() {
@@ -2202,55 +2204,55 @@ function addServiceType() {
 
 function renderSettings() {
   function chipList(items, stateKey) {
-    return items.map((item,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:500;">
+    return items.map((item,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:14px;font-weight:500;">
       ${esc(item)}
-      <button type="button" onclick="removeChipItem('${stateKey}',${i})" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;line-height:1;padding:0 2px;" title="Remove">×</button>
+      <button type="button" onclick="removeChipItem('${stateKey}',${i})" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:15px;line-height:1;padding:0 2px;" title="Remove">×</button>
     </span>`).join('');
   }
   const sources=getSources();
   const defFreq=state.defaultFrequency||'One-off';
   const defFreqDays=state.defaultFrequencyDays||7;
   return `<div class="settings-page" style="max-width:640px;margin:0 auto;padding:8px 0 80px;">
-    <p style="color:var(--text2);font-size:13px;margin:0 0 24px;">Manage lookup values used throughout the CRM. Changes take effect immediately.</p>
+    <p style="color:var(--text2);font-size:14px;margin:0 0 24px;">Manage lookup values used throughout the CRM. Changes take effect immediately.</p>
 
     <!-- Defaults -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Defaults</div>
-      <div style="color:var(--text2);font-size:12.5px;margin-bottom:16px;">These values pre-fill new jobs and clients. Override them per-job or per-client as needed.</div>
+      <div style="color:var(--text2);font-size:13.5px;margin-bottom:16px;">These values pre-fill new jobs and clients. Override them per-job or per-client as needed.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
         <div>
-          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Frequency</label>
+          <label style="display:block;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Frequency</label>
           <select class="form-input" id="def-freq-select" style="width:100%;">
             ${FREQS.map(f=>`<option${defFreq===f?' selected':''}>${f}</option>`).join('')}
           </select>
         </div>
         <div id="def-freq-days-wrap" style="${defFreq==='Custom'?'':'display:none;'}">
-          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Every ___ days</label>
+          <label style="display:block;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Every ___ days</label>
           <input type="number" inputmode="decimal" class="form-input" id="def-freq-days" min="1" max="365" value="${defFreqDays}" style="width:100%;">
         </div>
         <div>
-          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Total Hours</label>
+          <label style="display:block;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Total Hours</label>
           <input type="number" inputmode="decimal" class="form-input" id="def-hours" min="0" step="0.5" placeholder="0" value="${state.defaultHours||''}" style="width:100%;">
         </div>
         <div>
-          <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Rate per Hour ($)</label>
+          <label style="display:block;font-size:13.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Rate per Hour ($)</label>
           <input type="number" inputmode="decimal" class="form-input" id="def-rate-hour" min="0" step="0.01" placeholder="0.00" value="${state.defaultRatePerHour||''}" style="width:100%;">
         </div>
       </div>
       <div style="margin-top:16px;">
         <button type="button" class="btn btn-primary btn-sm" id="def-save-btn">Save Defaults</button>
-        <span id="def-saved-msg" style="display:none;margin-left:10px;font-size:12.5px;color:var(--success);font-weight:600;">✓ Saved</span>
+        <span id="def-saved-msg" style="display:none;margin-left:10px;font-size:13.5px;color:var(--success);font-weight:600;">✓ Saved</span>
       </div>
     </div>
 
     <!-- Lead Sources / Providers -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Lead Sources / Providers</div>
-      <div style="color:var(--text2);font-size:12.5px;margin-bottom:12px;">Used for client lead source and payment grouping. Rename or add via Platform Fees settings on the Payments tab.</div>
+      <div style="color:var(--text2);font-size:13.5px;margin-bottom:12px;">Used for client lead source and payment grouping. Rename or add via Platform Fees settings on the Payments tab.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        ${sources.map(s=>`<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:500;">${esc(s)}</span>`).join('')}
+        ${sources.map(s=>`<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:14px;font-weight:500;">${esc(s)}</span>`).join('')}
       </div>
-      <div style="margin-top:10px;font-size:12px;color:var(--text2);">${ico('info')} To add or rename providers, use the <strong>Platform Fees</strong> section on the Payments tab.</div>
+      <div style="margin-top:10px;font-size:13px;color:var(--text2);">${ico('info')} To add or rename providers, use the <strong>Platform Fees</strong> section on the Payments tab.</div>
     </div>
 
     <!-- Service Types -->
@@ -2280,20 +2282,20 @@ function renderSettings() {
     <!-- Paid to personal account -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Paid to personal account</div>
-      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Tick the lead sources that bill the client on their own platform and pay into your personal account (Yogesh Kumar). Their jobs get no invoices: mark them paid instead. Payments shows these separately.</p>
+      <p style="font-size:13.5px;color:var(--text2);margin:0 0 12px;">Tick the lead sources that bill the client on their own platform and pay into your personal account (Yogesh Kumar). Their jobs get no invoices: mark them paid instead. Payments shows these separately.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px 20px;">${getSources().map(s=>`<label class="checkbox-label"><input type="checkbox" ${isPersonalSource(s)?'checked':''} onchange="togglePersonalSource(decodeURIComponent('${encodeURIComponent(s)}'),this.checked)"> ${esc(s)}</label>`).join('')}</div>
     </div>
 
     <!-- Contractor Rates -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Contractor Rates</div>
-      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">When a job uses one of these contractors, "To pay contractor" is worked out as rate × job hours (e.g. 2 hours × $30 = $60). You can still type a different amount on any job.</p>
+      <p style="font-size:13.5px;color:var(--text2);margin:0 0 12px;">When a job uses one of these contractors, "To pay contractor" is worked out as rate × job hours (e.g. 2 hours × $30 = $60). You can still type a different amount on any job.</p>
       <div id="contractor-rate-rows" style="display:flex;flex-direction:column;gap:8px;">
         ${(state.contractorRates||[]).map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" data-crate-row>
           <input class="form-input" data-crate-name aria-label="Contractor name" placeholder="Contractor name" value="${esc(r.name||'')}" style="flex:1;min-width:160px;max-width:260px;">
-          <span style="font-size:13px;color:var(--text2);">$</span>
+          <span style="font-size:14px;color:var(--text2);">$</span>
           <input class="form-input" data-crate-rate aria-label="Contractor rate, dollars per hour" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
-          <span style="font-size:13px;color:var(--text2);">per hour</span>
+          <span style="font-size:14px;color:var(--text2);">per hour</span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="removeContractorRate(${i})" title="Remove">✕</button>
         </div>`).join('')}
       </div>
@@ -2306,9 +2308,9 @@ function renderSettings() {
     <!-- Backup & Restore -->
     <div class="card" style="margin-bottom:16px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Backup &amp; Restore</div>
-      <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer. You'll be reminded the first time you open the CRM each day.</p>
-      <p style="font-size:12.5px;margin:0 0 6px;">Last backup: <strong>${lastBackupText()}</strong>${lsRead('vc_lastBackupWhere')?` · saved to your ${esc(lsRead('vc_lastBackupWhere'))}`:''}</p>
-      <div style="font-size:12.5px;margin:0 0 12px;padding:8px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <p style="font-size:13.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer. You'll be reminded the first time you open the CRM each day.</p>
+      <p style="font-size:13.5px;margin:0 0 6px;">Last backup: <strong>${lastBackupText()}</strong>${lsRead('vc_lastBackupWhere')?` · saved to your ${esc(lsRead('vc_lastBackupWhere'))}`:''}</p>
+      <div style="font-size:13.5px;margin:0 0 12px;padding:8px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span>${ico('folder')} Backups save to: <strong>${lsRead('vc_backupFolderName')?`"${esc(lsRead('vc_backupFolderName'))}" folder`:'Downloads folder'}</strong></span>
         ${canPickFolder
           ?`<button type="button" class="btn btn-ghost btn-sm" onclick="chooseBackupFolder()">${lsRead('vc_backupFolderName')?'Change folder…':'Choose folder…'}</button>
@@ -2329,11 +2331,11 @@ function renderSettings() {
       ${(()=>{
         const p=getAiProvider(), isOA=p==='openai', has=!!getApiKey();
         const models=getOpenAiModels(), cur=lsRead('vc_openaiModel');
-        const radio=(val,label)=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:16px;">
+        const radio=(val,label)=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-right:16px;">
           <input type="radio" name="ai-provider" value="${val}" ${p===val?'checked':''} onchange="setAiProvider('${val}')"> ${label}</label>`;
-        return `<p style="font-size:12.5px;color:var(--text2);margin:0 0 10px;">"Analyse with AI" reads screenshots, PDFs, pasted text and Excel/Word files. It needs an <strong>API key</strong> from the AI company you choose. The key is stored only in this browser and sent only to that company. Each analysis is billed to your API account (usually a few cents).</p>
+        return `<p style="font-size:13.5px;color:var(--text2);margin:0 0 10px;">"Analyse with AI" reads screenshots, PDFs, pasted text and Excel/Word files. It needs an <strong>API key</strong> from the AI company you choose. The key is stored only in this browser and sent only to that company. Each analysis is billed to your API account (usually a few cents).</p>
       <div style="margin-bottom:10px;">${radio('openai','ChatGPT (OpenAI)')}${radio('anthropic','Claude (Anthropic)')}</div>
-      <p style="font-size:12px;color:var(--text2);margin:0 0 10px;">${isOA
+      <p style="font-size:13px;color:var(--text2);margin:0 0 10px;">${isOA
         ?'Get a key at <strong>platform.openai.com → API keys</strong> and add credit under Billing. A ChatGPT Plus subscription does <em>not</em> include API use.'
         :'Get a key at <strong>console.anthropic.com → API Keys</strong> and add credit under Billing. A Claude Pro/Max subscription does <em>not</em> include API use.'}
         Status: <strong>${has?'key saved ✓':'no key yet'}</strong></p>
@@ -2343,11 +2345,11 @@ function renderSettings() {
         ${has?`<button type="button" class="btn btn-ghost btn-sm" onclick="removeApiKey()">Remove key</button>`:''}
       </div>
       ${isOA&&has&&models.length?`<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <label for="openai-model-select" style="font-size:12.5px;font-weight:600;color:var(--text2);">Model</label>
+        <label for="openai-model-select" style="font-size:13.5px;font-weight:600;color:var(--text2);">Model</label>
         <select id="openai-model-select" class="form-input" style="max-width:260px;" onchange="saveOpenAiModel(this)">
           ${models.map(m=>`<option value="${esc(m)}" ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}
         </select>
-        <span style="font-size:11.5px;color:var(--text3);">Pick one that can read images and PDFs (any recent "gpt-" model).</span>
+        <span style="font-size:12.5px;color:var(--text3);">Pick one that can read images and PDFs (any recent "gpt-" model).</span>
       </div>`:''}`;
       })()}
     </div>
@@ -2358,7 +2360,7 @@ function tagBadgeHtml(tag) {
   if(!tag) return '';
   const palette={'Recommitted':'#059669','2nd Engagement':'#7c3aed','Returned Client':'#0284c7','VIP':'#d97706','Referred':'#db2777'};
   const col=palette[tag]||'#6366f1';
-  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.3px;background:${col}22;color:color-mix(in srgb,${col} 60%,var(--text));border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
+  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.3px;background:${col}22;color:color-mix(in srgb,${col} 60%,var(--text));border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
 }
 function clientCardHtml(c) {
   const clientJobs=state.jobs.filter(j=>j.clientId===c.id);
@@ -2395,7 +2397,7 @@ function clientCardHtml(c) {
       ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">${ico('file')} Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
-      <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}</div>
+      <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:11.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}</div>
       ${plan}
     </div>
     <div class="clist-next">${nextHtml}</div>
@@ -2471,7 +2473,7 @@ function renderCalendar() {
     </div>
     <div class="day-panel-body">
       ${selectedJobs.length===0
-        ?`<p style="color:var(--text2);font-size:13px;margin:4px 0">No jobs scheduled for this day.</p>`
+        ?`<p style="color:var(--text2);font-size:14px;margin:4px 0">No jobs scheduled for this day.</p>`
         :`<div class="item-list">${selectedJobs.map(j=>jobCardHtml(j,'calendar')).join('')}</div>`
       }
     </div>
@@ -2538,11 +2540,11 @@ function renderPayments() {
         ${getSources().map(src=>makePlatformRowHtml(src)).join('')}
         </div>
         <div id="add-platform-area" style="margin-top:12px;">
-          <button id="add-platform-btn" style="padding:6px 14px;border-radius:8px;border:1.5px dashed var(--border);background:transparent;color:var(--primary);font-size:13px;cursor:pointer;font-weight:600;">+ Add Platform</button>
+          <button id="add-platform-btn" style="padding:6px 14px;border-radius:8px;border:1.5px dashed var(--border);background:transparent;color:var(--primary);font-size:14px;cursor:pointer;font-weight:600;">+ Add Platform</button>
           <div id="add-platform-form" hidden style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <input id="new-platform-name" class="fee-platform-input" type="text" placeholder="e.g. HireUp, Kynd…" style="min-width:150px;max-width:200px;">
-            <button id="confirm-add-platform" style="padding:5px 14px;border-radius:7px;border:none;background:var(--primary);color:#fff;font-size:13px;cursor:pointer;font-weight:600;">Add</button>
-            <button id="cancel-add-platform" style="padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;">Cancel</button>
+            <button id="confirm-add-platform" style="padding:5px 14px;border-radius:7px;border:none;background:var(--primary);color:#fff;font-size:14px;cursor:pointer;font-weight:600;">Add</button>
+            <button id="cancel-add-platform" style="padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:14px;cursor:pointer;">Cancel</button>
           </div>
         </div>
       </div>
@@ -2752,7 +2754,7 @@ function contractorRateFor(name){
 function bindContractorRateCalc(nameEl, dueEl, getHours) {
   if(!nameEl||!dueEl) return ()=>{};
   const hint=document.createElement('div');
-  hint.style.cssText='font-size:11.5px;color:var(--text3);margin-top:3px;';
+  hint.style.cssText='font-size:12.5px;color:var(--text3);margin-top:3px;';
   dueEl.after(hint);
   const calc=()=>{ const r=contractorRateFor(nameEl.value), h=getHours(); return r&&h?Math.round(r*h*100)/100:0; };
   let auto=!dueEl.value||parseFloat(dueEl.value)===calc();
@@ -2792,23 +2794,23 @@ function renderPayContractors(monthKey) {
   const cards=ledger.map(c=>{
     const itemRows=c.items.map(it=>`<div class="outstanding-item">
         <div>
-          <div class="oi-name" style="font-size:13px;">${esc(it.label)}</div>
+          <div class="oi-name" style="font-size:14px;">${esc(it.label)}</div>
           <div class="oi-detail">${fmtDate(it.date)}${it.earlier?' · <strong style="color:var(--accent)">brought forward</strong>':''}</div>
         </div>
-        <div class="oi-amount" style="font-size:13px;">${fmtAUD(it.amount)}</div>
-        <span class="badge ${it.remaining<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:10.5px;white-space:nowrap;">${it.remaining<=0.004?'✓ Paid':it.paid>0.004?`Part paid · ${fmtAUD(it.remaining)} left`:'Unpaid'}</span>
+        <div class="oi-amount" style="font-size:14px;">${fmtAUD(it.amount)}</div>
+        <span class="badge ${it.remaining<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:11.5px;white-space:nowrap;">${it.remaining<=0.004?'✓ Paid':it.paid>0.004?`Part paid · ${fmtAUD(it.remaining)} left`:'Unpaid'}</span>
       </div>`).join('');
     const payoutRows=c.payouts.map(p=>`<div class="outstanding-item">
         <div>
-          <div class="oi-name" style="font-size:13px;color:var(--success);">${ico('cash')} Paid ${fmtAUD(p.amount)}</div>
+          <div class="oi-name" style="font-size:14px;color:var(--success);">${ico('cash')} Paid ${fmtAUD(p.amount)}</div>
           <div class="oi-detail">${fmtDate(p.date)}${p.note?' · '+esc(p.note):''}</div>
         </div>
         ${p.legacy?'<span></span>':`<button class="btn btn-ghost btn-sm" onclick="deleteContractorPayout('${p.id}')" title="Delete this payment">✕</button>`}
       </div>`).join('');
-    const line=(label,val,color='',sign='')=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;${color?`color:${color};`:''}"><span>${label}</span><strong>${sign}${fmtAUD(val)}</strong></div>`;
+    const line=(label,val,color='',sign='')=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0;${color?`color:${color};`:''}"><span>${label}</span><strong>${sign}${fmtAUD(val)}</strong></div>`;
     return `<div class="outstanding-card">
       <div class="outstanding-header" style="flex-wrap:wrap;gap:8px;">${ico('wrench')} ${esc(c.name)}
-        <span style="margin-left:auto;font-size:12.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'var(--success)'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
+        <span style="margin-left:auto;font-size:13.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'var(--success)'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
       </div>
       <div style="padding:10px 18px;border-bottom:1px solid var(--border);">
         ${line('Brought forward from earlier months',c.carriedIn)}
@@ -2846,7 +2848,7 @@ function openContractorPayoutModal(name, suggested) {
           <div class="form-group full"><label class="form-label">Note</label>
             <input class="form-input" name="note" placeholder="e.g. bank transfer, cash"></div>
         </div>
-        <p style="font-size:12px;color:var(--text2);margin:0 20px 4px;">Part payments are fine — anything not covered stays owing and carries into next month. Payments are applied to the oldest jobs first.</p>
+        <p style="font-size:13px;color:var(--text2);margin:0 20px 4px;">Part payments are fine — anything not covered stays owing and carries into next month. Payments are applied to the oldest jobs first.</p>
         <div class="form-actions"><span></span><div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
           <button type="submit" class="btn btn-primary">Save payment</button></div></div>
@@ -2903,15 +2905,15 @@ function renderPayPerJob(monthPays) {
     const net=(parseFloat(p.clientCharge)||0)-(parseFloat(p.platformFee)||0)-(paymentContractorDue(p));
     return `<tr>
       <td data-label="Date">${p.jobDate?fmtDate(p.jobDate):''}</td>
-      <td data-label="Client"><strong>${esc(p.clientName||'')}</strong><br><span style="font-size:11px;color:var(--text2)">${esc(p.serviceType||'')}</span></td>
+      <td data-label="Client"><strong>${esc(p.clientName||'')}</strong><br><span style="font-size:12px;color:var(--text2)">${esc(p.serviceType||'')}</span></td>
       <td data-label="Source">${srcBadgeHtml(p.leadSource||'')}</td>
       <td class="amount" data-label="Charged">${fmtAUD(p.clientCharge)}</td>
       <td class="amount amber" data-label="Plat. fee">${p.platformFee?fmtAUD(p.platformFee):'—'}</td>
-      <td data-label="Contractor">${paymentContractorName(p)?esc(paymentContractorName(p)):'—'}<br>${paymentContractorDue(p)?`<span style="font-size:11px;color:var(--text2)">${fmtAUD(paymentContractorDue(p))}</span>`:''}</td>
+      <td data-label="Contractor">${paymentContractorName(p)?esc(paymentContractorName(p)):'—'}<br>${paymentContractorDue(p)?`<span style="font-size:12px;color:var(--text2)">${fmtAUD(paymentContractorDue(p))}</span>`:''}</td>
       <td class="amount green" data-label="Net">${fmtAUD(net)}</td>
       <td data-label="Status">
         <span class="badge ${p.clientPaid?'badge-paid':'badge-unpaid'}">${p.clientPaid?'✓ Paid':'Unpaid'}</span>
-        ${paymentContractorDue(p)?(()=>{ const r=contractorRemainingFor(p); return `<br><span class="badge ${r<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:10px;margin-top:3px">${r<=0.004?'Contr. paid':'Contr. owing'}</span>`; })():''}
+        ${paymentContractorDue(p)?(()=>{ const r=contractorRemainingFor(p); return `<br><span class="badge ${r<=0.004?'badge-paid':'badge-unpaid'}" style="font-size:11px;margin-top:3px">${r<=0.004?'Contr. paid':'Contr. owing'}</span>`; })():''}
       </td>
       <td class="pt-edit">
         <button class="btn-icon" data-editpay="${p.id}" title="Edit" aria-label="Edit payment">
@@ -2954,19 +2956,19 @@ function renderPayOutstanding() {
   const unpaidContractors=contLedger.flatMap(c=>c.items.filter(it=>it.remaining>0.004).map(it=>({...it,cname:c.name})));
 
   const clientSection=unpaidClients.length===0?
-    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding client payments</div>`:
+    `<div style="padding:14px 18px;font-size:14px;color:var(--text2)">No outstanding client payments</div>`:
     unpaidClients.sort((a,b)=>(a.jobDate||'').localeCompare(b.jobDate||'')).map(p=>`
       <div class="outstanding-item">
         <div>
           <div class="oi-name">${esc(p.clientName||'Unknown')}</div>
-          <div class="oi-detail">${p.jobDate?fmtDate(p.jobDate):''} · ${esc(p.serviceType||'')} · ${srcBadgeHtml(p.leadSource||'','font-size:10px')}</div>
+          <div class="oi-detail">${p.jobDate?fmtDate(p.jobDate):''} · ${esc(p.serviceType||'')} · ${srcBadgeHtml(p.leadSource||'','font-size:11px')}</div>
         </div>
         <div class="oi-amount" style="color:var(--danger)">${fmtAUD(p.clientCharge)}</div>
         <button class="btn btn-success btn-sm" data-markpaid="${p.id}">Mark Paid</button>
       </div>`).join('');
 
   const contSection=contLedger.length===0?
-    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding contractor payments</div>`:
+    `<div style="padding:14px 18px;font-size:14px;color:var(--text2)">No outstanding contractor payments</div>`:
     contLedger.map(c=>`
       <div class="outstanding-item">
         <div>
@@ -2981,7 +2983,7 @@ function renderPayOutstanding() {
       <div class="outstanding-item">
         <div>
           <div class="oi-name">${esc(j.clientName||'Unknown')}</div>
-          <div class="oi-detail">${j.scheduledDate?fmtDate(j.scheduledDate):''} · ${esc(j.invoiceNo||'Invoiced')} · ${srcBadgeHtml(j.leadSource||'','font-size:10px')}</div>
+          <div class="oi-detail">${j.scheduledDate?fmtDate(j.scheduledDate):''} · ${esc(j.invoiceNo||'Invoiced')} · ${srcBadgeHtml(j.leadSource||'','font-size:11px')}</div>
         </div>
         <div class="oi-amount" style="color:var(--danger)">${fmtAUD(jobEarning(j))}</div>
         <button class="btn btn-success btn-sm" onclick="openJobModal({...state.jobs.find(x=>x.id==='${j.id}'),status:'Paid'})">Mark Paid</button>
@@ -2996,12 +2998,12 @@ function renderPayOutstanding() {
       <div class="stat-card highlight-amber"><div class="stat-label">You Owe Contractors</div><div class="stat-value">${fmtAUD(totContOwing)}</div><div class="stat-sub">${unpaidContractors.length} pending payment${unpaidContractors.length!==1?'s':''}</div></div>
     </div>
     <div class="outstanding-card">
-      <div class="outstanding-header">${ico('cash')} Clients who haven't paid <span style="margin-left:auto;font-size:12px;color:var(--danger);font-weight:600">${fmtAUD(totClientOwing)} owing</span></div>
+      <div class="outstanding-header">${ico('cash')} Clients who haven't paid <span style="margin-left:auto;font-size:13px;color:var(--danger);font-weight:600">${fmtAUD(totClientOwing)} owing</span></div>
       ${invoicedJobs.length&&!unpaidClients.length?'':clientSection}
       ${invoicedSection}
     </div>
     <div class="outstanding-card">
-      <div class="outstanding-header">${ico('wrench')} Contractors to pay <span style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600">${fmtAUD(totContOwing)} owing</span></div>
+      <div class="outstanding-header">${ico('wrench')} Contractors to pay <span style="margin-left:auto;font-size:13px;color:var(--accent);font-weight:600">${fmtAUD(totContOwing)} owing</span></div>
       ${contSection}
     </div>`;
 }
@@ -3032,10 +3034,10 @@ function renderPayBySource(monthPays) {
           <span class="source-amount">${fmtAUD(d.billed)}</span>
         </div>
         <div class="source-stats">
-          <div style="font-size:11.5px;color:var(--text2)">Jobs<br><strong style="color:var(--text)">${d.count}</strong></div>
-          <div style="font-size:11.5px;color:var(--text2)">Received<br><strong style="color:var(--success)">${fmtAUD(d.received)}</strong></div>
-          <div style="font-size:11.5px;color:var(--text2)">Platform Fee<br><strong style="color:var(--accent)">${fmtAUD(d.fees)}</strong></div>
-          <div style="font-size:11.5px;color:var(--text2)">Net<br><strong style="color:${net>=0?'var(--success)':'var(--danger)}'}">${fmtAUD(net)}</strong></div>
+          <div style="font-size:12.5px;color:var(--text2)">Jobs<br><strong style="color:var(--text)">${d.count}</strong></div>
+          <div style="font-size:12.5px;color:var(--text2)">Received<br><strong style="color:var(--success)">${fmtAUD(d.received)}</strong></div>
+          <div style="font-size:12.5px;color:var(--text2)">Platform Fee<br><strong style="color:var(--accent)">${fmtAUD(d.fees)}</strong></div>
+          <div style="font-size:12.5px;color:var(--text2)">Net<br><strong style="color:${net>=0?'var(--success)':'var(--danger)}'}">${fmtAUD(net)}</strong></div>
         </div>
       </div>`;
     }).join('')}
@@ -3092,26 +3094,26 @@ function renderAssets(){
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-            <span style="font-weight:600;font-size:14px;color:var(--text);">${CAT_EMOJI[a.category]||ico('pin')} ${a.name||'Unnamed Asset'}</span>
-            <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:${catColor}22;color:${catColor};">${a.category||'Other'}</span>
-            <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:${statusInfo.bg};color:${statusInfo.color};">${statusInfo.label}</span>
+            <span style="font-weight:600;font-size:15px;color:var(--text);">${CAT_EMOJI[a.category]||ico('pin')} ${a.name||'Unnamed Asset'}</span>
+            <span style="font-size:12px;font-weight:600;padding:2px 7px;border-radius:20px;background:${catColor}22;color:${catColor};">${a.category||'Other'}</span>
+            <span style="font-size:12px;font-weight:600;padding:2px 7px;border-radius:20px;background:${statusInfo.bg};color:${statusInfo.color};">${statusInfo.label}</span>
           </div>
-          <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:12px;">
             ${a.brand?`<span>${ico('tag')} ${a.brand}${a.model?' — '+a.model:''}</span>`:''}
             ${a.serialNumber?`<span>${ico('hash')} S/N: ${a.serialNumber}</span>`:''}
             ${a.purchaseDate?`<span>${ico('calendar')} Purchased: ${a.purchaseDate}</span>`:''}
             ${a.warrantyExpiry?`<span>${ico('shield')} Warranty: ${a.warrantyExpiry}</span>`:''}
           </div>
-          ${a.nextServiceDate?`<div style="font-size:12px;margin-top:4px;color:${svcColor};font-weight:${isOverdue||isSoon?'600':'400'};">${ico('wrench')} Next Service: ${a.nextServiceDate}${svcFlag}</div>`:''}
-          ${a.notes?`<div style="font-size:12px;color:var(--text2);margin-top:3px;white-space:pre-line;">${a.notes}</div>`:''}
+          ${a.nextServiceDate?`<div style="font-size:13px;margin-top:4px;color:${svcColor};font-weight:${isOverdue||isSoon?'600':'400'};">${ico('wrench')} Next Service: ${a.nextServiceDate}${svcFlag}</div>`:''}
+          ${a.notes?`<div style="font-size:13px;color:var(--text2);margin-top:3px;white-space:pre-line;">${a.notes}</div>`:''}
         </div>
         <div style="text-align:right;flex-shrink:0;">
-          ${a.purchaseCost?`<div style="font-weight:700;font-size:15px;color:var(--text);">$${parseFloat(a.purchaseCost).toFixed(2)}</div><div style="font-size:11px;color:var(--text2);">Purchase cost</div>`:''}
-          ${a.currentValue?`<div style="font-weight:600;font-size:13px;color:var(--success);margin-top:2px;">$${parseFloat(a.currentValue).toFixed(2)}</div><div style="font-size:11px;color:var(--text2);">Current value</div>`:''}
+          ${a.purchaseCost?`<div style="font-weight:700;font-size:15px;color:var(--text);">$${parseFloat(a.purchaseCost).toFixed(2)}</div><div style="font-size:12px;color:var(--text2);">Purchase cost</div>`:''}
+          ${a.currentValue?`<div style="font-weight:600;font-size:14px;color:var(--success);margin-top:2px;">$${parseFloat(a.currentValue).toFixed(2)}</div><div style="font-size:12px;color:var(--text2);">Current value</div>`:''}
         </div>
       </div>
     </div>`;
-  }).join('') : `<div class="empty-state"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--text3);margin-bottom:8px;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><p>No assets found</p><p style="font-size:12px;color:var(--text3);">Add your equipment, tools and vehicles to track them here.</p></div>`;
+  }).join('') : `<div class="empty-state"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--text3);margin-bottom:8px;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><p>No assets found</p><p style="font-size:13px;color:var(--text3);">Add your equipment, tools and vehicles to track them here.</p></div>`;
 
   return `<div class="search-bar" style="margin:0 0 4px;">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -3306,12 +3308,12 @@ function renderExpenses() {
   return `<div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
       <div>
-        <div style="font-size:13px;color:var(--text2);">${sorted.length} expense${sorted.length!==1?'s':''} ${filter!=='All'?'in '+filter:''}</div>
+        <div style="font-size:14px;color:var(--text2);">${sorted.length} expense${sorted.length!==1?'s':''} ${filter!=='All'?'in '+filter:''}</div>
         <div style="font-size:22px;font-weight:800;color:var(--danger);">${sorted.length?'-'+fmtAUD(total):fmtAUD(0)}</div>
       </div>
     </div>
     <div class="exp-filter-row">${filterChips}</div>
-    ${rows||`<div style="text-align:center;padding:40px 0;color:var(--text2);font-size:14px;">No expenses yet — tap <strong>Add Expense</strong> to start tracking.</div>`}
+    ${rows||`<div style="text-align:center;padding:40px 0;color:var(--text2);font-size:15px;">No expenses yet — tap <strong>Add Expense</strong> to start tracking.</div>`}
     <div class="manage-cats-toggle${isOpen?' open':''}" id="manage-exp-cats-toggle">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><polyline points="9,18 15,12 9,6"/></svg>
       Manage Categories
@@ -3320,10 +3322,10 @@ function renderExpenses() {
       <div class="manage-cats-body" id="exp-cats-list">${catRows}</div>
       <div id="add-expcat-form" hidden style="display:none;align-items:center;gap:8px;padding:6px 0 10px;">
         <input id="new-expcat-name" class="fee-platform-input" type="text" placeholder="Category name" style="width:160px;">
-        <button id="save-add-expcat" style="padding:5px 12px;border-radius:6px;border:none;background:var(--primary);color:#fff;font-size:12.5px;cursor:pointer;font-weight:600;">Add</button>
-        <button id="cancel-add-expcat" style="padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">Cancel</button>
+        <button id="save-add-expcat" style="padding:5px 12px;border-radius:6px;border:none;background:var(--primary);color:#fff;font-size:13.5px;cursor:pointer;font-weight:600;">Add</button>
+        <button id="cancel-add-expcat" style="padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;">Cancel</button>
       </div>
-      <button id="add-expcat-btn" class="btn-secondary" style="margin-top:4px;font-size:12.5px;padding:5px 14px;">+ Add Category</button>
+      <button id="add-expcat-btn" class="btn-secondary" style="margin-top:4px;font-size:13.5px;padding:5px 14px;">+ Add Category</button>
     </div>
   </div>`;
 }
@@ -3336,7 +3338,7 @@ function openExpenseModal(existing=null) {
   const hasReceipt=!!(e.receiptId||e.receiptUrl);
   const receiptSrc=e.receiptId?`/_blob/${esc(e.receiptId)}`:e.receiptUrl?esc(e.receiptUrl):'';
   const receiptThumb=receiptSrc?`<img src="${receiptSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${receiptSrc}')">
-    <button type="button" onclick="openReceiptOverlay('${receiptSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`:
+    <button type="button" onclick="openReceiptOverlay('${receiptSrc}')" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`:
     '';
   const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal">
@@ -3362,8 +3364,8 @@ function openExpenseModal(existing=null) {
             </select>
             <div id="new-cat-inline" hidden style="display:none;margin-top:8px;gap:8px;align-items:center;">
               <input id="new-cat-inline-input" class="form-input" type="text" placeholder="New category name" style="flex:1;">
-              <button type="button" id="new-cat-inline-save" style="padding:7px 14px;border-radius:6px;border:none;background:var(--primary);color:#fff;font-size:12.5px;cursor:pointer;font-weight:600;white-space:nowrap;">Add</button>
-              <button type="button" id="new-cat-inline-cancel" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12.5px;cursor:pointer;">✕</button>
+              <button type="button" id="new-cat-inline-save" style="padding:7px 14px;border-radius:6px;border:none;background:var(--primary);color:#fff;font-size:13.5px;cursor:pointer;font-weight:600;white-space:nowrap;">Add</button>
+              <button type="button" id="new-cat-inline-cancel" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;">✕</button>
             </div>
           </div>
           <div class="form-group full">
@@ -3373,11 +3375,11 @@ function openExpenseModal(existing=null) {
           <div class="form-group full">
             <label class="form-label">Receipt</label>
             <div id="receipt-preview">${receiptThumb}</div>
-            <label class="receipt-label btn-secondary" style="display:inline-block;margin-top:6px;cursor:pointer;padding:6px 14px;border-radius:6px;font-size:12.5px;">
+            <label class="receipt-label btn-secondary" style="display:inline-block;margin-top:6px;cursor:pointer;padding:6px 14px;border-radius:6px;font-size:13.5px;">
               ${ico('clip')} ${hasReceipt?'Replace Receipt':'Attach Receipt'}
               <input type="file" id="receipt-file-input" accept="image/*" style="display:none;">
             </label>
-            <span id="receipt-upload-status" style="font-size:12px;color:var(--text2);margin-left:8px;"></span>
+            <span id="receipt-upload-status" style="font-size:13px;color:var(--text2);margin-left:8px;"></span>
             <input type="hidden" name="receiptId" value="${esc(e.receiptId||'')}">
             <input type="hidden" name="receiptUrl" value="${esc(e.receiptUrl||'')}">
           </div>
@@ -3446,7 +3448,7 @@ function openExpenseModal(existing=null) {
         document.querySelector('[name=receiptId]').value='';
         document.querySelector('[name=receiptUrl]').value=blobSrc;
         if(preview) preview.innerHTML=`<img src="${blobSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${blobSrc}')">
-          <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`;
+          <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`;
         if(statusEl) statusEl.textContent='Attached ✓ — click Save to keep it';
       } catch(err) {
         if(statusEl) statusEl.textContent='Could not attach: '+err.message;
@@ -3536,7 +3538,7 @@ function openPaymentModal(existing=null) {
             <input type="number" inputmode="decimal" class="form-input" name="clientCharge" id="pay-charge" min="0" step="0.01" placeholder="0.00" value="${p.clientCharge||''}">
           </div>
           <div class="form-group">
-            <label class="form-label">Platform Fee ($) <span id="pay-fee-hint" style="font-size:11px;color:var(--text3);font-weight:400">(${feeHint})</span></label>
+            <label class="form-label">Platform Fee ($) <span id="pay-fee-hint" style="font-size:12px;color:var(--text3);font-weight:400">(${feeHint})</span></label>
             <input type="number" inputmode="decimal" class="form-input" name="platformFee" id="pay-fee" min="0" step="0.01" placeholder="0.00" value="${p.platformFee||''}">
           </div>
           <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
@@ -3551,11 +3553,11 @@ function openPaymentModal(existing=null) {
             <label class="form-label">To pay contractor ($)</label>
             <input type="number" inputmode="decimal" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${(()=>{ const j=p.jobId&&state.jobs.find(x=>x.id===p.jobId); return (j&&j.contractorDue)||p.contractorDue||''; })()}">
           </div>
-          ${p.contractorAmount&&!p.contractorDue?`<div class="form-group full" style="font-size:12px;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:8px;">Older record: ${fmtAUD(p.contractorAmount)} to contractor, ${p.contractorPaid?'ticked as paid':'not ticked as paid'}. It is still counted. Enter an amount above to replace it.</div>`:''}
+          ${p.contractorAmount&&!p.contractorDue?`<div class="form-group full" style="font-size:13px;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:8px;">Older record: ${fmtAUD(p.contractorAmount)} to contractor, ${p.contractorPaid?'ticked as paid':'not ticked as paid'}. It is still counted. Enter an amount above to replace it.</div>`:''}
           <div class="form-group full" style="padding:10px 14px;background:var(--surface2);border-radius:8px;">
             <label class="form-label" style="margin-bottom:4px;">Paid to contractor now ($) <span style="font-weight:400;color:var(--text3);">— optional, full or part payment</span></label>
             <input type="number" inputmode="decimal" class="form-input" name="contractorPayNow" min="0" step="0.01" placeholder="0.00" style="max-width:180px;">
-            <div style="font-size:11.5px;color:var(--text3);margin-top:4px;">Saved as a payment dated today. See and add more in Payments → To Pay Contractor.</div>
+            <div style="font-size:12.5px;color:var(--text3);margin-top:4px;">Saved as a payment dated today. See and add more in Payments → To Pay Contractor.</div>
           </div>
           <div class="form-group full">
             <label class="form-label">Notes</label>
@@ -3756,7 +3758,7 @@ function openJobModal(existing=null) {
             <textarea class="form-input" name="notes" placeholder="Access code, special requirements…">${esc(j.notes||'')}</textarea>
           </div>
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px;color:var(--text1);">
               <input type="checkbox" name="serviceFinished" ${j.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:var(--success);">
               Service / Package Finished
             </label>
@@ -3764,14 +3766,14 @@ function openJobModal(existing=null) {
         </div>
         <!-- PAYMENT DETAILS – shown when Status = Paid (historical job entry) -->
         <div id="hist-pay-section" style="display:none;border:1.5px dashed var(--primary);border-radius:10px;padding:14px 16px;margin:12px 0 4px;background:var(--primary-l,color-mix(in srgb,var(--primary) 8%,transparent));">
-          <div style="font-weight:600;font-size:13px;color:var(--primary);margin-bottom:12px;">Payment Details <span style="font-weight:400;color:var(--text3);font-size:12px;">— auto-filled · edit if needed</span></div>
+          <div style="font-weight:600;font-size:14px;color:var(--primary);margin-bottom:12px;">Payment Details <span style="font-weight:400;color:var(--text3);font-size:13px;">— auto-filled · edit if needed</span></div>
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">Client Charge ($)</label>
               <input type="number" inputmode="decimal" class="form-input" id="hpay-charge" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="form-group">
-              <label class="form-label">Platform Fee ($) <span id="hpay-fee-hint" style="font-size:11px;color:var(--text3);font-weight:400"></span></label>
+              <label class="form-label">Platform Fee ($) <span id="hpay-fee-hint" style="font-size:12px;color:var(--text3);font-weight:400"></span></label>
               <input type="number" inputmode="decimal" class="form-input" id="hpay-fee" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="form-group">
@@ -3781,13 +3783,13 @@ function openJobModal(existing=null) {
             <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
               <label class="checkbox-label"><input type="checkbox" id="hpay-cpaid" checked> <strong>Client has paid</strong></label>
             </div>
-            <div class="form-group full" style="font-size:12px;color:var(--text2);">The contractor and "To pay contractor" amount above are saved with this payment. Record what you pay them in Payments → To Pay Contractor.</div>
+            <div class="form-group full" style="font-size:13px;color:var(--text2);">The contractor and "To pay contractor" amount above are saved with this payment. Record what you pay them in Payments → To Pay Contractor.</div>
           </div>
         </div>
         <div class="form-actions">
           ${j.id?`<button type="button" class="btn btn-danger btn-sm" data-deljob="${j.id}">Delete</button>`:'<span></span>'}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            ${j.scheduledDate?`<a id="gcal-link" href="${buildGCalUrl(j)}" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:12px;text-decoration:none;" title="Add to Google Calendar">${ico('calendar')} Google Calendar</a>`:''}
+            ${j.scheduledDate?`<a id="gcal-link" href="${buildGCalUrl(j)}" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:13px;text-decoration:none;" title="Add to Google Calendar">${ico('calendar')} Google Calendar</a>`:''}
             <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
             <button type="submit" class="btn btn-primary">${j.id?'Save Changes':'Add Job'}</button>
           </div>
@@ -3824,7 +3826,7 @@ function openJobModal(existing=null) {
       if(actions){
         const a=document.createElement('a');
         a.id='gcal-link'; a.href=url; a.target='_blank'; a.rel='noopener';
-        a.className='btn btn-ghost'; a.style.cssText='font-size:12px;text-decoration:none;';
+        a.className='btn btn-ghost'; a.style.cssText='font-size:13px;text-decoration:none;';
         a.title='Add to Google Calendar'; a.innerHTML=ico('calendar')+' Google Calendar';
         actions.insertBefore(a,actions.firstChild);
       }
@@ -4045,18 +4047,18 @@ async function openImportClientModal() {
       <div style="padding:0 20px 20px;">
         <!-- Tabs -->
         <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;">
-          <button id="ai-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
-          <button id="ai-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
-          <button id="ai-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
+          <button id="ai-tab-img" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
+          <button id="ai-tab-txt" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
+          <button id="ai-tab-file" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
         </div>
 
         <!-- Screenshot panel (multiple images) -->
         <div id="ai-panel-img">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload one or more screenshots or PDFs from Mable, Care Vicinity, ACNA, your contacts app, or any source.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 12px;">Upload one or more screenshots or PDFs from Mable, Care Vicinity, ACNA, your contacts app, or any source.</p>
           <label id="ai-drop-zone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ai-img-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
+            <span style="font-weight:600;font-size:14.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
+            <span style="font-size:13px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
             <input type="file" id="ai-img-input" accept="image/*,application/pdf" multiple style="display:none;">
           </label>
           <!-- Thumbnail grid for selected images -->
@@ -4065,7 +4067,7 @@ async function openImportClientModal() {
 
         <!-- Paste Text panel -->
         <div id="ai-panel-txt" style="display:none;">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 10px;">Paste anything — a client profile, a message, booking details, notes — and AI will extract what it can. You can also include appointment info to get calendar options.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 10px;">Paste anything — a client profile, a message, booking details, notes — and AI will extract what it can. You can also include appointment info to get calendar options.</p>
           ${chatGptHelpBox('client')}
           <textarea id="ai-paste-input" class="form-input" rows="7" placeholder="e.g.
 Jane Smith
@@ -4075,31 +4077,31 @@ Jane Smith
 Service: Domestic Cleaning every fortnight
 Next appointment: Thursday 20 Nov 2026 at 10am
 Rate: $120
-Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;"></textarea>
+Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:14px;"></textarea>
         </div>
 
         <!-- File Import panel -->
         <div id="ai-panel-file" style="display:none;">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload an <strong>Excel</strong> (.xlsx / .xls) or <strong>Word</strong> (.docx) file containing a client's profile and past job history. AI will extract everything and import it in one go.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 12px;">Upload an <strong>Excel</strong> (.xlsx / .xls) or <strong>Word</strong> (.docx) file containing a client's profile and past job history. AI will extract everything and import it in one go.</p>
           <label id="ai-file-drop" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ai-file-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose a file</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · Excel (.xlsx, .xls) or Word (.docx)</span>
+            <span style="font-weight:600;font-size:14.5px;color:var(--text);">Click to choose a file</span>
+            <span style="font-size:13px;color:var(--text3);">or drag &amp; drop · Excel (.xlsx, .xls) or Word (.docx)</span>
             <input type="file" id="ai-file-input" accept=".xlsx,.xls,.docx,.doc" style="display:none;">
           </label>
-          <div id="ai-file-info" style="display:none;margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:13px;display:flex;align-items:center;gap:10px;"></div>
+          <div id="ai-file-info" style="display:none;margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:14px;display:flex;align-items:center;gap:10px;"></div>
         </div>
 
         <!-- Lead source (always visible — needed to save client) -->
         <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <label style="font-size:12.5px;font-weight:600;color:var(--text2);white-space:nowrap;">Lead Source</label>
+          <label style="font-size:13.5px;font-weight:600;color:var(--text2);white-space:nowrap;">Lead Source</label>
           <select id="ai-src-select" class="form-input" style="flex:1;min-width:140px;padding:7px 10px;">
             <option value="">— select —</option>
           </select>
         </div>
 
-        <div id="ai-status" style="margin-top:12px;font-size:13px;color:var(--text2);min-height:18px;"></div>
-        <div id="ai-extracted" style="display:none;margin-top:10px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13px;"></div>
+        <div id="ai-status" style="margin-top:12px;font-size:14px;color:var(--text2);min-height:18px;"></div>
+        <div id="ai-extracted" style="display:none;margin-top:10px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:14px;"></div>
 
         <!-- Calendar buttons (shown after extraction if appointment found) -->
         <div id="ai-cal-btns" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap;"></div>
@@ -4161,14 +4163,14 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
   function renderThumbs() {
     if(imageBlobs.length===0){ thumbsEl.style.display='none'; thumbsEl.innerHTML=''; return; }
     thumbsEl.style.display='block';
-    thumbsEl.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600;">${imageBlobs.length} file${imageBlobs.length>1?'s':''} selected</div>
+    thumbsEl.innerHTML=`<div style="font-size:13px;color:var(--text2);margin-bottom:8px;font-weight:600;">${imageBlobs.length} file${imageBlobs.length>1?'s':''} selected</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         ${imageBlobs.map((b,i)=>`<div style="position:relative;display:inline-block;">
           <img src="${fileThumbSrc(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);display:block;">
-          <button onclick="removeThumb(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;border:none;font-size:11px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
-          <div style="font-size:10px;color:var(--text3);text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${esc(b.name||'img'+(i+1))}</div>
+          <button onclick="removeThumb(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;border:none;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+          <div style="font-size:11px;color:var(--text3);text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${esc(b.name||'img'+(i+1))}</div>
         </div>`).join('')}
-        <label style="width:72px;height:72px;border:2px dashed var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:11px;gap:2px;" title="Add more images" for="ai-img-input">
+        <label style="width:72px;height:72px;border:2px dashed var(--border);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:12px;gap:2px;" title="Add more images" for="ai-img-input">
           <span style="font-size:22px;line-height:1;">+</span>
           <span>Add</span>
         </label>
@@ -4233,7 +4235,7 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
       parsedFileText=text.trim();
       parsedFileName=file.name;
       fileInfoEl.style.display='flex';
-      fileInfoEl.innerHTML=`<span style="font-size:18px;">${ico('file')}</span><div style="flex:1;min-width:0;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(file.name)}</div><div style="font-size:11.5px;color:var(--text2);">${(text.length/1000).toFixed(1)} KB of text extracted — ready to analyse</div></div><button onclick="clearFileImport()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 4px;" title="Remove">✕</button>`;
+      fileInfoEl.innerHTML=`<span style="font-size:18px;">${ico('file')}</span><div style="flex:1;min-width:0;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(file.name)}</div><div style="font-size:12.5px;color:var(--text2);">${(text.length/1000).toFixed(1)} KB of text extracted — ready to analyse</div></div><button onclick="clearFileImport()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 4px;" title="Remove">✕</button>`;
       docDropZone.style.borderColor='var(--primary)';
       docDropZone.style.background='var(--primary-l,color-mix(in srgb,var(--primary) 6%,transparent))';
       statusEl.textContent='File parsed — click "Analyse with AI" to extract client & job details.';
@@ -4405,36 +4407,36 @@ Rules:
     // Build job history table (up to 10 shown with count summary)
     const jobRows=jobs.slice(0,10).map(j=>
       `<tr>
-        <td style="padding:4px 8px 4px 0;color:var(--text2);font-size:12px;white-space:nowrap;">${j.date||''}</td>
-        <td style="padding:4px 8px;font-size:12px;">${esc(j.service||'')}</td>
-        <td style="padding:4px 8px;font-size:12px;text-align:right;">${j.amount!=null?'$'+j.amount:''}</td>
-        <td style="padding:4px 0;font-size:11.5px;color:var(--text2);">${esc(j.status||'')}</td>
+        <td style="padding:4px 8px 4px 0;color:var(--text2);font-size:13px;white-space:nowrap;">${j.date||''}</td>
+        <td style="padding:4px 8px;font-size:13px;">${esc(j.service||'')}</td>
+        <td style="padding:4px 8px;font-size:13px;text-align:right;">${j.amount!=null?'$'+j.amount:''}</td>
+        <td style="padding:4px 0;font-size:12.5px;color:var(--text2);">${esc(j.status||'')}</td>
       </tr>`
     ).join('');
-    const moreRow=jobs.length>10?`<tr><td colspan="4" style="padding:4px 0;font-size:12px;color:var(--text2);">… and ${jobs.length-10} more jobs</td></tr>`:'';
+    const moreRow=jobs.length>10?`<tr><td colspan="4" style="padding:4px 0;font-size:13px;color:var(--text2);">… and ${jobs.length-10} more jobs</td></tr>`:'';
 
     extractedEl.innerHTML=
-      `<div style="font-weight:600;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Client profile</div>`+
+      `<div style="font-weight:600;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Client profile</div>`+
       fields.map(([k,v])=>`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);">
-        <span style="font-weight:600;min-width:82px;color:var(--text2);flex-shrink:0;font-size:12.5px;">${k}</span>
-        <span style="color:var(--text);font-size:13px;">${esc(String(v))}</span>
+        <span style="font-weight:600;min-width:82px;color:var(--text2);flex-shrink:0;font-size:13.5px;">${k}</span>
+        <span style="color:var(--text);font-size:14px;">${esc(String(v))}</span>
       </div>`).join('')+
       (jobs.length>0?`
-      <div style="font-weight:600;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px;">
+      <div style="font-weight:600;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px;">
         Job history — ${jobs.length} record${jobs.length!==1?'s':''} found
       </div>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-family:inherit;">
           <thead><tr style="border-bottom:1.5px solid var(--border);">
-            <th style="padding:4px 8px 6px 0;text-align:left;font-size:11.5px;color:var(--text2);font-weight:700;">Date</th>
-            <th style="padding:4px 8px 6px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:700;">Service</th>
-            <th style="padding:4px 8px 6px;text-align:right;font-size:11.5px;color:var(--text2);font-weight:700;">Amount</th>
-            <th style="padding:4px 0 6px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:700;">Status</th>
+            <th style="padding:4px 8px 6px 0;text-align:left;font-size:12.5px;color:var(--text2);font-weight:700;">Date</th>
+            <th style="padding:4px 8px 6px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:700;">Service</th>
+            <th style="padding:4px 8px 6px;text-align:right;font-size:12.5px;color:var(--text2);font-weight:700;">Amount</th>
+            <th style="padding:4px 0 6px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:700;">Status</th>
           </tr></thead>
           <tbody>${jobRows}${moreRow}</tbody>
         </table>
       </div>`
-      :`<p style="font-size:12.5px;color:var(--text2);margin:8px 0 0;">No job history found in the file — only the client profile will be saved.</p>`);
+      :`<p style="font-size:13.5px;color:var(--text2);margin:8px 0 0;">No job history found in the file — only the client profile will be saved.</p>`);
 
     extractedEl.style.display='block';
 
@@ -4573,10 +4575,10 @@ Rules:
     ].filter(([,v])=>v);
 
     extractedEl.innerHTML=
-      `<div style="font-weight:600;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Extracted details — review before saving</div>`+
+      `<div style="font-weight:600;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Extracted details — review before saving</div>`+
       fields.map(([k,v])=>`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);">
-        <span style="font-weight:600;min-width:82px;color:var(--text2);flex-shrink:0;font-size:12.5px;">${k}</span>
-        <span style="color:var(--text);font-size:13px;">${esc(String(v))}</span>
+        <span style="font-weight:600;min-width:82px;color:var(--text2);flex-shrink:0;font-size:13.5px;">${k}</span>
+        <span style="color:var(--text);font-size:14px;">${esc(String(v))}</span>
       </div>`).join('');
     extractedEl.style.display='block';
 
@@ -4652,11 +4654,11 @@ Rules:
   function handleMultipleExtracted(clients) {
     lastExtracted=clients;
     extractedEl.innerHTML=
-      `<div style="font-weight:600;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Found ${clients.length} clients — review before saving</div>`+
+      `<div style="font-weight:600;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Found ${clients.length} clients — review before saving</div>`+
       clients.map((c)=>`
         <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
-          <div style="font-weight:700;font-size:13.5px;color:var(--text);margin-bottom:4px;">${esc(c.name||'Unknown')}</div>
-          <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:8px;">
+          <div style="font-weight:700;font-size:14.5px;color:var(--text);margin-bottom:4px;">${esc(c.name||'Unknown')}</div>
+          <div style="font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:8px;">
             ${c.phone?`<span>${ico('phone')} ${esc(c.phone)}</span>`:''}
             ${c.address?`<span>${ico('pin')} ${esc(c.address)}</span>`:''}
             ${c.appointment?.date?`<span>${ico('calendar')} ${c.appointment.date}${c.appointment.time?' '+fmtTime(c.appointment.time):''}</span>`:''}
@@ -4810,28 +4812,28 @@ async function openImportJobsModal() {
       <div style="padding:0 20px 20px;">
         <!-- Client selector -->
         <div style="margin-bottom:14px;padding:12px 14px;background:var(--surface2);border-radius:10px;">
-          <label style="font-size:12.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Client *</label>
+          <label style="font-size:13.5px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;">Client *</label>
           <div style="position:relative;">
             <input id="job-import-client-search" aria-label="Client for these jobs" class="form-input" placeholder="Type client name to search…" autocomplete="off" style="padding-right:36px;">
             <div id="job-import-client-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:200;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.12);max-height:160px;overflow-y:auto;margin-top:3px;"></div>
           </div>
-          <div id="job-import-client-selected" style="display:none;margin-top:8px;padding:8px 10px;background:var(--primary-l);border-radius:7px;font-size:13px;font-weight:600;color:var(--primary);"></div>
+          <div id="job-import-client-selected" style="display:none;margin-top:8px;padding:8px 10px;background:var(--primary-l);border-radius:7px;font-size:14px;font-weight:600;color:var(--primary);"></div>
         </div>
 
         <!-- Tabs -->
         <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;">
-          <button id="ji-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
-          <button id="ji-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
-          <button id="ji-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
+          <button id="ji-tab-img" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
+          <button id="ji-tab-txt" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
+          <button id="ji-tab-file" style="flex:1;padding:9px 0;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
         </div>
 
         <!-- Screenshot panel -->
         <div id="ji-panel-img">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload screenshots or PDFs showing past job records, invoices, or notes for this client.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 12px;">Upload screenshots or PDFs showing past job records, invoices, or notes for this client.</p>
           <label id="ji-drop-zone" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ji-img-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
+            <span style="font-weight:600;font-size:14.5px;color:var(--text);">Click to choose screenshots or PDFs</span>
+            <span style="font-size:13px;color:var(--text3);">or drag &amp; drop · PNG, JPG, WEBP or PDF · multiple OK</span>
             <input type="file" id="ji-img-input" accept="image/*,application/pdf" multiple style="display:none;">
           </label>
           <div id="ji-thumbs" style="display:none;margin-top:12px;"></div>
@@ -4839,30 +4841,30 @@ async function openImportJobsModal() {
 
         <!-- Paste Text panel -->
         <div id="ji-panel-txt" style="display:none;">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 10px;">Paste job history — dates, services, amounts, notes. AI will extract each job entry.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 10px;">Paste job history — dates, services, amounts, notes. AI will extract each job entry.</p>
           ${chatGptHelpBox('jobs')}
           <textarea id="ji-paste-input" class="form-input" rows="8" placeholder="e.g.
 15 Jan 2026 – Domestic Cleaning – $120 – 3 hrs – All good
 22 Jan 2026 – Domestic Cleaning – $120 – windows done too
 5 Feb 2026 – Lawn Mowing – $80 – front and back
 19 Feb 2026 – Domestic Cleaning – $120 – client travelling, key left out
-..." style="resize:vertical;font-size:13px;"></textarea>
+..." style="resize:vertical;font-size:14px;"></textarea>
         </div>
 
         <!-- File Import panel -->
         <div id="ji-panel-file" style="display:none;">
-          <p style="color:var(--text2);font-size:13px;margin:0 0 12px;">Upload an <strong>Excel</strong> (.xlsx / .xls) or <strong>Word</strong> (.docx) file containing this client's past job history.</p>
+          <p style="color:var(--text2);font-size:14px;margin:0 0 12px;">Upload an <strong>Excel</strong> (.xlsx / .xls) or <strong>Word</strong> (.docx) file containing this client's past job history.</p>
           <label id="ji-file-drop" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--border);border-radius:12px;padding:24px 20px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s;" for="ji-file-input">
             <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--text2);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span style="font-weight:600;font-size:13.5px;color:var(--text);">Click to choose a file</span>
-            <span style="font-size:12px;color:var(--text3);">or drag &amp; drop · Excel (.xlsx, .xls) or Word (.docx)</span>
+            <span style="font-weight:600;font-size:14.5px;color:var(--text);">Click to choose a file</span>
+            <span style="font-size:13px;color:var(--text3);">or drag &amp; drop · Excel (.xlsx, .xls) or Word (.docx)</span>
             <input type="file" id="ji-file-input" accept=".xlsx,.xls,.docx,.doc" style="display:none;">
           </label>
-          <div id="ji-file-info" style="display:none;margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:13px;"></div>
+          <div id="ji-file-info" style="display:none;margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:14px;"></div>
         </div>
 
-        <div id="ji-status" style="margin-top:12px;font-size:13px;color:var(--text2);min-height:18px;"></div>
-        <div id="ji-extracted" style="display:none;margin-top:10px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13px;overflow-x:auto;"></div>
+        <div id="ji-status" style="margin-top:12px;font-size:14px;color:var(--text2);min-height:18px;"></div>
+        <div id="ji-extracted" style="display:none;margin-top:10px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:14px;overflow-x:auto;"></div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;">
           <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
@@ -4895,8 +4897,8 @@ async function openImportJobsModal() {
   function renderClientDropdown(q) {
     const matches=state.clients.filter(c=>!c.archived&&(c.name||'').toLowerCase().includes(q.toLowerCase())).slice(0,8);
     if(!matches.length||!q.trim()){clientDropdown.style.display='none';return;}
-    clientDropdown.innerHTML=matches.map(c=>`<div data-clientid="${c.id}" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13.5px;" onmousedown="event.preventDefault()">
-      <span style="font-weight:600;">${esc(c.name)}</span>${c.phone?`<span style="color:var(--text2);font-size:12px;margin-left:8px;">${esc(c.phone)}</span>`:''}
+    clientDropdown.innerHTML=matches.map(c=>`<div data-clientid="${c.id}" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:14.5px;" onmousedown="event.preventDefault()">
+      <span style="font-weight:600;">${esc(c.name)}</span>${c.phone?`<span style="color:var(--text2);font-size:13px;margin-left:8px;">${esc(c.phone)}</span>`:''}
     </div>`).join('');
     clientDropdown.style.display='block';
     clientDropdown.querySelectorAll('[data-clientid]').forEach(el=>el.addEventListener('click',()=>{
@@ -4950,7 +4952,7 @@ async function openImportJobsModal() {
     thumbEl.style.gap='8px';
     thumbEl.innerHTML=imageBlobs.map((b,i)=>`<div style="position:relative;width:72px;height:72px;">
       <img src="${fileThumbSrc(b)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);">
-      <button onclick="event.stopPropagation();jiRemoveImg(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:11px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;">✕</button>
+      <button onclick="event.stopPropagation();jiRemoveImg(${i})" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:12px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;">✕</button>
     </div>`).join('');
     checkReady();
   }
@@ -5059,25 +5061,25 @@ Rules:
     // normalise services in place
     jobs.forEach(j=>{ j.service=mapSvc(j.service); });
     const rows=jobs.map((j,i)=>`<tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:6px 8px;font-size:12.5px;">${j.date?fmtDate(j.date):'—'}</td>
-      <td style="padding:6px 8px;font-size:12.5px;">${esc(j.service||'Other')}</td>
-      <td style="padding:6px 8px;font-size:12.5px;">${j.amount!=null?'$'+j.amount:'—'}</td>
-      <td style="padding:6px 8px;font-size:12.5px;">${j.time?fmtTime(j.time):'—'}</td>
-      <td style="padding:6px 8px;font-size:12.5px;">${esc(j.status||'Completed')}</td>
-      <td style="padding:6px 8px;font-size:12px;color:var(--text2);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(j.notes||'')}</td>
+      <td style="padding:6px 8px;font-size:13.5px;">${j.date?fmtDate(j.date):'—'}</td>
+      <td style="padding:6px 8px;font-size:13.5px;">${esc(j.service||'Other')}</td>
+      <td style="padding:6px 8px;font-size:13.5px;">${j.amount!=null?'$'+j.amount:'—'}</td>
+      <td style="padding:6px 8px;font-size:13.5px;">${j.time?fmtTime(j.time):'—'}</td>
+      <td style="padding:6px 8px;font-size:13.5px;">${esc(j.status||'Completed')}</td>
+      <td style="padding:6px 8px;font-size:13px;color:var(--text2);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(j.notes||'')}</td>
     </tr>`).join('');
-    return `<div style="font-weight:600;font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">
+    return `<div style="font-weight:600;font-size:12.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">
       ${jobs.length} job${jobs.length!==1?'s':''} found — review before saving
     </div>
     <div style="overflow-x:auto;">
     <table style="width:100%;border-collapse:collapse;min-width:420px;">
       <thead><tr style="border-bottom:2px solid var(--border);">
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Date</th>
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Service</th>
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Amount</th>
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Time</th>
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Status</th>
-        <th style="padding:6px 8px;text-align:left;font-size:11.5px;color:var(--text2);font-weight:600;">Notes</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Date</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Service</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Amount</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Time</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Status</th>
+        <th style="padding:6px 8px;text-align:left;font-size:12.5px;color:var(--text2);font-weight:600;">Notes</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
@@ -5215,7 +5217,7 @@ function openPastClientModal(){
   openModal(`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:620px;">
       <div class="modal-header"><span class="modal-title">Past client — work already done</span><button class="modal-close" onclick="closeModal()">✕</button></div>
-      <p style="margin:-6px 0 16px;font-size:13px;color:var(--text2);">Creates the client and every visit in one go. The package is marked finished, unless you tick <strong>Still ongoing</strong>.</p>
+      <p style="margin:-6px 0 16px;font-size:14px;color:var(--text2);">Creates the client and every visit in one go. The package is marked finished, unless you tick <strong>Still ongoing</strong>.</p>
       <form id="past-form" autocomplete="off">
         <div class="form-grid">
           <div class="form-group full"><label class="form-label">Client name *</label><input class="form-input" name="name" required></div>
@@ -5235,7 +5237,7 @@ function openPastClientModal(){
           <div class="form-group full" id="past-work-wrap" hidden><label class="form-label">Work done (printed on the invoice) *</label><textarea class="form-input" name="work" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out, green waste removed."></textarea></div>
 
           <div class="form-group full" style="padding:12px 14px;background:var(--surface2);border-radius:10px;">
-            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;">
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;font-size:14px;">
               <label class="checkbox-label"><input type="radio" name="mode" value="regular" checked> Regular visits</label>
               <label class="checkbox-label"><input type="radio" name="mode" value="list"> Type the dates</label>
             </div>
@@ -5252,7 +5254,7 @@ function openPastClientModal(){
                 <select class="form-input" name="listFrequency" style="max-width:160px;">${opts(['One-off','Weekly','Fortnightly','Monthly'],'Weekly')}</select>
               </div>
             </div>
-            <div id="past-preview" style="margin-top:10px;font-size:12.5px;color:var(--text2);" aria-live="polite"></div>
+            <div id="past-preview" style="margin-top:10px;font-size:13.5px;color:var(--text2);" aria-live="polite"></div>
           </div>
         </div>
         <div class="form-actions"><span></span><div style="display:flex;gap:8px;">
@@ -5362,8 +5364,8 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
         <span class="modal-title">${modalTitle}</span>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
-      ${isArchived?`<div style="background:var(--accent-l);color:var(--accent);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">${ico('archive')} This client is archived — restore them to add new jobs.</div>`:''}
-      ${copyMode?`<div style="background:var(--primary-l);color:var(--primary);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">${ico('copy')} Copied from previous record — a new client entry will be created.</div>`:''}
+      ${isArchived?`<div style="background:var(--accent-l);color:var(--accent);border-radius:8px;padding:8px 14px;font-size:13.5px;font-weight:600;margin:0 20px 4px;">${ico('archive')} This client is archived — restore them to add new jobs.</div>`:''}
+      ${copyMode?`<div style="background:var(--primary-l);color:var(--primary);border-radius:8px;padding:8px 14px;font-size:13.5px;font-weight:600;margin:0 20px 4px;">${ico('copy')} Copied from previous record — a new client entry will be created.</div>`:''}
       <form id="client-form" autocomplete="off">
         <div class="form-grid">
           <div class="form-group full">
@@ -5428,13 +5430,13 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
             <textarea class="form-input" name="notes" placeholder="Access code, special requirements, pets…">${esc(c.notes||'')}</textarea>
           </div>
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px;color:var(--text1);">
               <input type="checkbox" name="serviceFinished" id="client-sf-chk" ${c.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:var(--success);">
               Service / Package Finished
             </label>
           </div>
         </div>
-        <div id="del-confirm-row" style="display:none;background:var(--danger-l);border-radius:8px;padding:10px 14px;margin:0 0 8px;font-size:13px;color:var(--danger);">
+        <div id="del-confirm-row" style="display:none;background:var(--danger-l);border-radius:8px;padding:10px 14px;margin:0 0 8px;font-size:14px;color:var(--danger);">
           ${ico('alert')} <strong>Delete permanently?</strong> All history stays on jobs — only the client record is removed.
           <div style="margin-top:8px;display:flex;gap:8px;">
             <button type="button" class="btn btn-danger btn-sm" id="btn-del-confirm">Yes, Delete</button>
@@ -5793,8 +5795,8 @@ function openQuoteModal(clientId, fromJobId){
   openModal(`<div class="modal-overlay" id="modal-overlay" style="align-items:center;justify-content:center;padding:16px;">
     <div class="modal" style="max-width:780px;border-radius:14px;padding:0;overflow:hidden;">
       <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;flex:1;color:var(--navy);">Quote for ${esc(c.name)}</span>
-        <span style="font-size:12px;color:var(--text2);font-weight:600;">${quoteNo}</span>
+        <span style="font-family:var(--font-display);font-weight:600;font-size:15px;flex:1;color:var(--navy);">Quote for ${esc(c.name)}</span>
+        <span style="font-size:13px;color:var(--text2);font-weight:600;">${quoteNo}</span>
         <button id="quote-dl-btn" class="btn btn-primary btn-sm">Download quote PDF</button>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
@@ -5809,7 +5811,7 @@ function openQuoteModal(clientId, fromJobId){
           <div class="form-group" style="justify-content:flex-end;"><label class="checkbox-label"><input type="checkbox" name="gst"> Include GST (10%)</label></div>
           <div class="form-group full"><label class="form-label">Description (printed on the quote exactly as written)</label><textarea class="form-input" name="notes" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out.">${esc(start.notes)}</textarea></div>
         </div>
-        <p style="margin:8px 0 0;font-size:12px;color:var(--text2);">Leave "Number of visits" empty for an ongoing service: the quote then shows the price per visit.</p>
+        <p style="margin:8px 0 0;font-size:13px;color:var(--text2);">Leave "Number of visits" empty for an ongoing service: the quote then shows the price per visit.</p>
       </form>
       <div style="overflow-y:auto;max-height:calc(100vh - 330px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
         <div id="quote-preview" style="align-self:flex-start;flex:none;box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;"></div>
@@ -5895,9 +5897,9 @@ function openInvoiceModal(jobId) {
     <div class="modal" style="max-width:760px;border-radius:12px;padding:0;overflow:hidden;animation:fadeIn .2s ease;">
       <!-- Controls bar -->
       <div style="padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span style="font-family:'Lexend',sans-serif;font-weight:600;font-size:15px;flex:1;min-width:120px;color:var(--navy);">Generate Invoice</span>
-        <span style="font-size:12px;color:var(--text2);font-weight:600;">${invNum}${jobs.length>1?` · ${jobs.length} sessions combined`:""}</span>
-        <label style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text);">
+        <span style="font-family:var(--font-display);font-weight:600;font-size:15px;flex:1;min-width:120px;color:var(--navy);">Generate Invoice</span>
+        <span style="font-size:13px;color:var(--text2);font-weight:600;">${invNum}${jobs.length>1?` · ${jobs.length} sessions combined`:""}</span>
+        <label style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text);">
           <input type="checkbox" id="inv-gst-chk" style="width:16px;height:16px;cursor:pointer;accent-color:var(--primary);">
           Include GST (10%)
         </label>
@@ -6486,9 +6488,9 @@ Rules:
 }
 
 function chatGptHelpBox(kind) {
-  return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;color:var(--text2);line-height:1.5;">
+  return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;color:var(--text2);line-height:1.5;">
     <strong style="color:var(--text);">No API key? Use your own ChatGPT (free):</strong><br>
-    1. <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 10px;font-size:12px;" onclick="copyChatGptPrompt('${kind}',this)">${ico('copy')} Copy ChatGPT prompt</button>
+    1. <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 10px;font-size:13px;" onclick="copyChatGptPrompt('${kind}',this)">${ico('copy')} Copy ChatGPT prompt</button>
     &nbsp;2. In ChatGPT, paste it and attach your screenshots/PDFs.
     &nbsp;3. Copy ChatGPT's answer, paste it below and click <strong>Analyse</strong> — it's read straight in, no key needed.
   </div>`;
@@ -6809,9 +6811,9 @@ async function maybeShowBackupReminder() {
     <div class="modal" style="max-width:420px;">
       <div class="modal-header"><span class="modal-title">Daily backup</span><button class="modal-close" onclick="closeModal()">✕</button></div>
       <div style="padding:4px 20px 20px;">
-        <p style="font-size:13.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Save today's backup so nothing is lost if the browser or computer has a problem.</p>
-        <p style="font-size:12.5px;color:var(--text3);margin:0 0 6px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
-        <p style="font-size:12.5px;color:var(--text3);margin:0 0 16px;">Saves to: <strong>${folder?`your "${esc(folder)}" folder`:'your Downloads folder'}</strong>${!folder&&canPickFolder?' — choose a folder in Maintenance → Backup & Restore':''}</p>
+        <p style="font-size:14.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Save today's backup so nothing is lost if the browser or computer has a problem.</p>
+        <p style="font-size:13.5px;color:var(--text3);margin:0 0 6px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
+        <p style="font-size:13.5px;color:var(--text3);margin:0 0 16px;">Saves to: <strong>${folder?`your "${esc(folder)}" folder`:'your Downloads folder'}</strong>${!folder&&canPickFolder?' — choose a folder in Maintenance → Backup & Restore':''}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Remind me tomorrow</button>
           <button type="button" class="btn btn-primary" onclick="closeModal();exportBackup();">${ico('save')} Save backup now</button>
