@@ -1006,13 +1006,19 @@ function linkLabels(root=document){
   }
 }
 new MutationObserver(()=>linkLabels()).observe(document.documentElement,{childList:true,subtree:true}); // only sets attributes, so it never re-triggers itself
+// Phone back button: closes an open pop-up first, then steps back through tabs
+let modalHist=false, ignorePop=false;
 function openModal(html) {
   const c=document.getElementById('modal-container');
+  if(!modalHist){ history.pushState({tab:state.tab,modal:1},''); modalHist=true; }
   c.innerHTML=html;
   c.querySelector('.modal-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 }
 let pendingClientCancel=null;
-function closeModal() {
+function closeModal(fromBack) {
+  if(fromBack) modalHist=false;
+  // Closed by a button: drop the pop-up's history entry, unless another pop-up follows straight away
+  else setTimeout(()=>{ if(modalHist&&!document.getElementById('modal-container').innerHTML){ modalHist=false; ignorePop=true; history.back(); } },400);
   // If this was a job form from a multi-client import, move on to the next client
   const wasQueued=!!document.querySelector('#modal-container #job-form[data-queued]');
   // A client form opened from a job form and closed without saving: go back to the job form
@@ -1578,7 +1584,7 @@ function makePlatformRowHtml(src) {
       <option value="pct"${f.type==='pct'?' selected':''}>% of charge</option>
       <option value="fixed"${f.type==='fixed'?' selected':''}>Fixed $</option>
     </select>
-    <input class="fee-val-input" type="number" min="0" step="0.01" value="${f.value||0}" data-feesrc="${esc(src)}" data-feeprop="value" placeholder="0" aria-label="${esc(src)} fee amount">
+    <input class="fee-val-input" type="number" inputmode="decimal" min="0" step="0.01" value="${f.value||0}" data-feesrc="${esc(src)}" data-feeprop="value" placeholder="0" aria-label="${esc(src)} fee amount">
     <span class="fee-unit">${f.type==='pct'?'%':'AUD'}</span>
     <button class="btn-icon btn-delete-platform" data-delsrc="${esc(src)}" title="Remove platform" style="color:var(--danger);margin-left:4px;">✕</button>
   </div>`;
@@ -1589,7 +1595,8 @@ async function dbSet(col,id,data) { await state.db.collection(col).doc(id).set(d
 async function dbDel(col,id) { await state.db.collection(col).doc(id).delete(); }
 
 /* ─── Navigation ─── */
-function setTab(t) {
+function setTab(t,fromBack) {
+  if(!fromBack&&t!==state.tab) history.pushState({tab:t},'');
   state.tab=t;
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));
   document.getElementById('nav-more')?.classList.toggle('active',MORE_TABS.includes(t));
@@ -1604,6 +1611,16 @@ function setTab(t) {
   render();
 }
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
+history.replaceState({tab:state.tab},'');
+addEventListener('popstate',e=>{
+  if(ignorePop){ ignorePop=false; return; }
+  if(!document.getElementById('nav-more-sheet')?.hidden) toggleNavMore(false);
+  if(document.getElementById('modal-container').innerHTML){ closeModal(true); return; }
+  const t=e.state?.tab||'dashboard';
+  if(t!==state.tab) setTab(t,true);
+});
+// Esc closes the open pop-up on desktop
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('modal-container').innerHTML&&!document.querySelector('#modal-container :focus[type="date"]')) closeModal(); });
 // Phone bottom bar: the less-used tabs sit behind "More"
 const MORE_TABS=['expenses','assets','settings'];
 function toggleNavMore(open){
@@ -1952,7 +1969,7 @@ function renderJobs() {
   const chips=`<div class="filter-row">
     ${['All',...STATUSES].map(f=>{
       const cnt=f==='All'?state.jobs.length:state.jobs.filter(j=>j.status===f).length;
-      return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.7;font-size:10px;">(${cnt})</span>`:''}</button>`;
+      return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.75;font-size:11.5px;">(${cnt})</span>`:''}</button>`;
     }).join('')}
   </div>`;
   if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">${ico('folder')}</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
@@ -2150,15 +2167,15 @@ function renderSettings() {
         </div>
         <div id="def-freq-days-wrap" style="${defFreq==='Custom'?'':'display:none;'}">
           <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Every ___ days</label>
-          <input type="number" class="form-input" id="def-freq-days" min="1" max="365" value="${defFreqDays}" style="width:100%;">
+          <input type="number" inputmode="decimal" class="form-input" id="def-freq-days" min="1" max="365" value="${defFreqDays}" style="width:100%;">
         </div>
         <div>
           <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Total Hours</label>
-          <input type="number" class="form-input" id="def-hours" min="0" step="0.5" placeholder="0" value="${state.defaultHours||''}" style="width:100%;">
+          <input type="number" inputmode="decimal" class="form-input" id="def-hours" min="0" step="0.5" placeholder="0" value="${state.defaultHours||''}" style="width:100%;">
         </div>
         <div>
           <label style="display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;">Default Rate per Hour ($)</label>
-          <input type="number" class="form-input" id="def-rate-hour" min="0" step="0.01" placeholder="0.00" value="${state.defaultRatePerHour||''}" style="width:100%;">
+          <input type="number" inputmode="decimal" class="form-input" id="def-rate-hour" min="0" step="0.01" placeholder="0.00" value="${state.defaultRatePerHour||''}" style="width:100%;">
         </div>
       </div>
       <div style="margin-top:16px;">
@@ -2216,7 +2233,7 @@ function renderSettings() {
         ${(state.contractorRates||[]).map((r,i)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" data-crate-row>
           <input class="form-input" data-crate-name aria-label="Contractor name" placeholder="Contractor name" value="${esc(r.name||'')}" style="flex:1;min-width:160px;max-width:260px;">
           <span style="font-size:13px;color:var(--text2);">$</span>
-          <input class="form-input" data-crate-rate aria-label="Contractor rate, dollars per hour" type="number" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
+          <input class="form-input" data-crate-rate aria-label="Contractor rate, dollars per hour" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(r.rate??'')}" style="width:90px;">
           <span style="font-size:13px;color:var(--text2);">per hour</span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="removeContractorRate(${i})" title="Remove">✕</button>
         </div>`).join('')}
@@ -2282,7 +2299,7 @@ function tagBadgeHtml(tag) {
   if(!tag) return '';
   const palette={'Recommitted':'#059669','2nd Engagement':'#7c3aed','Returned Client':'#0284c7','VIP':'#d97706','Referred':'#db2777'};
   const col=palette[tag]||'#6366f1';
-  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.3px;background:${col}22;color:color-mix(in srgb,${col} 60%,var(--text));border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
+  return `<span style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;letter-spacing:.3px;background:${col}22;color:color-mix(in srgb,${col} 60%,var(--text));border:1px solid ${col}44;">↩ ${esc(tag)}</span>`;
 }
 function clientCardHtml(c) {
   const clientJobs=state.jobs.filter(j=>j.clientId===c.id);
@@ -2756,7 +2773,7 @@ function openContractorPayoutModal(name, suggested) {
             <input class="form-input" name="contractor" list="payout-names" required value="${esc(name||'')}">
             <datalist id="payout-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
           <div class="form-group"><label class="form-label">Amount paid ($) *</label>
-            <input class="form-input" type="number" name="amount" min="0.01" step="0.01" required value="${suggested>0?suggested.toFixed(2):''}"></div>
+            <input class="form-input" type="number" inputmode="decimal" name="amount" min="0.01" step="0.01" required value="${suggested>0?suggested.toFixed(2):''}"></div>
           <div class="form-group"><label class="form-label">Date paid *</label>
             <input class="form-input" type="date" name="date" required value="${today()}"></div>
           <div class="form-group full"><label class="form-label">Note</label>
@@ -3107,11 +3124,11 @@ function openAssetModal(a={}){
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Purchase Cost ($)</label>
-            <input class="form-input" id="a-pcost" type="number" min="0" step="0.01" placeholder="0.00" value="${a.purchaseCost||''}">
+            <input class="form-input" id="a-pcost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${a.purchaseCost||''}">
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Current Value ($)</label>
-            <input class="form-input" id="a-cval" type="number" min="0" step="0.01" placeholder="0.00" value="${a.currentValue||''}">
+            <input class="form-input" id="a-cval" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${a.currentValue||''}">
           </div>
         </div>
         <div class="form-row">
@@ -3137,7 +3154,7 @@ function openAssetModal(a={}){
     </div>
   </div>`;
   document.getElementById('modal-container').innerHTML=html;
-  document.getElementById('modal-close').onclick=document.getElementById('a-cancel').onclick=closeModal;
+  document.getElementById('modal-close').onclick=document.getElementById('a-cancel').onclick=()=>closeModal();
   document.getElementById('modal-bd').onclick=e=>{if(e.target.id==='modal-bd')closeModal();};
   if(isEdit){
     document.getElementById('a-delete-btn').onclick=async()=>{
@@ -3254,7 +3271,7 @@ function openExpenseModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Amount (AUD) *</label>
-            <input class="form-input" type="number" name="amount" min="0" step="0.01" value="${e.amount||''}" placeholder="0.00" required>
+            <input class="form-input" type="number" inputmode="decimal" name="amount" min="0" step="0.01" value="${e.amount||''}" placeholder="0.00" required>
           </div>
           <div class="form-group full">
             <label class="form-label">Category *</label>
@@ -3435,11 +3452,11 @@ function openPaymentModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Client Charge ($)</label>
-            <input type="number" class="form-input" name="clientCharge" id="pay-charge" min="0" step="0.01" placeholder="0.00" value="${p.clientCharge||''}">
+            <input type="number" inputmode="decimal" class="form-input" name="clientCharge" id="pay-charge" min="0" step="0.01" placeholder="0.00" value="${p.clientCharge||''}">
           </div>
           <div class="form-group">
             <label class="form-label">Platform Fee ($) <span id="pay-fee-hint" style="font-size:11px;color:var(--text3);font-weight:400">(${feeHint})</span></label>
-            <input type="number" class="form-input" name="platformFee" id="pay-fee" min="0" step="0.01" placeholder="0.00" value="${p.platformFee||''}">
+            <input type="number" inputmode="decimal" class="form-input" name="platformFee" id="pay-fee" min="0" step="0.01" placeholder="0.00" value="${p.platformFee||''}">
           </div>
           <div class="form-group full" style="display:flex;gap:16px;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:8px;">
             <label class="checkbox-label"><input type="checkbox" name="clientPaid" id="pay-cpaid"${p.clientPaid?' checked':''}> <strong>Client has paid</strong></label>
@@ -3451,12 +3468,12 @@ function openPaymentModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">To pay contractor ($)</label>
-            <input type="number" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${(()=>{ const j=p.jobId&&state.jobs.find(x=>x.id===p.jobId); return (j&&j.contractorDue)||p.contractorDue||''; })()}">
+            <input type="number" inputmode="decimal" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${(()=>{ const j=p.jobId&&state.jobs.find(x=>x.id===p.jobId); return (j&&j.contractorDue)||p.contractorDue||''; })()}">
           </div>
           ${p.contractorAmount&&!p.contractorDue?`<div class="form-group full" style="font-size:12px;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:8px;">Older record: ${fmtAUD(p.contractorAmount)} to contractor, ${p.contractorPaid?'ticked as paid':'not ticked as paid'}. It is still counted. Enter an amount above to replace it.</div>`:''}
           <div class="form-group full" style="padding:10px 14px;background:var(--surface2);border-radius:8px;">
             <label class="form-label" style="margin-bottom:4px;">Paid to contractor now ($) <span style="font-weight:400;color:var(--text3);">— optional, full or part payment</span></label>
-            <input type="number" class="form-input" name="contractorPayNow" min="0" step="0.01" placeholder="0.00" style="max-width:180px;">
+            <input type="number" inputmode="decimal" class="form-input" name="contractorPayNow" min="0" step="0.01" placeholder="0.00" style="max-width:180px;">
             <div style="font-size:11.5px;color:var(--text3);margin-top:4px;">Saved as a payment dated today. See and add more in Payments → To Pay Contractor.</div>
           </div>
           <div class="form-group full">
@@ -3620,7 +3637,7 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group" id="job-freq-days-wrap" style="${j.frequency==='Custom'?'':'display:none;'}">
             <label class="form-label">Every ___ days</label>
-            <input type="number" class="form-input" name="frequencyDays" min="1" max="365" value="${j.frequencyDays||state.defaultFrequencyDays||7}" placeholder="e.g. 9">
+            <input type="number" inputmode="decimal" class="form-input" name="frequencyDays" min="1" max="365" value="${j.frequencyDays||state.defaultFrequencyDays||7}" placeholder="e.g. 9">
           </div>
           <div class="form-group">
             <label class="form-label">Status</label>
@@ -3630,15 +3647,15 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="job-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" inputmode="decimal" id="job-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Total Hours</label>
-            <input type="number" class="form-input" name="hours" placeholder="0" step="0.5" value="${j.hours!=null&&j.hours!==''?j.hours:(state.defaultHours||'')}">
+            <input type="number" inputmode="decimal" class="form-input" name="hours" placeholder="0" step="0.5" value="${j.hours!=null&&j.hours!==''?j.hours:(state.defaultHours||'')}">
           </div>
           <div class="form-group">
             <label class="form-label">Rate per Hour ($)</label>
-            <input type="number" class="form-input" name="ratePerHour" placeholder="0" value="${j.ratePerHour!=null&&j.ratePerHour!==''?j.ratePerHour:(state.defaultRatePerHour||'')}">
+            <input type="number" inputmode="decimal" class="form-input" name="ratePerHour" placeholder="0" value="${j.ratePerHour!=null&&j.ratePerHour!==''?j.ratePerHour:(state.defaultRatePerHour||'')}">
           </div>
           <div class="form-group">
             <label class="form-label">Contractor (if used)</label>
@@ -3647,7 +3664,7 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">To pay contractor ($)</label>
-            <input type="number" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${j.contractorDue||''}">
+            <input type="number" inputmode="decimal" class="form-input" name="contractorDue" min="0" step="0.01" placeholder="0.00" value="${j.contractorDue||''}">
           </div>
           <div class="form-group full">
             <label class="form-label">Address (if different from client)</label>
@@ -3670,11 +3687,11 @@ function openJobModal(existing=null) {
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">Client Charge ($)</label>
-              <input type="number" class="form-input" id="hpay-charge" min="0" step="0.01" placeholder="0.00">
+              <input type="number" inputmode="decimal" class="form-input" id="hpay-charge" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="form-group">
               <label class="form-label">Platform Fee ($) <span id="hpay-fee-hint" style="font-size:11px;color:var(--text3);font-weight:400"></span></label>
-              <input type="number" class="form-input" id="hpay-fee" min="0" step="0.01" placeholder="0.00">
+              <input type="number" inputmode="decimal" class="form-input" id="hpay-fee" min="0" step="0.01" placeholder="0.00">
             </div>
             <div class="form-group">
               <label class="form-label">Date Paid</label>
@@ -5126,8 +5143,8 @@ function openPastClientModal(){
           <div class="form-group full"><label class="form-label">Address</label><input class="form-input" name="address" placeholder="e.g. 726 Woomera Ave, Red Cliffs VIC 3496"></div>
           <div class="form-group"><label class="form-label">Lead source</label><select class="form-input" name="leadSource">${opts(sources,sources[0])}</select></div>
           <div class="form-group"><label class="form-label">Service</label><select class="form-input" name="serviceType">${opts(state.serviceTypes,state.serviceTypes[0])}</select></div>
-          <div class="form-group"><label class="form-label">Hours per visit *</label><input class="form-input" name="hours" type="number" min="0.25" step="0.25" required value="${esc(state.defaultHours||2)}"></div>
-          <div class="form-group"><label class="form-label">Rate per hour ($) *</label><input class="form-input" name="rate" type="number" min="0" step="0.01" required value="${esc(state.defaultRatePerHour||'')}"></div>
+          <div class="form-group"><label class="form-label">Hours per visit *</label><input class="form-input" name="hours" type="number" inputmode="decimal" min="0.25" step="0.25" required value="${esc(state.defaultHours||2)}"></div>
+          <div class="form-group"><label class="form-label">Rate per hour ($) *</label><input class="form-input" name="rate" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(state.defaultRatePerHour||'')}"></div>
           <div class="form-group"><label class="form-label">Contractor (if used)</label><input class="form-input" name="contractor" list="past-contractors"><datalist id="past-contractors">${contractorNameOptions().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
           <div class="form-group"><label class="form-label">Status of all visits</label><select class="form-input" name="status">${opts(['Completed','Invoiced','Paid'],'Completed')}</select></div>
           <div class="form-group full" style="padding:10px 14px;border:1px solid var(--border);border-radius:10px;">
@@ -5143,7 +5160,7 @@ function openPastClientModal(){
             </div>
             <div id="past-regular" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
               <div class="form-group"><label class="form-label">First visit</label><input class="form-input" name="first" type="date" max="${today()}"></div>
-              <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="count" type="number" min="1" max="60" value="4"></div>
+              <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="count" type="number" inputmode="decimal" min="1" max="60" value="4"></div>
               <div class="form-group"><label class="form-label">How often</label><select class="form-input" name="frequency">${opts(['Weekly','Fortnightly','Monthly'],'Weekly')}</select></div>
             </div>
             <div id="past-list" class="form-group" hidden>
@@ -5296,15 +5313,15 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           </div>
           <div class="form-group" id="client-freq-days-wrap" style="${c.frequency==='Custom'?'':'display:none;'}">
             <label class="form-label">Every ___ days</label>
-            <input type="number" class="form-input" name="frequencyDays" min="1" max="365" value="${c.frequencyDays||state.defaultFrequencyDays||7}" placeholder="e.g. 9">
+            <input type="number" inputmode="decimal" class="form-input" name="frequencyDays" min="1" max="365" value="${c.frequencyDays||state.defaultFrequencyDays||7}" placeholder="e.g. 9">
           </div>
           <div class="form-group">
             <label class="form-label">Default Hours per Visit</label>
-            <input type="number" class="form-input" name="defaultHours" placeholder="0" step="0.5" value="${c.defaultHours||''}">
+            <input type="number" inputmode="decimal" class="form-input" name="defaultHours" placeholder="0" step="0.5" value="${c.defaultHours||''}">
           </div>
           <div class="form-group">
             <label class="form-label">Default Rate per Hour ($)</label>
-            <input type="number" class="form-input" name="ratePerHour" placeholder="0" value="${c.ratePerHour||''}">
+            <input type="number" inputmode="decimal" class="form-input" name="ratePerHour" placeholder="0" value="${c.ratePerHour||''}">
           </div>
           <div class="form-group">
             <label class="form-label">Contractor (for all this client's jobs)</label>
@@ -5313,7 +5330,7 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" id="client-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" inputmode="decimal" id="client-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Client Tag</label>
@@ -5691,11 +5708,11 @@ function openQuoteModal(clientId, fromJobId){
       <form id="quote-form" autocomplete="off" style="padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface);">
         <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(max(130px,22%),1fr));">
           <div class="form-group" style="grid-column:span 2;"><label class="form-label">Service</label><select class="form-input" name="serviceType">${opts(state.serviceTypes,start.serviceType)}</select></div>
-          <div class="form-group"><label class="form-label">Hours per visit</label><input class="form-input" name="hours" type="number" min="0.25" step="0.25" value="${esc(start.hours)}"></div>
-          <div class="form-group"><label class="form-label">Rate per hour ($)</label><input class="form-input" name="rate" type="number" min="0" step="0.01" value="${esc(start.rate)}"></div>
+          <div class="form-group"><label class="form-label">Hours per visit</label><input class="form-input" name="hours" type="number" inputmode="decimal" min="0.25" step="0.25" value="${esc(start.hours)}"></div>
+          <div class="form-group"><label class="form-label">Rate per hour ($)</label><input class="form-input" name="rate" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(start.rate)}"></div>
           <div class="form-group"><label class="form-label">How often</label><select class="form-input" name="frequency">${opts(['One-off','Weekly','Fortnightly','Monthly'],start.frequency)}</select></div>
-          <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="visits" type="number" min="1" max="60" placeholder="Ongoing" value="${esc(start.visits)}"></div>
-          <div class="form-group"><label class="form-label">Valid for (days)</label><input class="form-input" name="valid" type="number" min="1" max="90" value="14"></div>
+          <div class="form-group"><label class="form-label">Number of visits</label><input class="form-input" name="visits" type="number" inputmode="decimal" min="1" max="60" placeholder="Ongoing" value="${esc(start.visits)}"></div>
+          <div class="form-group"><label class="form-label">Valid for (days)</label><input class="form-input" name="valid" type="number" inputmode="decimal" min="1" max="90" value="14"></div>
           <div class="form-group" style="justify-content:flex-end;"><label class="checkbox-label"><input type="checkbox" name="gst"> Include GST (10%)</label></div>
           <div class="form-group full"><label class="form-label">Description (printed on the quote exactly as written)</label><textarea class="form-input" name="notes" rows="2" placeholder="e.g. Gutters cleared, windows washed inside and out.">${esc(start.notes)}</textarea></div>
         </div>
