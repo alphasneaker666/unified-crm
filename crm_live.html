@@ -686,6 +686,10 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
 :root[data-theme="dark"] .toast{background:#e2eaf4;color:#0e1420;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toast{background:#e2eaf4;color:#0e1420;}}
 
+/* Line icons that replace emoji: sized to the text beside them */
+.ico{width:1.1em;height:1.1em;vertical-align:-0.18em;flex:none;display:inline-block;}
+.empty-icon .ico{width:40px;height:40px;color:var(--text3);}
+
 /* Phone */
 @media(max-width:700px){
   .bottom-nav-item.active{color:var(--navy);}
@@ -749,7 +753,7 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
   </nav>
   <div style="padding:12px 10px 0;border-top:1px solid var(--border);margin-top:auto;">
     <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:12.5px;" id="notif-btn" title="Open in your browser for reminders">
-      🔔 Job reminders
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Job reminders
     </button>
   </div>
 </div>
@@ -760,11 +764,11 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
     <div class="topbar-actions">
       <button class="btn btn-ghost btn-sm" id="import-client-btn" style="display:none;gap:5px;" title="Import client from screenshot using AI">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        📷 Import
+        Import
       </button>
       <button class="btn btn-ghost btn-sm" id="import-job-btn" style="display:none;gap:5px;" title="Import past jobs with AI">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        ✨ AI Import
+        AI Import
       </button>
       <button class="btn btn-primary btn-sm" id="add-btn">
         <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -901,6 +905,44 @@ function fmtDate(d) {
 }
 // Screen label for a visit date: "Today" / "Tomorrow", else the normal date
 function dayLabel(d) { return d===today()?"Today":d===addDays(today(),1)?"Tomorrow":fmtDate(d); }
+// Line icons (Lucide, MIT) used in place of emoji, so icons match the nav and look the same on every phone
+const ICONS={
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  laptop:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+  package:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>',
+  tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  chart:'<path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+  save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+};
+function ico(name){ return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`; }
+console.assert(Object.keys(ICONS).every(k=>ico(k).includes('<path')||ico(k).includes('<rect')||ico(k).includes('<circle')),'ico');
 // Jobs and payments keep their own copy of the client's name: bring copies in line
 // with the client record (after a rename). Returns only the records that changed.
 function renamedClientRecords(clients, list) {
@@ -954,8 +996,8 @@ function askAddJobFor(client, jobPrefill) {
         <p style="font-size:13.5px;color:var(--text2);margin:0 0 16px;">Add a job for ${esc(client.name||'this client')} now, or send a quote first?${jobPrefill&&jobPrefill.scheduledDate?` The imported appointment (${fmtDate(jobPrefill.scheduledDate)}${jobPrefill.scheduledTime?' '+fmtTime(jobPrefill.scheduledTime):''}) will be filled in.`:''}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Not now</button>
-          <button type="button" class="btn btn-ghost" onclick="closeModal();openQuoteModal('${client.id}')">📝 Create quote</button>
-          <button type="button" class="btn btn-primary" id="ask-add-job-btn">➕ Add job</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal();openQuoteModal('${client.id}')">Create quote</button>
+          <button type="button" class="btn btn-primary" id="ask-add-job-btn">Add job</button>
         </div>
       </div>
     </div>
@@ -1001,7 +1043,7 @@ function openQueuedJob() {
       </span>
     </div>
     ${it.missing.length
-      ?`<div style="margin-top:4px;">⚠️ Not found in the import: <strong style="color:var(--accent);">${it.missing.map(esc).join(', ')}</strong>. Fill in what you know below, then <strong>Add Job</strong>.${it.missing.some(m=>m==='phone')?' (Phone can be added later on the client.)':''}</div>`
+      ?`<div style="margin-top:4px;">${ico('alert')} Not found in the import: <strong style="color:var(--accent);">${it.missing.map(esc).join(', ')}</strong>. Fill in what you know below, then <strong>Add Job</strong>.${it.missing.some(m=>m==='phone')?' (Phone can be added later on the client.)':''}</div>`
       :'<div style="margin-top:4px;">✓ All details found — check them, then <strong>Add Job</strong>.</div>'}`;
   form.parentNode.insertBefore(banner,form);
 }
@@ -1181,7 +1223,7 @@ function showCalDropdown(e, jobId, btn) {
   dd.style.cssText = `position:fixed;z-index:9999;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px;min-width:270px;max-width:320px;top:${top}px;left:${left}px;`;
   const todayStr = today();
   dd.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <span style="font-size:12px;font-weight:600;color:var(--text2);">📅 ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
+    <span style="font-size:12px;font-weight:600;color:var(--text2);">${ico('calendar')} ${sessions.length} remaining sessions · ${esc(j.clientName||j.serviceType||'Job')}</span>
     <button onclick="document.getElementById('cal-sessions-dropdown').remove()" style="background:none;border:none;cursor:pointer;font-size:18px;line-height:1;color:var(--text2);padding:0 4px;">&times;</button>
   </div>
   <div style="font-size:11.5px;color:var(--text3);margin:-4px 0 8px;">${addedCount?`<span style="color:#22a06b;font-weight:600;">✓ ${addedCount} of ${sessions.length} already in your calendar.</span> `:''}Click a session to open it in Google Calendar, then press <strong>Save</strong> there.</div>
@@ -1197,7 +1239,7 @@ function showCalDropdown(e, jobId, btn) {
     </a>`;
   }).join('')}</div>
   ${notAdded.length
-    ? `<button type="button" id="cal-all-ics" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;">⬇️ Add ${notAdded.length===sessions.length?'all '+sessions.length:'the '+notAdded.length+' not yet added'} at once (.ics file)</button>
+    ? `<button type="button" id="cal-all-ics" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;justify-content:center;">${ico('calendar')} Add ${notAdded.length===sessions.length?'all '+sessions.length:'the '+notAdded.length+' not yet added'} at once (.ics file)</button>
        <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.4;">On a phone, open the downloaded file to add them all. On a computer: Google Calendar → Settings → Import.</div>`
     : `<div style="margin-top:10px;font-size:12px;color:#22a06b;font-weight:600;text-align:center;">✓ All ${sessions.length} sessions are already in your calendar</div>`}`;
   document.body.appendChild(dd);
@@ -1399,7 +1441,7 @@ function waTodayMsg() {
 function copyWa(text, btn) {
   navigator.clipboard.writeText(text).then(()=>{
     const orig=btn.innerHTML;
-    btn.innerHTML='✅ Copied!';
+    btn.innerHTML=ico('check')+' Copied!';
     btn.style.background='#059669';
     setTimeout(()=>{btn.innerHTML=orig;btn.style.background='';},2000);
   }).catch(()=>{
@@ -1410,7 +1452,7 @@ function copyWa(text, btn) {
     document.execCommand('copy');
     document.body.removeChild(ta);
     const orig=btn.innerHTML;
-    btn.innerHTML='✅ Copied!'; btn.style.background='#059669';
+    btn.innerHTML=ico('check')+' Copied!'; btn.style.background='#059669';
     setTimeout(()=>{btn.innerHTML=orig;btn.style.background='';},2000);
   });
 }
@@ -1865,7 +1907,7 @@ function jobsByClientHtml(list,dueFirst,ctx='jobs'){
 function renderJobs() {
   const sorted=filteredJobs();
   const exportBtn=sorted.length?`<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-    <button type="button" class="btn btn-ghost btn-sm" onclick="exportJobsXlsx()">⬇️ Export ${state.jobFilter==='All'?'all':esc(state.jobFilter)} jobs to Excel (${sorted.length})</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="exportJobsXlsx()">${ico('download')} Export ${state.jobFilter==='All'?'all':esc(state.jobFilter)} jobs to Excel (${sorted.length})</button>
   </div>`:'';
   const chips=`<div class="filter-row">
     ${['All',...STATUSES].map(f=>{
@@ -1873,7 +1915,7 @@ function renderJobs() {
       return `<button class="chip${state.jobFilter===f?' active':''}" data-jobfilter="${f}">${f}${cnt>0?` <span style="opacity:.7;font-size:10px;">(${cnt})</span>`:''}</button>`;
     }).join('')}
   </div>`;
-  if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">🗂️</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
+  if(sorted.length===0) return exportBtn+chips+`<div class="empty"><div class="empty-icon">${ico('folder')}</div><h3>No jobs${state.jobFilter!=='All'?' with status '+state.jobFilter:''}</h3><p>Click "+ Add Job" to create one.</p></div>`;
   // Jobs clubbed under each client (clients A–Z, their jobs by date)
   // open jobs: clients with the soonest job first; done jobs: clients A-Z
   const byClient=(list,dueFirst)=>jobsByClientHtml(list,dueFirst);
@@ -1904,14 +1946,14 @@ function jobCardHtml(j,ctx) {
       </div>
       <div class="job-meta">
         <span class="meta-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${j.scheduledDate?dayLabel(j.scheduledDate):'No date'} ${j.scheduledTime?fmtTime(j.scheduledTime):''}</span>
-        ${(j.address||jClient?.address)?`<span class="meta-item">📍 ${esc(j.address||jClient.address)}</span>`:''}
+        ${(j.address||jClient?.address)?`<span class="meta-item">${ico('pin')} ${esc(j.address||jClient.address)}</span>`:''}
         <span class="meta-item">${esc(j.serviceType||'')}</span>
-        ${j.frequency&&j.frequency!=='One-off'?`<span class="meta-item">🔄 ${j.frequency}</span>`:''}
-        ${j.hours?`<span class="meta-item">⏱ ${j.hours}h</span>`:''}
-        ${j.ratePerHour?`<span class="meta-item">💵 $${j.ratePerHour}/hr</span>`:''}
-${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc) return '';if(!/^\d+$/.test(tc)) return `<span class="meta-item">🔢 ${tc}</span>`;const total=parseInt(tc);const sorted=state.jobs.filter(j2=>j2.clientId===j.clientId&&j2.scheduledDate).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate));const sessNum=(sorted.findIndex(j2=>j2.id===j.id)+1)||1;const done=state.jobs.filter(j2=>j2.clientId===j.clientId&&['Completed','Paid','Invoiced'].includes(j2.status)).length;const rem=Math.max(0,total-done);return `<span class="meta-item">🔢 Session ${sessNum}/${total}${rem>0?' ('+rem+' left)':' ✓'}</span>`;})()}
-        ${j.serviceFinished?`<span class="meta-item" style="color:#22a06b;font-weight:700;">✅ Finished</span>`:''}
-        ${j.nextJobDate?`<span class="meta-item" style="color:var(--primary)">📅 Next: ${dayLabel(j.nextJobDate)}</span>`:''}
+        ${j.frequency&&j.frequency!=='One-off'?`<span class="meta-item">${ico('repeat')} ${j.frequency}</span>`:''}
+        ${j.hours?`<span class="meta-item">${ico('clock')} ${j.hours}h</span>`:''}
+        ${j.ratePerHour?`<span class="meta-item">${ico('cash')} $${j.ratePerHour}/hr</span>`:''}
+${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc) return '';if(!/^\d+$/.test(tc)) return `<span class="meta-item">${ico('hash')} ${tc}</span>`;const total=parseInt(tc);const sorted=state.jobs.filter(j2=>j2.clientId===j.clientId&&j2.scheduledDate).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate));const sessNum=(sorted.findIndex(j2=>j2.id===j.id)+1)||1;const done=state.jobs.filter(j2=>j2.clientId===j.clientId&&['Completed','Paid','Invoiced'].includes(j2.status)).length;const rem=Math.max(0,total-done);return `<span class="meta-item">${ico('hash')} Session ${sessNum}/${total}${rem>0?' ('+rem+' left)':' ✓'}</span>`;})()}
+        ${j.serviceFinished?`<span class="meta-item" style="color:#22a06b;font-weight:700;">${ico('check')} Finished</span>`:''}
+        ${j.nextJobDate?`<span class="meta-item" style="color:var(--primary)">${ico('calendar')} Next: ${dayLabel(j.nextJobDate)}</span>`:''}
       </div>
       ${j.notes?`<div style="font-size:12px;color:var(--text2);margin-top:5px;font-style:italic"><span style="font-weight:600;font-style:normal;">Notes: </span>${esc(j.notes).slice(0,80)}${j.notes.length>80?'…':''}</div>`:''}
     </div>
@@ -1919,8 +1961,8 @@ ${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc)
       ${j.scheduledDate?`<button class="btn-gcal" onclick="showCalDropdown(event,'${j.id}',this)" title="${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'Already in Google Calendar — click to see sessions':'Add session(s) to Google Calendar'}" style="border:none;${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'background:#22a06b;':''}">${calAddedAt({date:j.scheduledDate,time:j.scheduledTime||'',job:j})?'<span style="font-size:11px;margin-right:3px;">✓</span>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>`:''}
 
       ${j.status==='Completed'&&isPersonalSource(j.leadSource)?`<button class="btn-invoice" title="Billed on ${esc(j.leadSource)} — record the payment" onclick="event.stopPropagation();openJobModal({...state.jobs.find(x=>x.id==='${j.id}'),status:'Paid'})">✓ Mark paid</button>`:''}
-      ${(j.status==='Completed'||j.status==='Invoiced')&&!isPersonalSource(j.leadSource)?`<button class="btn-invoice" data-geninvoice="${j.id}" title="Generate Invoice" onclick="event.stopPropagation()">🧾 ${j.status==='Invoiced'?'Re-Invoice':'Invoice'}</button>`:''}
-      ${j.status==='Quote'&&j.clientId?`<button class="btn-invoice" title="Create a quote" onclick="event.stopPropagation();openQuoteModal('${j.clientId}','${j.id}')">📝 Quote</button>`:''}
+      ${(j.status==='Completed'||j.status==='Invoiced')&&!isPersonalSource(j.leadSource)?`<button class="btn-invoice" data-geninvoice="${j.id}" title="Generate Invoice" onclick="event.stopPropagation()">${ico('receipt')} ${j.status==='Invoiced'?'Re-Invoice':'Invoice'}</button>`:''}
+      ${j.status==='Quote'&&j.clientId?`<button class="btn-invoice" title="Create a quote" onclick="event.stopPropagation();openQuoteModal('${j.clientId}','${j.id}')">${ico('file')} Quote</button>`:''}
       ${(ctx!=='invoice'&&!['Invoiced','Paid'].includes(j.status))?`<button class="btn-wa" data-wajob="${j.id}" title="Copy WhatsApp message for staff" onclick="event.stopPropagation()">
         <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.656 1.438 5.168L2 22l4.978-1.306A9.952 9.952 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.952 7.952 0 0 1-4.049-1.108l-.29-.173-2.955.775.789-2.882-.19-.3A7.969 7.969 0 0 1 4 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
       </button>`:''}
@@ -2091,7 +2133,7 @@ function renderSettings() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         ${sources.map(s=>`<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);font-size:13px;font-weight:500;">${esc(s)}</span>`).join('')}
       </div>
-      <div style="margin-top:10px;font-size:12px;color:var(--text2);">💡 To add or rename providers, use the <strong>Platform Fees</strong> section on the Payments tab.</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text2);">${ico('info')} To add or rename providers, use the <strong>Platform Fees</strong> section on the Payments tab.</div>
     </div>
 
     <!-- Service Types -->
@@ -2150,15 +2192,15 @@ function renderSettings() {
       <p style="font-size:12.5px;color:var(--text2);margin:0 0 12px;">Your data is saved in this browser only. Download a backup regularly, and before clearing browser data or moving to another computer. You'll be reminded the first time you open the CRM each day.</p>
       <p style="font-size:12.5px;margin:0 0 6px;">Last backup: <strong>${lastBackupText()}</strong>${lsRead('vc_lastBackupWhere')?` · saved to your ${esc(lsRead('vc_lastBackupWhere'))}`:''}</p>
       <div style="font-size:12.5px;margin:0 0 12px;padding:8px 12px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span>📁 Backups save to: <strong>${lsRead('vc_backupFolderName')?`"${esc(lsRead('vc_backupFolderName'))}" folder`:'Downloads folder'}</strong></span>
+        <span>${ico('folder')} Backups save to: <strong>${lsRead('vc_backupFolderName')?`"${esc(lsRead('vc_backupFolderName'))}" folder`:'Downloads folder'}</strong></span>
         ${canPickFolder
           ?`<button type="button" class="btn btn-ghost btn-sm" onclick="chooseBackupFolder()">${lsRead('vc_backupFolderName')?'Change folder…':'Choose folder…'}</button>
             ${lsRead('vc_backupFolderName')?'<button type="button" class="btn btn-ghost btn-sm" onclick="forgetBackupFolder()">Use Downloads instead</button>':''}`
           :'<span style="color:var(--text3);">(open the CRM in Chrome or Edge to choose a folder)</span>'}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">💾 Save backup now</button>
-        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">⬆️ Restore from backup…
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportBackup()">${ico('save')} Save backup now</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">${ico('upload')} Restore from backup…
           <input type="file" accept="application/json,.json" style="display:none;" onchange="restoreBackupFile(this)">
         </label>
       </div>
@@ -2231,8 +2273,8 @@ function clientCardHtml(c) {
     <div class="clist-who">
       <div class="clist-name">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
       <div class="clist-contact">${contact||'<span class="clist-none">No contact details</span>'}</div>
-      ${c.address?`<div class="clist-contact clist-addr">📍 ${esc(c.address)}</div>`:''}
-      ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">📝 Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
+      ${c.address?`<div class="clist-contact clist-addr">${ico('pin')} ${esc(c.address)}</div>`:''}
+      ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">${ico('file')} Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
       <div class="clist-plan-top">${c.leadSource?srcBadgeHtml(c.leadSource,'font-size:10.5px'):''}${freq?`<span class="clist-freq">${esc(freq)}</span>`:''}</div>
@@ -2364,9 +2406,9 @@ function renderPayments() {
     </div>
     ${viewContent}
     <div style="margin-top:24px;">
-      <div class="section-head"><h2>⚙️ Platform Fee Settings</h2></div>
+      <div class="section-head"><h2>Platform Fee Settings</h2></div>
       <div class="fee-settings">
-        <div class="fee-settings-title">Default fees auto-fill when recording a payment. Click ✏️ to rename a platform or ✕ to remove it.</div>
+        <div class="fee-settings-title">Default fees auto-fill when recording a payment. Use the pencil to rename a platform or ✕ to remove it.</div>
         <div id="platform-fee-rows">
         ${getSources().map(src=>makePlatformRowHtml(src)).join('')}
         </div>
@@ -2620,7 +2662,7 @@ function renderPayContractors(monthKey) {
   const start=monthKey+'-01', end=monthKey+'-31';
   const ledger=contractorLedger(start,end);
   const tot=k=>ledger.reduce((s,c)=>s+c[k],0);
-  if(!ledger.length) return `<div class="empty"><div class="empty-icon">🔧</div><h3>Nothing owed to contractors this month</h3>
+  if(!ledger.length) return `<div class="empty"><div class="empty-icon">${ico('wrench')}</div><h3>Nothing owed to contractors this month</h3>
     <p>Add a contractor and a "To pay contractor" amount on a job. It shows here once the job is Completed.</p></div>`;
   const cards=ledger.map(c=>{
     const itemRows=c.items.map(it=>`<div class="outstanding-item">
@@ -2633,14 +2675,14 @@ function renderPayContractors(monthKey) {
       </div>`).join('');
     const payoutRows=c.payouts.map(p=>`<div class="outstanding-item">
         <div>
-          <div class="oi-name" style="font-size:13px;color:#22a06b;">💸 Paid ${fmtAUD(p.amount)}</div>
+          <div class="oi-name" style="font-size:13px;color:#22a06b;">${ico('cash')} Paid ${fmtAUD(p.amount)}</div>
           <div class="oi-detail">${fmtDate(p.date)}${p.note?' · '+esc(p.note):''}</div>
         </div>
         ${p.legacy?'<span></span>':`<button class="btn btn-ghost btn-sm" onclick="deleteContractorPayout('${p.id}')" title="Delete this payment">✕</button>`}
       </div>`).join('');
     const line=(label,val,color='',sign='')=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;${color?`color:${color};`:''}"><span>${label}</span><strong>${sign}${fmtAUD(val)}</strong></div>`;
     return `<div class="outstanding-card">
-      <div class="outstanding-header" style="flex-wrap:wrap;gap:8px;">🔧 ${esc(c.name)}
+      <div class="outstanding-header" style="flex-wrap:wrap;gap:8px;">${ico('wrench')} ${esc(c.name)}
         <span style="margin-left:auto;font-size:12.5px;font-weight:700;color:${c.carryOut>0.004?'var(--danger)':'#22a06b'}">${c.carryOut>0.004?fmtAUD(c.carryOut)+' to carry forward':c.carryOut<-0.004?fmtAUD(-c.carryOut)+' paid in advance':'✓ All paid'}</span>
       </div>
       <div style="padding:10px 18px;border-bottom:1px solid var(--border);">
@@ -2648,7 +2690,7 @@ function renderPayContractors(monthKey) {
         ${line('Owed for this month\'s jobs',c.owedThisMonth)}
         ${line('Paid this month',c.paidThisMonth,'#22a06b','− ')}
         <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;">${line('Carry to next month',c.carryOut,c.carryOut>0.004?'var(--danger)':'')}</div>
-        <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openContractorPayoutModal(decodeURIComponent('${encodeURIComponent(c.name)}'),${Math.max(0,c.carryOut)})">💸 Record payment to ${esc(c.name)}</button>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openContractorPayoutModal(decodeURIComponent('${encodeURIComponent(c.name)}'),${Math.max(0,c.carryOut)})">${ico('cash')} Record payment to ${esc(c.name)}</button>
       </div>
       ${itemRows}
       ${payoutRows}
@@ -2666,7 +2708,7 @@ function openContractorPayoutModal(name, suggested) {
   const names=contractorNameOptions();
   openModal(`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:420px;">
-      <div class="modal-header"><span class="modal-title">💸 Pay contractor</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <div class="modal-header"><span class="modal-title">Pay contractor</span><button class="modal-close" onclick="closeModal()">✕</button></div>
       <form id="payout-form" autocomplete="off">
         <div class="form-grid">
           <div class="form-group full"><label class="form-label">Contractor *</label>
@@ -2727,11 +2769,11 @@ function renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,
         <div class="stat-value" style="font-size:32px;">${fmtAUD(netProfit)}</div>
       </div>
     </div>
-    ${monthPays.length===0?`<div class="empty"><div class="empty-icon">💳</div><h3>No payments recorded for this month</h3><p>Click "+ Record Payment" to add one.</p></div>`:''}`;
+    ${monthPays.length===0?`<div class="empty"><div class="empty-icon">${ico('card')}</div><h3>No payments recorded for this month</h3><p>Click "+ Record Payment" to add one.</p></div>`:''}`;
 }
 
 function renderPayPerJob(monthPays) {
-  if(monthPays.length===0) return `<div class="empty"><div class="empty-icon">📄</div><h3>No records for this month</h3></div>`;
+  if(monthPays.length===0) return `<div class="empty"><div class="empty-icon">${ico('file')}</div><h3>No records for this month</h3></div>`;
   const rows=monthPays.sort((a,b)=>(a.jobDate||'').localeCompare(b.jobDate||'')).map(p=>{
     const net=(parseFloat(p.clientCharge)||0)-(parseFloat(p.platformFee)||0)-(paymentContractorDue(p));
     return `<tr>
@@ -2783,7 +2825,7 @@ function renderPayOutstanding() {
   const unpaidContractors=contLedger.flatMap(c=>c.items.filter(it=>it.remaining>0.004).map(it=>({...it,cname:c.name})));
 
   const clientSection=unpaidClients.length===0?
-    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding client payments 🎉</div>`:
+    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding client payments</div>`:
     unpaidClients.sort((a,b)=>(a.jobDate||'').localeCompare(b.jobDate||'')).map(p=>`
       <div class="outstanding-item">
         <div>
@@ -2795,7 +2837,7 @@ function renderPayOutstanding() {
       </div>`).join('');
 
   const contSection=contLedger.length===0?
-    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding contractor payments 🎉</div>`:
+    `<div style="padding:14px 18px;font-size:13px;color:var(--text2)">No outstanding contractor payments</div>`:
     contLedger.map(c=>`
       <div class="outstanding-item">
         <div>
@@ -2815,17 +2857,17 @@ function renderPayOutstanding() {
       <div class="stat-card highlight-amber"><div class="stat-label">You Owe Contractors</div><div class="stat-value">${fmtAUD(totContOwing)}</div><div class="stat-sub">${unpaidContractors.length} pending payment${unpaidContractors.length!==1?'s':''}</div></div>
     </div>
     <div class="outstanding-card">
-      <div class="outstanding-header">💸 Clients who haven't paid <span style="margin-left:auto;font-size:12px;color:var(--danger);font-weight:600">${fmtAUD(totClientOwing)} owing</span></div>
+      <div class="outstanding-header">${ico('cash')} Clients who haven't paid <span style="margin-left:auto;font-size:12px;color:var(--danger);font-weight:600">${fmtAUD(totClientOwing)} owing</span></div>
       ${clientSection}
     </div>
     <div class="outstanding-card">
-      <div class="outstanding-header">🔧 Contractors to pay <span style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600">${fmtAUD(totContOwing)} owing</span></div>
+      <div class="outstanding-header">${ico('wrench')} Contractors to pay <span style="margin-left:auto;font-size:12px;color:var(--accent);font-weight:600">${fmtAUD(totContOwing)} owing</span></div>
       ${contSection}
     </div>`;
 }
 
 function renderPayBySource(monthPays) {
-  if(monthPays.length===0) return `<div class="empty"><div class="empty-icon">📊</div><h3>No records for this month</h3></div>`;
+  if(monthPays.length===0) return `<div class="empty"><div class="empty-icon">${ico('chart')}</div><h3>No records for this month</h3></div>`;
   const srcData={};
   getSources().forEach(s=>srcData[s]={billed:0,received:0,fees:0,contractor:0,count:0});
   monthPays.forEach(p=>{
@@ -2894,33 +2936,33 @@ function renderAssets(){
     return diff>0&&diff<=14;
   }).length;
 
-  const CAT_EMOJI={All:'🗂️',Equipment:'⚙️',Vehicle:'🚗',Tools:'🔧',Technology:'💻',Supplies:'📦',Other:'📌'};
-  const STATUS_EMOJI={All:'🗂️',Active:'✅','Under Maintenance':'🔧',Retired:'📦'};
+  const CAT_EMOJI={All:ico('folder'),Equipment:ico('cog'),Vehicle:ico('car'),Tools:ico('wrench'),Technology:ico('laptop'),Supplies:ico('package'),Other:ico('pin')};
+  const STATUS_EMOJI={All:ico('folder'),Active:ico('check'),'Under Maintenance':ico('wrench'),Retired:ico('package')};
   const catChips=['All',...ASSET_CATEGORIES].map(c=>`<button class="chip${cf===c?' active':''}" data-asset-cat="${c}">${CAT_EMOJI[c]||''} ${c}</button>`).join('');
   const statusChips=['All',...ASSET_STATUSES].map(s=>`<button class="chip${sf===s?' active':''}" data-asset-status="${s}">${STATUS_EMOJI[s]||''} ${s}</button>`).join('');
 
   const cards=list.length?list.map(a=>{
     const catColor=ASSET_CAT_COLORS[a.category]||'var(--text2)';
-    const statusInfo={Active:{color:'var(--success)',bg:'var(--success-l)',label:'✅ Active'},'Under Maintenance':{color:'var(--accent)',bg:'var(--accent-l)',label:'🔧 Maintenance'},Retired:{color:'var(--text3)',bg:'var(--surface2)',label:'📦 Retired'}}[a.status]||{color:'var(--text2)',bg:'var(--surface2)',label:a.status};
+    const statusInfo={Active:{color:'var(--success)',bg:'var(--success-l)',label:ico('check')+' Active'},'Under Maintenance':{color:'var(--accent)',bg:'var(--accent-l)',label:ico('wrench')+' Maintenance'},Retired:{color:'var(--text3)',bg:'var(--surface2)',label:ico('package')+' Retired'}}[a.status]||{color:'var(--text2)',bg:'var(--surface2)',label:a.status};
     const isOverdue=a.nextServiceDate&&a.nextServiceDate<=todayStr&&a.status!=='Retired';
     const isSoon=!isOverdue&&a.nextServiceDate&&(()=>{const d=new Date(a.nextServiceDate);const n=new Date(todayStr);return (d-n)/86400000<=14&&(d-n)/86400000>0;})();
     const svcColor=isOverdue?'var(--danger)':isSoon?'var(--accent)':'var(--text2)';
-    const svcFlag=isOverdue?' ⚠️':isSoon?' 🔔':'';
+    const svcFlag=isOverdue?' '+ico('alert'):isSoon?' '+ico('bell'):'';
     return `<div class="exp-item" style="cursor:pointer;" data-asset-id="${a.id}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-            <span style="font-weight:600;font-size:14px;color:var(--text);">${CAT_EMOJI[a.category]||'📌'} ${a.name||'Unnamed Asset'}</span>
+            <span style="font-weight:600;font-size:14px;color:var(--text);">${CAT_EMOJI[a.category]||ico('pin')} ${a.name||'Unnamed Asset'}</span>
             <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:${catColor}22;color:${catColor};">${a.category||'Other'}</span>
             <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:${statusInfo.bg};color:${statusInfo.color};">${statusInfo.label}</span>
           </div>
           <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:12px;">
-            ${a.brand?`<span>🏷️ ${a.brand}${a.model?' — '+a.model:''}</span>`:''}
-            ${a.serialNumber?`<span>🔢 S/N: ${a.serialNumber}</span>`:''}
-            ${a.purchaseDate?`<span>📅 Purchased: ${a.purchaseDate}</span>`:''}
-            ${a.warrantyExpiry?`<span>🛡️ Warranty: ${a.warrantyExpiry}</span>`:''}
+            ${a.brand?`<span>${ico('tag')} ${a.brand}${a.model?' — '+a.model:''}</span>`:''}
+            ${a.serialNumber?`<span>${ico('hash')} S/N: ${a.serialNumber}</span>`:''}
+            ${a.purchaseDate?`<span>${ico('calendar')} Purchased: ${a.purchaseDate}</span>`:''}
+            ${a.warrantyExpiry?`<span>${ico('shield')} Warranty: ${a.warrantyExpiry}</span>`:''}
           </div>
-          ${a.nextServiceDate?`<div style="font-size:12px;margin-top:4px;color:${svcColor};font-weight:${isOverdue||isSoon?'600':'400'};">🔧 Next Service: ${a.nextServiceDate}${svcFlag}</div>`:''}
+          ${a.nextServiceDate?`<div style="font-size:12px;margin-top:4px;color:${svcColor};font-weight:${isOverdue||isSoon?'600':'400'};">${ico('wrench')} Next Service: ${a.nextServiceDate}${svcFlag}</div>`:''}
           ${a.notes?`<div style="font-size:12px;color:var(--text2);margin-top:3px;white-space:pre-line;">${a.notes}</div>`:''}
         </div>
         <div style="text-align:right;flex-shrink:0;">
@@ -2938,28 +2980,28 @@ function renderAssets(){
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:12px 0;">
     <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="width:32px;height:32px;border-radius:8px;background:var(--primary-l,#e8f0fe);display:flex;align-items:center;justify-content:center;font-size:16px;">⚙️</div>
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--primary-l,#e8f0fe);display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('cog')}</div>
         <div class="stat-label" style="margin-bottom:0;">Active Assets</div>
       </div>
       <div class="stat-value" style="color:var(--primary);">${totalAssets}</div>
     </div>
     <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="width:32px;height:32px;border-radius:8px;background:var(--success-l);display:flex;align-items:center;justify-content:center;font-size:16px;">💰</div>
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--success-l);display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('coins')}</div>
         <div class="stat-label" style="margin-bottom:0;">Total Cost</div>
       </div>
       <div class="stat-value" style="color:var(--success);">$${totalCost.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0})}</div>
     </div>
     <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="width:32px;height:32px;border-radius:8px;background:${needService?'#fde8e8':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">⚠️</div>
+        <div style="width:32px;height:32px;border-radius:8px;background:${needService?'#fde8e8':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('alert')}</div>
         <div class="stat-label" style="margin-bottom:0;">Service Overdue</div>
       </div>
       <div class="stat-value" style="color:${needService?'var(--danger)':'var(--text2)'};">${needService}</div>
     </div>
     <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="width:32px;height:32px;border-radius:8px;background:${dueSoon?'var(--accent-l)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">🔔</div>
+        <div style="width:32px;height:32px;border-radius:8px;background:${dueSoon?'var(--accent-l)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('bell')}</div>
         <div class="stat-label" style="margin-bottom:0;">Due in 14 Days</div>
       </div>
       <div class="stat-value" style="color:${dueSoon?'var(--accent)':'var(--text2)'};">${dueSoon}</div>
@@ -3155,7 +3197,7 @@ function openExpenseModal(existing=null) {
   const hasReceipt=!!(e.receiptId||e.receiptUrl);
   const receiptSrc=e.receiptId?`/_blob/${esc(e.receiptId)}`:e.receiptUrl?esc(e.receiptUrl):'';
   const receiptThumb=receiptSrc?`<img src="${receiptSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${receiptSrc}')">
-    <button type="button" onclick="openReceiptOverlay('${receiptSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">🔍 View full receipt</button>`:
+    <button type="button" onclick="openReceiptOverlay('${receiptSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`:
     '';
   const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal">
@@ -3193,7 +3235,7 @@ function openExpenseModal(existing=null) {
             <label class="form-label">Receipt</label>
             <div id="receipt-preview">${receiptThumb}</div>
             <label class="receipt-label btn-secondary" style="display:inline-block;margin-top:6px;cursor:pointer;padding:6px 14px;border-radius:6px;font-size:12.5px;">
-              📎 ${hasReceipt?'Replace Receipt':'Attach Receipt'}
+              ${ico('clip')} ${hasReceipt?'Replace Receipt':'Attach Receipt'}
               <input type="file" id="receipt-file-input" accept="image/*" style="display:none;">
             </label>
             <span id="receipt-upload-status" style="font-size:12px;color:var(--text2);margin-left:8px;"></span>
@@ -3265,7 +3307,7 @@ function openExpenseModal(existing=null) {
         document.querySelector('[name=receiptId]').value='';
         document.querySelector('[name=receiptUrl]').value=blobSrc;
         if(preview) preview.innerHTML=`<img src="${blobSrc}" style="max-width:100%;max-height:160px;border-radius:8px;margin-top:8px;display:block;cursor:zoom-in;" title="Click to view full size" onclick="openReceiptOverlay('${blobSrc}')">
-          <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">🔍 View full receipt</button>`;
+          <button type="button" onclick="openReceiptOverlay('${blobSrc}')" style="margin-top:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--primary);cursor:pointer;">${ico('search')} View full receipt</button>`;
         if(statusEl) statusEl.textContent='Attached ✓ — click Save to keep it';
       } catch(err) {
         if(statusEl) statusEl.textContent='Could not attach: '+err.message;
@@ -3501,7 +3543,7 @@ function openJobModal(existing=null) {
             <label class="form-label">Client *</label>
             <select class="form-input" name="clientId" required>
               <option value="">Select client…</option>
-              <option value="__new__">➕ New client…</option>
+              <option value="__new__">+ New client…</option>
               ${clientOptions}
             </select>
           </div>
@@ -3577,13 +3619,13 @@ function openJobModal(existing=null) {
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
               <input type="checkbox" name="serviceFinished" ${j.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:#22a06b;">
-              ✅ Service / Package Finished
+              Service / Package Finished
             </label>
           </div>
         </div>
         <!-- PAYMENT DETAILS – shown when Status = Paid (historical job entry) -->
         <div id="hist-pay-section" style="display:none;border:1.5px dashed var(--primary);border-radius:10px;padding:14px 16px;margin:12px 0 4px;background:var(--primary-l,color-mix(in srgb,var(--primary) 8%,transparent));">
-          <div style="font-weight:600;font-size:13px;color:var(--primary);margin-bottom:12px;">💰 Payment Details <span style="font-weight:400;color:var(--text3);font-size:12px;">— auto-filled · edit if needed</span></div>
+          <div style="font-weight:600;font-size:13px;color:var(--primary);margin-bottom:12px;">Payment Details <span style="font-weight:400;color:var(--text3);font-size:12px;">— auto-filled · edit if needed</span></div>
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">Client Charge ($)</label>
@@ -3606,7 +3648,7 @@ function openJobModal(existing=null) {
         <div class="form-actions">
           ${j.id?`<button type="button" class="btn btn-danger btn-sm" data-deljob="${j.id}">Delete</button>`:'<span></span>'}
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            ${j.scheduledDate?`<a id="gcal-link" href="${buildGCalUrl(j)}" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:12px;text-decoration:none;" title="Add to Google Calendar">📅 Google Calendar</a>`:''}
+            ${j.scheduledDate?`<a id="gcal-link" href="${buildGCalUrl(j)}" target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:12px;text-decoration:none;" title="Add to Google Calendar">${ico('calendar')} Google Calendar</a>`:''}
             <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
             <button type="submit" class="btn btn-primary">${j.id?'Save Changes':'Add Job'}</button>
           </div>
@@ -3644,7 +3686,7 @@ function openJobModal(existing=null) {
         const a=document.createElement('a');
         a.id='gcal-link'; a.href=url; a.target='_blank'; a.rel='noopener';
         a.className='btn btn-ghost'; a.style.cssText='font-size:12px;text-decoration:none;';
-        a.title='Add to Google Calendar'; a.textContent='📅 Google Calendar';
+        a.title='Add to Google Calendar'; a.innerHTML=ico('calendar')+' Google Calendar';
         actions.insertBefore(a,actions.firstChild);
       }
     }
@@ -3858,15 +3900,15 @@ async function openImportClientModal() {
   const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:520px;">
       <div class="modal-header">
-        <span class="modal-title">✨ Import Client with AI</span>
+        <span class="modal-title">Import Client with AI</span>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div style="padding:0 20px 20px;">
         <!-- Tabs -->
         <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;">
-          <button id="ai-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">📷 Screenshots</button>
-          <button id="ai-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">📋 Paste Text</button>
-          <button id="ai-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">📄 File Import</button>
+          <button id="ai-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
+          <button id="ai-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
+          <button id="ai-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
         </div>
 
         <!-- Screenshot panel (multiple images) -->
@@ -3927,8 +3969,8 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
           <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn btn-ghost" id="ai-reset-btn" style="display:none;">↩ Reset</button>
-            <button class="btn btn-ghost btn-sm" id="ai-edit-btn" style="display:none;">✏️ Edit Client First</button>
-            <button class="btn btn-primary" id="ai-analyse-btn" disabled>🔍 Analyse with AI</button>
+            <button class="btn btn-ghost btn-sm" id="ai-edit-btn" style="display:none;">Edit Client First</button>
+            <button class="btn btn-primary" id="ai-analyse-btn" disabled>Analyse with AI</button>
           </div>
         </div>
       </div>
@@ -4026,7 +4068,7 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
   async function parseUploadedFile(file) {
     parsedFileText=null; parsedFileName='';
     fileInfoEl.style.display='none';
-    statusEl.textContent='⏳ Reading file…';
+    statusEl.textContent='Reading file…';
     try {
       const ext=file.name.split('.').pop().toLowerCase();
       let text='';
@@ -4052,7 +4094,7 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
       parsedFileText=text.trim();
       parsedFileName=file.name;
       fileInfoEl.style.display='flex';
-      fileInfoEl.innerHTML=`<span style="font-size:18px;">📄</span><div style="flex:1;min-width:0;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(file.name)}</div><div style="font-size:11.5px;color:var(--text2);">${(text.length/1000).toFixed(1)} KB of text extracted — ready to analyse</div></div><button onclick="clearFileImport()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 4px;" title="Remove">✕</button>`;
+      fileInfoEl.innerHTML=`<span style="font-size:18px;">${ico('file')}</span><div style="flex:1;min-width:0;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(file.name)}</div><div style="font-size:11.5px;color:var(--text2);">${(text.length/1000).toFixed(1)} KB of text extracted — ready to analyse</div></div><button onclick="clearFileImport()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 4px;" title="Remove">✕</button>`;
       docDropZone.style.borderColor='var(--primary)';
       docDropZone.style.background='var(--primary-l,color-mix(in srgb,var(--primary) 6%,transparent))';
       statusEl.textContent='File parsed — click "Analyse with AI" to extract client & job details.';
@@ -4149,13 +4191,13 @@ Notes: Has a dog, prefers eco products" style="resize:vertical;font-size:13px;">
     gcalBtn.target='_blank'; gcalBtn.rel='noopener';
     gcalBtn.className='btn btn-ghost btn-sm';
     gcalBtn.style.textDecoration='none';
-    gcalBtn.textContent='📅 Add to Google Calendar';
+    gcalBtn.innerHTML=ico('calendar')+' Add to Google Calendar';
     calBtns.appendChild(gcalBtn);
 
     // .ics download button
     const icsBtn=document.createElement('button');
     icsBtn.className='btn btn-ghost btn-sm';
-    icsBtn.textContent='⬇️ Download .ics';
+    icsBtn.innerHTML=ico('download')+' Download .ics';
     icsBtn.addEventListener('click',async()=>{
       const icsContent=makeIcs(appt,name,address);
       const blob=new Blob([icsContent],{type:'text/calendar;charset=utf-8'});
@@ -4260,7 +4302,7 @@ Rules:
     statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ Extracted!</span> Review above, then save.`;
     resetBtn.style.display='';
     editBtn.style.display='';
-    editBtn.textContent='✏️ Edit Client First';
+    editBtn.textContent='Edit Client First';
     editBtn.onclick=()=>{
       closeModal();
       openClientModal({name:client.name||'',phone:client.phone||'',email:client.email||'',
@@ -4268,13 +4310,13 @@ Rules:
     };
 
     const jobCount=jobs.length;
-    analyseBtn.textContent=`✅ Save Client${jobCount>0?' + '+jobCount+' Job'+(jobCount!==1?'s':''):''}`;
+    analyseBtn.textContent=`Save Client${jobCount>0?' + '+jobCount+' Job'+(jobCount!==1?'s':''):''}`;
     analyseBtn.disabled=false;
     analyseBtn.onclick=null;
     analyseBtn.addEventListener('click',async function saveFileImport(){
       analyseBtn.removeEventListener('click',saveFileImport);
       analyseBtn.disabled=true;
-      analyseBtn.textContent='💾 Saving…';
+      analyseBtn.textContent='Saving…';
       const src=document.getElementById('ai-src-select')?.value||getSources()[0]||'Private';
       const clientData={
         id:uid(), name:client.name||parsedFileName.replace(/\.[^.]+$/,'')||'Imported Client',
@@ -4290,7 +4332,7 @@ Rules:
         state.clients.unshift(clientData);
       } catch(e) {
         toast('⚠️ Error saving client — try again'); analyseBtn.disabled=false;
-        analyseBtn.textContent=`✅ Save Client${jobCount>0?' + '+jobCount+' Job'+(jobCount!==1?'s':''):''}`;
+        analyseBtn.textContent=`Save Client${jobCount>0?' + '+jobCount+' Job'+(jobCount!==1?'s':''):''}`;
         analyseBtn.addEventListener('click',saveFileImport); return;
       }
 
@@ -4422,13 +4464,13 @@ Rules:
           return p; })()});
     };
 
-    analyseBtn.textContent='✅ Save Client & Add Job';
+    analyseBtn.textContent='Save Client & Add Job';
     analyseBtn.disabled=false;
     analyseBtn.onclick=null;
     analyseBtn.addEventListener('click',async function saveAndJob(){
       analyseBtn.removeEventListener('click',saveAndJob);
       analyseBtn.disabled=true;
-      analyseBtn.textContent='💾 Saving…';
+      analyseBtn.textContent='Saving…';
       const src=document.getElementById('ai-src-select')?.value||getSources()[0]||'Private';
       const clientData={
         id:uid(), name:extracted.name||'Imported Client',
@@ -4444,7 +4486,7 @@ Rules:
         state.clients.unshift(clientData);
       } catch(e) {
         toast('⚠️ Error saving client — try again');
-        analyseBtn.disabled=false; analyseBtn.textContent='✅ Save Client & Add Job';
+        analyseBtn.disabled=false; analyseBtn.textContent='Save Client & Add Job';
         analyseBtn.addEventListener('click',saveAndJob); return;
       }
       toast(`Client "${clientData.name}" saved ✓`);
@@ -4476,24 +4518,24 @@ Rules:
         <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
           <div style="font-weight:700;font-size:13.5px;color:var(--text);margin-bottom:4px;">${esc(c.name||'Unknown')}</div>
           <div style="font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:8px;">
-            ${c.phone?`<span>📞 ${esc(c.phone)}</span>`:''}
-            ${c.address?`<span>📍 ${esc(c.address)}</span>`:''}
-            ${c.appointment?.date?`<span>📅 ${c.appointment.date}${c.appointment.time?' '+fmtTime(c.appointment.time):''}</span>`:''}
-            ${c.rate?`<span>💵 $${c.rate}/hr</span>`:''}
-            ${(c.serviceTypes||[]).length?`<span>🧹 ${c.serviceTypes.join(', ')}</span>`:''}
+            ${c.phone?`<span>${ico('phone')} ${esc(c.phone)}</span>`:''}
+            ${c.address?`<span>${ico('pin')} ${esc(c.address)}</span>`:''}
+            ${c.appointment?.date?`<span>${ico('calendar')} ${c.appointment.date}${c.appointment.time?' '+fmtTime(c.appointment.time):''}</span>`:''}
+            ${c.rate?`<span>${ico('cash')} $${c.rate}/hr</span>`:''}
+            ${(c.serviceTypes||[]).length?`<span>${ico('list')} ${c.serviceTypes.join(', ')}</span>`:''}
           </div>
         </div>`).join('');
     extractedEl.style.display='block';
     statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ ${clients.length} clients found!</span> Review above, then save all.`;
     resetBtn.style.display='';
     editBtn.style.display='none';
-    analyseBtn.textContent=`✅ Save All ${clients.length} Clients`;
+    analyseBtn.textContent=`Save All ${clients.length} Clients`;
     analyseBtn.disabled=false;
     analyseBtn.onclick=null;
     analyseBtn.addEventListener('click',async function saveAll(){
       analyseBtn.removeEventListener('click',saveAll);
       analyseBtn.disabled=true;
-      analyseBtn.textContent='💾 Saving…';
+      analyseBtn.textContent='Saving…';
       const src=document.getElementById('ai-src-select')?.value||getSources()[0]||'Private';
       let saved=0, failed=0;
       const queue=[];
@@ -4556,7 +4598,7 @@ Rules:
     statusEl.textContent='';
     resetBtn.style.display='none';
     editBtn.style.display='none';
-    analyseBtn.textContent='🔍 Analyse with AI';
+    analyseBtn.textContent='Analyse with AI';
     analyseBtn.onclick=null;
     checkReady();
   });
@@ -4567,7 +4609,7 @@ Rules:
     if(activeTab==='txt'&&!document.getElementById('ai-paste-input')?.value?.trim()) return;
     if(activeTab==='file'&&!parsedFileText) return;
     analyseBtn.disabled=true;
-    analyseBtn.textContent='⏳ Analysing…';
+    analyseBtn.textContent='Analysing…';
     const imgMsg=activeTab==='img'&&imageBlobs.length>1?` (${imageBlobs.length} images)`:'';
     const fileMsg=activeTab==='file'?` "${parsedFileName}"`:'';
     statusEl.textContent=`Sending to AI${imgMsg||fileMsg}… usually 5–20 seconds.`;
@@ -4583,12 +4625,12 @@ Rules:
         return;
       }
       const sample=getAiSampler();
-      if(!sample){ statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, add a key under Maintenance → AI Import, or add the client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI'; return; }
+      if(!sample){ statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, add a key under Maintenance → AI Import, or add the client manually.'; analyseBtn.disabled=false; analyseBtn.textContent='Analyse with AI'; return; }
       let result;
       if(activeTab==='img') {
         const lim=await sample.limits();
         if(!lim||!lim.images){
-          analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI';
+          analyseBtn.disabled=false; analyseBtn.textContent='Analyse with AI';
           statusEl.innerHTML='⚠️ Screenshot analysis isn\'t supported in this view. Please switch to <strong>Paste Text</strong> or <strong>File Import</strong>.';
           switchTab('txt'); return;
         }
@@ -4613,7 +4655,7 @@ Rules:
       }
     } catch(err) {
       statusEl.textContent='⚠️ '+((err&&err.message)||'AI analysis failed — try again or add manually.');
-      analyseBtn.disabled=false; analyseBtn.textContent='🔍 Retry Analyse';
+      analyseBtn.disabled=false; analyseBtn.textContent='Retry Analyse';
     }
   });
 }
@@ -4623,7 +4665,7 @@ async function openImportJobsModal() {
   const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:560px;">
       <div class="modal-header">
-        <span class="modal-title">✨ AI Import — Past Jobs</span>
+        <span class="modal-title">AI Import — Past Jobs</span>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div style="padding:0 20px 20px;">
@@ -4639,9 +4681,9 @@ async function openImportJobsModal() {
 
         <!-- Tabs -->
         <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px;">
-          <button id="ji-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">📷 Screenshots</button>
-          <button id="ji-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">📋 Paste Text</button>
-          <button id="ji-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">📄 File Import</button>
+          <button id="ji-tab-img" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid var(--primary);margin-bottom:-2px;color:var(--primary);">${ico('camera')} Screenshots</button>
+          <button id="ji-tab-txt" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('copy')} Paste Text</button>
+          <button id="ji-tab-file" style="flex:1;padding:9px 0;font-size:13px;font-weight:600;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:var(--text2);">${ico('file')} File Import</button>
         </div>
 
         <!-- Screenshot panel -->
@@ -4687,7 +4729,7 @@ async function openImportJobsModal() {
           <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn btn-ghost" id="ji-reset-btn" style="display:none;">↩ Reset</button>
-            <button class="btn btn-primary" id="ji-analyse-btn" disabled>🔍 Analyse with AI</button>
+            <button class="btn btn-primary" id="ji-analyse-btn" disabled>Analyse with AI</button>
           </div>
         </div>
       </div>
@@ -4794,7 +4836,7 @@ async function openImportJobsModal() {
   const fileInput=document.getElementById('ji-file-input');
   async function handleFile(file) {
     parsedFileText=''; parsedFileName=file.name;
-    fileInfoEl.innerHTML=`⏳ Reading <strong>${esc(file.name)}</strong>…`; fileInfoEl.style.display='flex';
+    fileInfoEl.innerHTML=`Reading <strong>${esc(file.name)}</strong>…`; fileInfoEl.style.display='flex';
     try {
       const ext=file.name.split('.').pop().toLowerCase();
       if(ext==='xlsx'||ext==='xls') {
@@ -4907,7 +4949,7 @@ Rules:
     if(!selectedClient) return;
     if(extractedJobs) return; // already extracted — save handler takes over
     analyseBtn.disabled=true;
-    analyseBtn.textContent='⏳ Analysing…';
+    analyseBtn.textContent='Analysing…';
     statusEl.textContent='Sending to AI… usually 5–20 seconds.';
     extractedEl.style.display='none';
     try {
@@ -4916,13 +4958,13 @@ Rules:
       // ChatGPT answer pasted in? Read it directly — no API key needed.
       const pastedJobs=activeTab==='txt'?pastedJobsFrom(document.getElementById('ji-paste-input').value):null;
       const sample=pastedJobs?null:getAiSampler();
-      if(!pastedJobs&&!sample){statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, or add a key under Maintenance → AI Import.';analyseBtn.disabled=false;analyseBtn.textContent='🔍 Analyse with AI';return;}
+      if(!pastedJobs&&!sample){statusEl.innerHTML='⚠️ No AI key set. Use the <strong>Paste Text</strong> tab with the free ChatGPT prompt, or add a key under Maintenance → AI Import.';analyseBtn.disabled=false;analyseBtn.textContent='Analyse with AI';return;}
       if(pastedJobs) {
         result={text:JSON.stringify({jobs:pastedJobs})};
       } else if(activeTab==='img') {
         const lim=await sample.limits();
         if(!lim||!lim.images){
-          analyseBtn.disabled=false; analyseBtn.textContent='🔍 Analyse with AI';
+          analyseBtn.disabled=false; analyseBtn.textContent='Analyse with AI';
           statusEl.innerHTML='⚠️ Screenshot analysis isn\'t supported in this view. Please switch to <strong>Paste Text</strong> or <strong>File Import</strong>.';
           jiSetTab('txt'); return;
         }
@@ -4941,16 +4983,16 @@ Rules:
       extractedEl.style.display='block';
       if(!jobs.length) {
         statusEl.innerHTML='<span style="color:var(--accent);font-weight:600;">⚠️ No jobs found.</span> Try pasting more detailed text.';
-        analyseBtn.textContent='🔍 Retry Analyse'; analyseBtn.disabled=false; extractedJobs=null;
+        analyseBtn.textContent='Retry Analyse'; analyseBtn.disabled=false; extractedJobs=null;
       } else {
         statusEl.innerHTML=`<span style="color:#22a06b;font-weight:600;">✓ Done!</span> Review the ${jobs.length} job${jobs.length!==1?'s':''} above, then save.`;
-        analyseBtn.textContent=`✅ Save ${jobs.length} Job${jobs.length!==1?'s':''} for ${selectedClient.name}`;
+        analyseBtn.textContent=`Save ${jobs.length} Job${jobs.length!==1?'s':''} for ${selectedClient.name}`;
         analyseBtn.disabled=false;
         resetBtn.style.display='';
         analyseBtn.onclick=null;
         analyseBtn.addEventListener('click',async function saveJobs(){
           analyseBtn.removeEventListener('click',saveJobs);
-          analyseBtn.disabled=true; analyseBtn.textContent='💾 Saving…';
+          analyseBtn.disabled=true; analyseBtn.textContent='Saving…';
           let saved=0,failed=0;
           for(const j of extractedJobs) {
             try {
@@ -4980,7 +5022,7 @@ Rules:
       }
     } catch(err) {
       statusEl.textContent='⚠️ '+((err&&err.message)||'AI analysis failed — try again.');
-      analyseBtn.disabled=false; analyseBtn.textContent='🔍 Retry Analyse';
+      analyseBtn.disabled=false; analyseBtn.textContent='Retry Analyse';
       extractedJobs=null;
     }
   });
@@ -4995,7 +5037,7 @@ Rules:
     const pa=document.getElementById('ji-paste-input'); if(pa) pa.value='';
     extractedEl.style.display='none'; statusEl.textContent='';
     resetBtn.style.display='none';
-    analyseBtn.textContent='🔍 Analyse with AI'; analyseBtn.onclick=null;
+    analyseBtn.textContent='Analyse with AI'; analyseBtn.onclick=null;
     checkReady();
   });
 }
@@ -5166,10 +5208,10 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
   let leftBtns='';
   if(isArchived) {
     leftBtns=`<button type="button" class="btn btn-success btn-sm" id="btn-restore-client">↩ Restore</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-client">📋 Copy as New</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-client">${ico('copy')} Copy as New</button>
       <button type="button" class="btn btn-danger btn-sm" id="btn-del-client">Delete</button>`;
   } else if(isEdit) {
-    leftBtns=`<button type="button" class="btn btn-ghost btn-sm" id="btn-archive-client" style="color:var(--accent);">📦 Archive</button>
+    leftBtns=`<button type="button" class="btn btn-ghost btn-sm" id="btn-archive-client" style="color:var(--accent);">${ico('archive')} Archive</button>
       <button type="button" class="btn btn-danger btn-sm" id="btn-del-client">Delete</button>`;
   }
 
@@ -5179,8 +5221,8 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
         <span class="modal-title">${modalTitle}</span>
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
-      ${isArchived?`<div style="background:var(--accent-l);color:var(--accent);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">📦 This client is archived — restore them to add new jobs.</div>`:''}
-      ${copyMode?`<div style="background:var(--primary-l);color:var(--primary);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">📋 Copied from previous record — a new client entry will be created.</div>`:''}
+      ${isArchived?`<div style="background:var(--accent-l);color:var(--accent);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">${ico('archive')} This client is archived — restore them to add new jobs.</div>`:''}
+      ${copyMode?`<div style="background:var(--primary-l);color:var(--primary);border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:0 20px 4px;">${ico('copy')} Copied from previous record — a new client entry will be created.</div>`:''}
       <form id="client-form" autocomplete="off">
         <div class="form-grid">
           <div class="form-group full">
@@ -5247,12 +5289,12 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           <div class="form-group full" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--text1);">
               <input type="checkbox" name="serviceFinished" id="client-sf-chk" ${c.serviceFinished?'checked':''} style="width:16px;height:16px;accent-color:#22a06b;">
-              ✅ Service / Package Finished
+              Service / Package Finished
             </label>
           </div>
         </div>
         <div id="del-confirm-row" style="display:none;background:var(--danger-l);border-radius:8px;padding:10px 14px;margin:0 0 8px;font-size:13px;color:var(--danger);">
-          ⚠️ <strong>Delete permanently?</strong> All history stays on jobs — only the client record is removed.
+          ${ico('alert')} <strong>Delete permanently?</strong> All history stays on jobs — only the client record is removed.
           <div style="margin-top:8px;display:flex;gap:8px;">
             <button type="button" class="btn btn-danger btn-sm" id="btn-del-confirm">Yes, Delete</button>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-del-cancel">Cancel</button>
@@ -6286,7 +6328,7 @@ Rules:
 function chatGptHelpBox(kind) {
   return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:12.5px;color:var(--text2);line-height:1.5;">
     <strong style="color:var(--text);">No API key? Use your own ChatGPT (free):</strong><br>
-    1. <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 10px;font-size:12px;" onclick="copyChatGptPrompt('${kind}',this)">📋 Copy ChatGPT prompt</button>
+    1. <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 10px;font-size:12px;" onclick="copyChatGptPrompt('${kind}',this)">${ico('copy')} Copy ChatGPT prompt</button>
     &nbsp;2. In ChatGPT, paste it and attach your screenshots/PDFs.
     &nbsp;3. Copy ChatGPT's answer, paste it below and click <strong>Analyse</strong> — it's read straight in, no key needed.
   </div>`;
@@ -6605,14 +6647,14 @@ async function maybeShowBackupReminder() {
   const folder=lsRead('vc_backupFolderName');
   openModal(`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:420px;">
-      <div class="modal-header"><span class="modal-title">💾 Daily backup</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+      <div class="modal-header"><span class="modal-title">Daily backup</span><button class="modal-close" onclick="closeModal()">✕</button></div>
       <div style="padding:4px 20px 20px;">
         <p style="font-size:13.5px;color:var(--text2);margin:0 0 6px;">Your CRM data is stored only in this browser. Save today's backup so nothing is lost if the browser or computer has a problem.</p>
         <p style="font-size:12.5px;color:var(--text3);margin:0 0 6px;">Last backup: <strong style="color:${at?'var(--text2)':'var(--danger)'};">${lastBackupText()}</strong></p>
         <p style="font-size:12.5px;color:var(--text3);margin:0 0 16px;">Saves to: <strong>${folder?`your "${esc(folder)}" folder`:'your Downloads folder'}</strong>${!folder&&canPickFolder?' — choose a folder in Maintenance → Backup & Restore':''}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost" onclick="closeModal()">Remind me tomorrow</button>
-          <button type="button" class="btn btn-primary" onclick="closeModal();exportBackup();">💾 Save backup now</button>
+          <button type="button" class="btn btn-primary" onclick="closeModal();exportBackup();">${ico('save')} Save backup now</button>
         </div>
       </div>
     </div></div>`);
