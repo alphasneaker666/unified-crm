@@ -682,6 +682,12 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
   .bottom-nav-item.active{color:var(--navy);}
   .bottom-nav-item.active svg{color:var(--primary);}
   .modal-overlay.center .modal{border-radius:22px 22px 0 0;padding:22px 18px max(22px,env(safe-area-inset-bottom,0px));}
+  /* Thumb-sized taps: every button at least 44px tall, icon-only ones 44px wide too */
+  button:not(.bottom-nav-item):not(.cal-day),select,.btn,.chip,.exp-filter-chip,.pay-tab{min-height:44px;}
+  .btn-icon,.modal-close,.cal-nav-btn,.btn-gcal,.btn-wa,.chip,.exp-filter-chip,button[aria-label]:not(.bottom-nav-item):not(.cal-day),button[title]:not(.bottom-nav-item):not(.cal-day){min-width:44px;}
+  button,a,[role=button],select{touch-action:manipulation;}
+  /* 16px text in fields: iPhone zooms the page in on any smaller field */
+  input,select,textarea,.form-input{font-size:16px !important;} /* !important: some fields set a smaller size inline */
 }
 </style>
 
@@ -2320,9 +2326,9 @@ function renderPayments() {
 
   return `
     <div class="pay-month-nav">
-      <button class="btn btn-ghost btn-sm" data-paymonth="-1">‹</button>
+      <button class="btn btn-ghost btn-sm" data-paymonth="-1" aria-label="Previous month">‹</button>
       <div class="pay-month-label">${fmtMonth(y,m)}</div>
-      <button class="btn btn-ghost btn-sm" data-paymonth="1">›</button>
+      <button class="btn btn-ghost btn-sm" data-paymonth="1" aria-label="Next month">›</button>
     </div>
     <div class="pay-tabs">
       ${viewTabs.map(v=>`<button class="pay-tab${state.payView===v?' active':''}" data-payview="${v}">${viewLabels[v]}</button>`).join('')}
