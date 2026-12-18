@@ -213,7 +213,10 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 .cal-day.selected.today .cal-daynum{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent);}
 .cal-daynum{font-size:14px;font-weight:600;margin-bottom:5px;color:var(--text);line-height:1;}
 .cal-jobs{display:flex;flex-direction:column;gap:2px;margin-top:2px;}
-.cal-job-pill{font-size:11px;font-weight:600;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;color:#fff;max-width:100%;}
+.cal-job-pill{font-size:12px;font-weight:600;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;color:#fff;background:var(--pill);max-width:100%;}
+.cal-job-pill.is-done{background:color-mix(in srgb,var(--pill) 12%,var(--surface));color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pill) 45%,var(--surface));}
+.cal-day:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+.day-panel-header .btn{flex:none;}
 .cal-more{font-size:11px;color:var(--text2);font-weight:600;padding:1px 2px;}
 
 /* Day panel */
@@ -388,7 +391,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .cal-day{min-height:64px;padding:6px 3px 4px;}
   .cal-wd{padding:8px 0 6px;font-size:12px;}
   .cal-job-pill{font-size:0;height:6px;padding:0;border-radius:3px;}
-  .cal-more{font-size:9.5px;padding:0;white-space:nowrap;}
+  .cal-more{font-size:11px;padding:0;white-space:nowrap;}
   .btn-icon{display:inline-flex;align-items:center;justify-content:center;} /* 44px boxes: keep the icon centred */
   /* Platform fee row: name and remove on line 1, fee type and amount on line 2 */
   .platform-fee-row .pf-name{flex:1 1 calc(100% - 64px);}
@@ -903,7 +906,7 @@ const DEFAULT_TAGS = ['Recommitted','2nd Engagement','Returned Client','VIP','Re
 const SVC_CLASS = {'Domestic Cleaning':'svc-cleaning','Lawn Mowing & Maintenance':'svc-lawn','Gardening':'svc-garden','Other':'svc-other'};
 const SRC_CLASS = {'Care Vicinity':'src-vicinity','Mable':'src-mable','ACNA':'src-acna','Private':'src-private'};
 const ST_CLASS  = {Enquiry:'st-enquiry',Quote:'st-quote','To Do':'st-confirmed',Completed:'st-completed',Invoiced:'st-invoiced',Paid:'st-paid'};
-const SVC_DOT_COLOR = {'Domestic Cleaning':'#0a6fc2','Lawn Mowing & Maintenance':'#3f8f24','Gardening':'#2e7d4f','Other':'#6d4fc2'};
+const SVC_DOT_COLOR = {'Domestic Cleaning':'#0a6fc2','Lawn Mowing & Maintenance':'#357320','Gardening':'#2e7d4f','Other':'#6d4fc2'};
 const SRC_COLOR = {'Care Vicinity':'var(--src-vicinity)','Mable':'var(--src-mable)','ACNA':'var(--src-acna)','Private':'var(--src-private)'};
 
 /* ─── State ─── */
@@ -965,6 +968,7 @@ function fmtDate(d) {
 function dayLabel(d) { return d===today()?"Today":d===addDays(today(),1)?"Tomorrow":fmtDate(d); }
 // Line icons (Lucide, MIT) used in place of emoji, so icons match the nav and look the same on every phone
 const ICONS={
+  plus:'<path d="M12 5v14M5 12h14"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
@@ -2430,7 +2434,8 @@ function renderCalendar() {
   const today2=today();
   const first=new Date(y,m,1); const dow=(first.getDay()+6)%7;
   const cells=[];
-  for(let i=0;i<42;i++){
+  const weeks=Math.ceil((dow+new Date(y,m+1,0).getDate())/7); // 4–6 rows, no spare row of next month
+  for(let i=0;i<weeks*7;i++){
     const d=new Date(y,m,1-dow+i);
     const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;cells.push({date:d,iso,inMonth:d.getMonth()===m});
   }
@@ -2457,23 +2462,26 @@ function renderCalendar() {
       // Time and first name tell visits apart; the colour still shows the service
       const who=(j.clientName||'').trim().split(/\s+/)[0];
       const label=[fmtTime(j.scheduledTime).replace(':00',''),who].filter(Boolean).join(' ')||SVC_SHORT[j.serviceType]||j.serviceType||'Job';
-      return `<div class="cal-job-pill" style="background:${color}" title="${esc([fmtTime(j.scheduledTime),j.clientName,j.serviceType].filter(Boolean).join(' · ')||'Job')}">${esc(label)}</div>`;
+      const done=DONE_STATUSES.includes(j.status);
+      return `<div class="cal-job-pill${done?' is-done':''}" style="--pill:${color}" title="${esc([fmtTime(j.scheduledTime),j.clientName,j.serviceType,done?j.status:''].filter(Boolean).join(' · ')||'Job')}">${done?'✓ ':''}${esc(label)}</div>`;
     }).join('');
     const moreBadge=extra>0?`<div class="cal-more">+${extra} more</div>`:'';
-    return `<div class="cal-day${!cell.inMonth?' other-month':''}${cell.iso===today2?' today':''}${cell.iso===state.calDay?' selected':''}" data-calday="${cell.iso}">
+    const dayName=cell.date.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+    return `<div class="cal-day${!cell.inMonth?' other-month':''}${cell.iso===today2?' today':''}${cell.iso===state.calDay?' selected':''}" data-calday="${cell.iso}" role="button" tabindex="0" aria-pressed="${cell.iso===state.calDay}" aria-label="${esc(dayName)}${cell.iso===today2?', today':''}, ${dayJobs.length?dayJobs.length+' job'+(dayJobs.length>1?'s':''):'no jobs'}">
       <div class="cal-daynum">${cell.date.getDate()}</div>
-      <div class="cal-jobs">${pills}${moreBadge}</div>
+      <div class="cal-jobs" aria-hidden="true">${pills}${moreBadge}</div>
     </div>`;
   }).join('');
 
   const dayPanel=state.calDay?`<div class="day-panel">
     <div class="day-panel-header">
-      <div class="day-panel-date">${fmtDate(state.calDay)}</div>
+      <h3 class="day-panel-date">${new Date(state.calDay+'T00:00').toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>
       <div class="day-panel-count">${selectedJobs.length} job${selectedJobs.length!==1?'s':''}</div>
+      <button class="btn btn-primary btn-sm" data-caladd="${state.calDay}">${ico('plus')} Add job</button>
     </div>
     <div class="day-panel-body">
       ${selectedJobs.length===0
-        ?`<p style="color:var(--text2);font-size:14px;margin:4px 0">No jobs scheduled for this day.</p>`
+        ?`<p style="color:var(--text2);font-size:14px;margin:4px 0">Nothing booked for this day. Use Add job to book a visit.</p>`
         :`<div class="item-list">${selectedJobs.map(j=>jobCardHtml(j,'calendar')).join('')}</div>`
       }
     </div>
@@ -2481,10 +2489,10 @@ function renderCalendar() {
 
   return `<div class="cal-wrap">
     <div class="cal-header">
-      <button class="cal-nav-btn" data-calmonth="-1" title="Previous month">&#8249;</button>
-      <div class="cal-month-label">${monthName}</div>
+      <button class="cal-nav-btn" data-calmonth="-1" title="Previous month" aria-label="Previous month">&#8249;</button>
+      <h2 class="cal-month-label" aria-live="polite">${monthName}</h2>
       <button class="cal-today-btn" data-caltoday="1">Today</button>
-      <button class="cal-nav-btn" data-calmonth="1" title="Next month">&#8250;</button>
+      <button class="cal-nav-btn" data-calmonth="1" title="Next month" aria-label="Next month">&#8250;</button>
     </div>
     <div class="cal-grid">
       ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="cal-wd">${d}</div>`).join('')}${calCells}
@@ -6009,9 +6017,25 @@ function bindEvents() {
     const d=new Date(state.calYear,state.calMonth+delta,1);
     state.calYear=d.getFullYear(); state.calMonth=d.getMonth(); state.calDay=null; render();
   }));
-  document.querySelectorAll('[data-calday]').forEach(el=>el.addEventListener('click',()=>{
-    state.calDay=(state.calDay===el.dataset.calday)?null:el.dataset.calday; render();
-  }));
+  document.querySelectorAll('[data-calday]').forEach(el=>{
+    const pick=()=>{
+      const iso=el.dataset.calday; state.calDay=(state.calDay===iso)?null:iso;
+      // a day from the next or previous month opens that month
+      const [yy,mm]=iso.split('-').map(Number); if(state.calDay&&(yy!==state.calYear||mm-1!==state.calMonth)){state.calYear=yy;state.calMonth=mm-1;}
+      render();
+      document.querySelector(`[data-calday="${iso}"]`)?.focus({preventScroll:true});
+      // scroll just enough to show the day's first jobs, keeping the calendar in view
+      const panel=state.calDay&&document.querySelector('.day-panel');
+      if(panel){
+        const navH=document.querySelector('.bottom-nav')?.offsetHeight||0;
+        const r=panel.getBoundingClientRect(), want=innerHeight-navH-Math.min(r.height,260)-12;
+        if(r.top>want) document.querySelector('.content').scrollBy({top:r.top-want,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      }
+    };
+    el.addEventListener('click',pick);
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
+  });
+  document.querySelectorAll('[data-caladd]').forEach(el=>el.addEventListener('click',()=>openJobModal({scheduledDate:el.dataset.caladd})));
   document.querySelectorAll('[data-caltoday]').forEach(el=>el.addEventListener('click',()=>{
     const now=new Date(); state.calYear=now.getFullYear(); state.calMonth=now.getMonth(); state.calDay=today(); render();
   }));
