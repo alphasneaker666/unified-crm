@@ -407,6 +407,36 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .exp-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
 .exp-filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:13.5px;cursor:pointer;font-weight:500;transition:all .15s;}
 .exp-filter-chip.active{border-color:var(--primary);background:var(--primary-l);color:var(--primary);}
+/* ─── Assets tab ─── */
+.asset-chip-row{overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.asset-chip-row::-webkit-scrollbar{display:none;}
+.asset-card{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:background .15s;}
+.asset-card:hover{background:var(--surface2);}
+.asset-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.asset-card.is-retired{background:var(--surface2);}
+.asset-card.is-retired .asset-name{color:var(--text2);}
+.asset-main{flex:1;min-width:0;}
+.asset-name{display:flex;align-items:flex-start;gap:6px;font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--text);overflow-wrap:anywhere;}
+.asset-ico{flex:none;display:inline-flex;margin-top:2px;color:var(--text2);}
+.asset-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.asset-badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:5px;}
+.asset-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;color:var(--text2);}
+.asset-meta span{display:inline-flex;align-items:center;gap:4px;}
+.asset-meta .is-expired{color:var(--danger);}
+.asset-service{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:14px;color:var(--text2);}
+.asset-service.is-overdue{color:var(--danger);font-weight:600;}
+.asset-service.is-soon{color:var(--accent);font-weight:600;}
+.asset-notes{margin-top:6px;font-size:14px;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.asset-money{flex:none;text-align:right;}
+.asset-cost{font-weight:700;font-size:16px;color:var(--text);}
+.asset-value{font-weight:600;font-size:15px;color:var(--success);margin-top:4px;}
+.asset-money-label{font-size:13px;color:var(--text2);}
+@media(max-width:600px){
+  .asset-card{flex-direction:column;gap:8px;padding:14px;}
+  .asset-money{display:grid;grid-template-columns:auto auto;gap:0 14px;text-align:left;align-items:baseline;}
+  .asset-money .asset-money-label{grid-row:2;}
+  .asset-value{margin-top:0;}
+}
 .exp-month{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 2px 8px;font-size:15px;font-weight:600;color:var(--text);}
 .exp-month:first-of-type{margin-top:4px;}
 .exp-month span{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--text2);}
@@ -3104,44 +3134,52 @@ function renderAssets(){
 
   const CAT_EMOJI={All:ico('folder'),Equipment:ico('cog'),Vehicle:ico('car'),Tools:ico('wrench'),Technology:ico('laptop'),Supplies:ico('package'),Other:ico('pin')};
   const STATUS_EMOJI={All:ico('folder'),Active:ico('check'),'Under Maintenance':ico('wrench'),Retired:ico('package')};
-  const catChips=['All',...ASSET_CATEGORIES].map(c=>`<button class="chip${cf===c?' active':''}" data-asset-cat="${c}">${CAT_EMOJI[c]||''} ${c}</button>`).join('');
-  const statusChips=['All',...ASSET_STATUSES].map(s=>`<button class="chip${sf===s?' active':''}" data-asset-status="${s}">${STATUS_EMOJI[s]||''} ${s}</button>`).join('');
+  const catChips=['All',...ASSET_CATEGORIES].map(c=>`<button type="button" class="chip${cf===c?' active':''}" data-asset-cat="${c}" aria-pressed="${cf===c}">${CAT_EMOJI[c]||''} ${c}</button>`).join('');
+  const statusChips=['All',...ASSET_STATUSES].map(s=>`<button type="button" class="chip${sf===s?' active':''}" data-asset-status="${s}" aria-pressed="${sf===s}">${STATUS_EMOJI[s]||''} ${s}</button>`).join('');
+  const dayDiff=d=>Math.round((new Date(d+'T00:00')-new Date(todayStr+'T00:00'))/86400000);
 
   const cards=list.length?list.map(a=>{
     const catColor=ASSET_CAT_COLORS[a.category]||'var(--text2)';
-    const statusInfo={Active:{color:'var(--success)',bg:'var(--success-l)',label:ico('check')+' Active'},'Under Maintenance':{color:'var(--accent)',bg:'var(--accent-l)',label:ico('wrench')+' Maintenance'},Retired:{color:'var(--text3)',bg:'var(--surface2)',label:ico('package')+' Retired'}}[a.status]||{color:'var(--text2)',bg:'var(--surface2)',label:a.status};
-    const isOverdue=a.nextServiceDate&&a.nextServiceDate<=todayStr&&a.status!=='Retired';
-    const isSoon=!isOverdue&&a.nextServiceDate&&(()=>{const d=new Date(a.nextServiceDate);const n=new Date(todayStr);return (d-n)/86400000<=14&&(d-n)/86400000>0;})();
-    const svcColor=isOverdue?'var(--danger)':isSoon?'var(--accent)':'var(--text2)';
-    const svcFlag=isOverdue?' '+ico('alert'):isSoon?' '+ico('bell'):'';
-    return `<div class="exp-item" style="cursor:pointer;" data-asset-id="${a.id}">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-            <span style="font-weight:600;font-size:15px;color:var(--text);">${CAT_EMOJI[a.category]||ico('pin')} ${a.name||'Unnamed Asset'}</span>
-            <span style="font-size:12px;font-weight:600;padding:2px 7px;border-radius:20px;background:${catColor}22;color:${catColor};">${a.category||'Other'}</span>
-            <span style="font-size:12px;font-weight:600;padding:2px 7px;border-radius:20px;background:${statusInfo.bg};color:${statusInfo.color};">${statusInfo.label}</span>
-          </div>
-          <div style="font-size:13px;color:var(--text2);display:flex;flex-wrap:wrap;gap:12px;">
-            ${a.brand?`<span>${ico('tag')} ${a.brand}${a.model?' — '+a.model:''}</span>`:''}
-            ${a.serialNumber?`<span>${ico('hash')} S/N: ${a.serialNumber}</span>`:''}
-            ${a.purchaseDate?`<span>${ico('calendar')} Purchased: ${a.purchaseDate}</span>`:''}
-            ${a.warrantyExpiry?`<span>${ico('shield')} Warranty: ${a.warrantyExpiry}</span>`:''}
-          </div>
-          ${a.nextServiceDate?`<div style="font-size:13px;margin-top:4px;color:${svcColor};font-weight:${isOverdue||isSoon?'600':'400'};">${ico('wrench')} Next Service: ${a.nextServiceDate}${svcFlag}</div>`:''}
-          ${a.notes?`<div style="font-size:13px;color:var(--text2);margin-top:3px;white-space:pre-line;">${a.notes}</div>`:''}
+    const statusInfo={Active:{color:'var(--success)',bg:'var(--success-l)',label:ico('check')+' Active'},'Under Maintenance':{color:'var(--accent)',bg:'var(--accent-l)',label:ico('wrench')+' Maintenance'},Retired:{color:'var(--text2)',bg:'var(--surface2)',label:ico('package')+' Retired'}}[a.status]||{color:'var(--text2)',bg:'var(--surface2)',label:esc(a.status||'')};
+    const retired=a.status==='Retired';
+    const svcDays=a.nextServiceDate?dayDiff(a.nextServiceDate):null;
+    const isOverdue=svcDays!==null&&svcDays<=0&&!retired;
+    const isSoon=!isOverdue&&svcDays!==null&&svcDays>0&&svcDays<=14&&!retired;
+    const svcText=isOverdue?(svcDays===0?`Service due today (${fmtDate(a.nextServiceDate)})`:`Service overdue since ${fmtDate(a.nextServiceDate)}`)
+      :isSoon?`Service due ${fmtDate(a.nextServiceDate)} (in ${svcDays} day${svcDays!==1?'s':''})`
+      :`Next service ${fmtDate(a.nextServiceDate)}`;
+    const svcCls=isOverdue?' is-overdue':isSoon?' is-soon':'';
+    const warrantyGone=a.warrantyExpiry&&a.warrantyExpiry<todayStr;
+    const brandLine=[a.brand,a.model].filter(Boolean).map(esc).join(' ');
+    const name=a.name||'Unnamed asset';
+    return `<div class="asset-card${retired?' is-retired':''}" data-asset-id="${esc(a.id)}" role="button" tabindex="0" aria-label="Edit asset: ${esc(name)}">
+      <div class="asset-main">
+        <div class="asset-name"><span class="asset-ico" aria-hidden="true">${CAT_EMOJI[a.category]||ico('pin')}</span>${esc(name)}</div>
+        <div class="asset-badges">
+          <span class="asset-badge" style="background:color-mix(in srgb,${catColor} 14%,transparent);color:color-mix(in srgb,${catColor} 60%,var(--text));">${esc(a.category||'Other')}</span>
+          <span class="asset-badge" style="background:${statusInfo.bg};color:${statusInfo.color};">${statusInfo.label}</span>
         </div>
-        <div style="text-align:right;flex-shrink:0;">
-          ${a.purchaseCost?`<div style="font-weight:700;font-size:15px;color:var(--text);">$${parseFloat(a.purchaseCost).toFixed(2)}</div><div style="font-size:12px;color:var(--text2);">Purchase cost</div>`:''}
-          ${a.currentValue?`<div style="font-weight:600;font-size:14px;color:var(--success);margin-top:2px;">$${parseFloat(a.currentValue).toFixed(2)}</div><div style="font-size:12px;color:var(--text2);">Current value</div>`:''}
+        <div class="asset-meta">
+          ${brandLine?`<span>${ico('tag')} ${brandLine}</span>`:''}
+          ${a.serialNumber?`<span>${ico('hash')} S/N ${esc(a.serialNumber)}</span>`:''}
+          ${a.purchaseDate?`<span>${ico('calendar')} Bought ${fmtDate(a.purchaseDate)}</span>`:''}
+          ${a.warrantyExpiry?`<span${warrantyGone?' class="is-expired"':''}>${ico('shield')} Warranty ${warrantyGone?'ended':'until'} ${fmtDate(a.warrantyExpiry)}</span>`:''}
         </div>
+        ${a.nextServiceDate&&!retired?`<div class="asset-service${svcCls}">${ico(isOverdue?'alert':isSoon?'bell':'wrench')} ${svcText}</div>`:''}
+        ${a.notes?`<div class="asset-notes">${esc(a.notes)}</div>`:''}
       </div>
+      ${a.purchaseCost||a.currentValue?`<div class="asset-money">
+        ${a.purchaseCost?`<div class="asset-cost">${fmtAUD(parseFloat(a.purchaseCost)||0)}</div><div class="asset-money-label">Purchase cost</div>`:''}
+        ${a.currentValue?`<div class="asset-value">${fmtAUD(parseFloat(a.currentValue)||0)}</div><div class="asset-money-label">Current value</div>`:''}
+      </div>`:''}
     </div>`;
-  }).join('') : `<div class="empty-state"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--text3);margin-bottom:8px;"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><p>No assets found</p><p style="font-size:13px;color:var(--text3);">Add your equipment, tools and vehicles to track them here.</p></div>`;
+  }).join('') : state.assets.length
+    ? `<div class="empty-state"><p>No assets match${q?` "${esc(state.assetSearch)}"`:''}${cf!=='All'||sf!=='All'?' with these filters':''}.</p><p style="font-size:14px;">Clear the search or choose <strong>All</strong> to see every asset.</p></div>`
+    : `<div class="empty-state"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--text3);margin-bottom:8px;" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><p>No assets yet</p><p style="font-size:14px;">Tap <strong>Add Asset</strong> to track your equipment, tools and vehicles.</p></div>`;
 
   return `<div class="search-bar" style="margin:0 0 4px;">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input id="asset-search" aria-label="Search assets" placeholder="Search assets…" value="${q}">
+    <input id="asset-search" type="search" aria-label="Search assets" placeholder="Search assets…" value="${esc(state.assetSearch||'')}">
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:12px 0;">
     <div class="stat-card">
@@ -3156,11 +3194,11 @@ function renderAssets(){
         <div style="width:32px;height:32px;border-radius:8px;background:var(--success-l);display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('coins')}</div>
         <div class="stat-label" style="margin-bottom:0;">Total Cost</div>
       </div>
-      <div class="stat-value" style="color:var(--success);">$${totalCost.toLocaleString('en-AU',{minimumFractionDigits:0,maximumFractionDigits:0})}</div>
+      <div class="stat-value" style="color:var(--success);">$${Math.round(totalCost).toLocaleString('en-AU')}</div>
     </div>
     <div class="stat-card">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-        <div style="width:32px;height:32px;border-radius:8px;background:${needService?'#fde8e8':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('alert')}</div>
+        <div style="width:32px;height:32px;border-radius:8px;background:${needService?'var(--danger-l)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:16px;">${ico('alert')}</div>
         <div class="stat-label" style="margin-bottom:0;">Service Overdue</div>
       </div>
       <div class="stat-value" style="color:${needService?'var(--danger)':'var(--text2)'};">${needService}</div>
@@ -3173,8 +3211,8 @@ function renderAssets(){
       <div class="stat-value" style="color:${dueSoon?'var(--accent)':'var(--text2)'};">${dueSoon}</div>
     </div>
   </div>
-  <div style="padding:0 0 4px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${catChips}</div></div>
-  <div style="padding:4px 0 8px;overflow-x:auto;white-space:nowrap;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${statusChips}</div></div>
+  <div class="asset-chip-row" role="group" aria-label="Filter by category" style="padding:0 0 4px;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${catChips}</div></div>
+  <div class="asset-chip-row" role="group" aria-label="Filter by status" style="padding:4px 0 8px;"><div style="display:inline-flex;gap:6px;padding-bottom:2px;">${statusChips}</div></div>
   <div class="item-list">${cards}</div>`;
 }
 
@@ -3190,7 +3228,7 @@ function openAssetModal(a={}){
         <div class="form-row">
           <div class="form-group" style="flex:2;">
             <label class="form-label">Asset Name *</label>
-            <input class="form-input" id="a-name" placeholder="e.g. Lawn Mower, Vacuum Cleaner" value="${a.name||''}">
+            <input class="form-input" id="a-name" placeholder="e.g. Lawn Mower, Vacuum Cleaner" value="${esc(a.name||'')}">
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Category</label>
@@ -3208,21 +3246,21 @@ function openAssetModal(a={}){
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Brand / Make</label>
-            <input class="form-input" id="a-brand" placeholder="e.g. Husqvarna, Dyson" value="${a.brand||''}">
+            <input class="form-input" id="a-brand" placeholder="e.g. Husqvarna, Dyson" value="${esc(a.brand||'')}">
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Model</label>
-            <input class="form-input" id="a-model" placeholder="Model number" value="${a.model||''}">
+            <input class="form-input" id="a-model" placeholder="Model number" value="${esc(a.model||'')}">
           </div>
         </div>
         <div class="form-row">
           <div class="form-group" style="flex:1;">
             <label class="form-label">Serial Number</label>
-            <input class="form-input" id="a-serial" placeholder="Serial / Asset ID" value="${a.serialNumber||''}">
+            <input class="form-input" id="a-serial" placeholder="Serial / Asset ID" value="${esc(a.serialNumber||'')}">
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Supplier</label>
-            <input class="form-input" id="a-supplier" placeholder="Where purchased" value="${a.supplier||''}">
+            <input class="form-input" id="a-supplier" placeholder="Where purchased" value="${esc(a.supplier||'')}">
           </div>
         </div>
         <div class="form-row">
@@ -3251,9 +3289,9 @@ function openAssetModal(a={}){
         </div>
         <div class="form-group">
           <label class="form-label">Notes</label>
-          <textarea class="form-input" id="a-notes" rows="3" placeholder="Storage location, usage notes, maintenance history…">${a.notes||''}</textarea>
+          <textarea class="form-input" id="a-notes" rows="3" placeholder="Storage location, usage notes, maintenance history…">${esc(a.notes||'')}</textarea>
         </div>
-        ${isEdit?`<button class="btn btn-danger btn-sm" id="a-delete-btn" style="margin-top:4px;">Delete Asset</button>`:''}
+        ${isEdit?`<button type="button" class="btn btn-danger btn-sm" id="a-delete-btn" style="margin-top:4px;align-self:flex-start;">Delete Asset</button>`:''}
       </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" id="a-cancel">Cancel</button>
@@ -3265,11 +3303,18 @@ function openAssetModal(a={}){
   document.getElementById('modal-close').onclick=document.getElementById('a-cancel').onclick=()=>closeModal();
   if(isEdit){
     document.getElementById('a-delete-btn').onclick=async()=>{
-      if(!confirm('Delete this asset?')) return;
-      await dbDel('assets',a.id); toast('Asset deleted'); closeModal();
+      if(!confirm(`Delete "${a.name||'this asset'}"?\n\nThis can't be undone.`)) return;
+      try{ await dbDel('assets',a.id); toast('Asset deleted'); closeModal(); }
+      catch(e){ toast('Error deleting asset','error'); }
     };
   }
+  // Enter in a one-line field saves, like a normal form
+  document.querySelectorAll('.modal-body input').forEach(inp=>inp.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){ ev.preventDefault(); document.getElementById('a-save').click(); }
+  }));
   document.getElementById('a-save').onclick=async()=>{
+    const saveBtn=document.getElementById('a-save');
+    if(saveBtn.disabled) return;
     const name=document.getElementById('a-name').value.trim();
     if(!name){toast('Asset name is required','error');document.getElementById('a-name').focus();return;}
     const data={
@@ -3290,8 +3335,9 @@ function openAssetModal(a={}){
       createdAt:a.createdAt||new Date().toISOString(),
       updatedAt:new Date().toISOString()
     };
+    saveBtn.disabled=true; saveBtn.textContent='Saving…';
     try{ await dbSet('assets',data.id,data); toast(isEdit?'Asset updated ✓':'Asset added ✓'); closeModal(); }
-    catch(e){ toast('Error saving asset','error'); }
+    catch(e){ saveBtn.disabled=false; saveBtn.textContent=isEdit?'Save Changes':'Add Asset'; toast('Error saving asset','error'); }
   };
 }
 
@@ -6009,10 +6055,21 @@ function openInvoiceModal(jobId) {
 
 function bindEvents() {
   // Assets tab events
-  document.getElementById('asset-search')?.addEventListener('input',e=>{ state.assetSearch=e.target.value; render(); });
-  document.querySelectorAll('[data-asset-cat]').forEach(el=>el.addEventListener('click',()=>{ state.assetFilter=el.dataset.assetCat; render(); }));
-  document.querySelectorAll('[data-asset-status]').forEach(el=>el.addEventListener('click',()=>{ state.assetStatusFilter=el.dataset.assetStatus; render(); }));
-  document.querySelectorAll('[data-asset-id]').forEach(el=>el.addEventListener('click',()=>{ const a=state.assets.find(x=>x.id===el.dataset.assetId); if(a) openAssetModal(a); }));
+  document.getElementById('asset-search')?.addEventListener('input',e=>{
+    state.assetSearch=e.target.value;
+    const pos=e.target.selectionStart;
+    render();
+    // the list is redrawn, so put the cursor back in the search box
+    const box=document.getElementById('asset-search');
+    if(box){ box.focus(); try{ box.setSelectionRange(pos,pos); }catch(err){} }
+  });
+  document.querySelectorAll('[data-asset-cat]').forEach(el=>el.addEventListener('click',()=>{ state.assetFilter=el.dataset.assetCat; render(); document.querySelector(`[data-asset-cat="${el.dataset.assetCat}"]`)?.focus({preventScroll:true}); }));
+  document.querySelectorAll('[data-asset-status]').forEach(el=>el.addEventListener('click',()=>{ state.assetStatusFilter=el.dataset.assetStatus; render(); document.querySelector(`[data-asset-status="${el.dataset.assetStatus}"]`)?.focus({preventScroll:true}); }));
+  document.querySelectorAll('.asset-card[data-asset-id]').forEach(el=>{
+    const open=()=>{ const a=state.assets.find(x=>x.id===el.dataset.assetId); if(a) openAssetModal(a); };
+    el.addEventListener('click',open);
+    el.addEventListener('keydown',ev=>{ if(ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); open(); } });
+  });
   document.querySelectorAll('[data-jobfilter]').forEach(el=>el.addEventListener('click',()=>{ state.jobFilter=el.dataset.jobfilter; render(); }));
   document.getElementById('client-search')?.addEventListener('input',e=>{
     state.clientSearch=e.target.value;
