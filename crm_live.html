@@ -10,7 +10,7 @@
   --primary:#0a6fc2;--primary-d:#085a9e;--primary-l:#e3f1fc;
   --navy:#0a2556;--navy-fill:#0a2556;--leaf:#3f8f24;
   --accent:#8a5300;--accent-l:#fbf1de;
-  --danger:#c2412d;--danger-l:#fbe7e3;
+  --danger:#ad3824;--danger-l:#fbe7e3;
   --success:#2f6f1a;--success-l:#e7f3e0;
   --svc-cleaning:#0b8fe0;--svc-lawn:#4e9f2e;--svc-garden:#2e7d4f;--svc-other:#8b5cf6;
   --src-vicinity:#a83a0b;--src-mable:#be185d;--src-acna:#0e7490;--src-private:#4f46e5;
@@ -31,7 +31,7 @@
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
-  --danger:#f87171;--danger-l:#2d0d0d;
+  --danger:#fc8f8f;--danger-l:#2d0d0d;
   --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
@@ -49,7 +49,7 @@
   --primary:#4aa8f0;--primary-d:#2f93e0;--primary-l:#0c2a40;
   --navy:#cfe2f7;--navy-fill:#123574;--leaf:#7cc35a;
   --accent:#fbbf24;--accent-l:#2d1f07;
-  --danger:#f87171;--danger-l:#2d0d0d;
+  --danger:#fc8f8f;--danger-l:#2d0d0d;
   --success:#7cc35a;--success-l:#14301a;
   --svc-cleaning:#60a5fa;--svc-lawn:#4ade80;--svc-garden:#34d399;--svc-other:#a78bfa;
   --src-vicinity:#fb923c;--src-mable:#f472b6;--src-acna:#22d3ee;--src-private:#818cf8;
@@ -460,6 +460,13 @@ textarea.form-input{resize:vertical;min-height:72px;}
 /* dark theme: light-blue buttons need dark text to be readable */
 :root[data-theme="dark"] .btn-primary{color:#04182c;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-primary{color:#04182c;}}
+/* Dark: light fills need dark text */
+:root[data-theme="dark"] .nav-badge{color:#1a1200;}
+:root[data-theme="dark"] .btn-danger:hover{color:#2a0505;}
+:root[data-theme="dark"] .btn-gcal[style*="--success"]{color:#0b2410!important;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav-badge{color:#1a1200;}
+  :root:not([data-theme="light"]) .btn-danger:hover{color:#2a0505;}
+  :root:not([data-theme="light"]) .btn-gcal[style*="--success"]{color:#0b2410!important;}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .clist-av{background:#1a2c4a;color:#9fc8ee;}
   :root:not([data-theme="light"]) .clist-next strong{color:#cfe2f7;}}
 :root[data-theme="dark"] .clist-next strong{color:#cfe2f7;}
@@ -1599,6 +1606,7 @@ async function dbDel(col,id) { await state.db.collection(col).doc(id).delete(); 
 /* ─── Navigation ─── */
 function setTab(t,fromBack) {
   if(!fromBack&&t!==state.tab) history.pushState({tab:t},'');
+  if(t!==state.tab){ const c=document.querySelector('.content'); if(c) c.scrollTop=0; }
   state.tab=t;
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));
   document.getElementById('nav-more')?.classList.toggle('active',MORE_TABS.includes(t));
