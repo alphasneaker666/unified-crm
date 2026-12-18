@@ -310,6 +310,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .pay-table td[data-label]::before{content:attr(data-label);color:var(--text2);font-weight:500;font-size:12.5px;text-align:left;}
   .pay-table td.pt-edit{position:absolute;top:4px;right:4px;width:auto;padding:0;}
   .pay-table tbody td:first-child{padding-right:60px;}
+  .clist-link{display:inline-block;padding:5px 0;} /* easier to tap */
   .pay-table td.pt-total{font-size:14px;}
   .pay-table tr:hover td{background:none;}
 }
@@ -445,6 +446,8 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .clist-row.is-archived .clist-av{background:var(--surface2);color:var(--text3);}
 .clist-who{min-width:0;}
 .clist-name{font-weight:600;font-size:14.5px;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.clist-link{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px;}
+.clist-link:hover{color:var(--primary);text-decoration-color:currentColor;}
 .clist-contact{font-size:12.5px;color:var(--text2);margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-variant-numeric:tabular-nums;}
 .clist-sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--text3);margin:0 8px;}
 .clist-chip{display:inline-flex;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
@@ -2089,7 +2092,8 @@ ${(()=>{const tc=j.totalCleanings||(jClient&&jClient.totalCleanings)||'';if(!tc)
 /* ─── CLIENTS ─── */
 function renderClients() {
   const q=state.clientSearch.toLowerCase();
-  const matchSearch=c=>!q||(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.email||'').toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q);
+  const qDigits=q.replace(/\D/g,''); // "0417351" finds "0417 351 179"
+  const matchSearch=c=>!q||(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(qDigits.length>=3&&(c.phone||'').replace(/\D/g,'').includes(qDigits))||(c.email||'').toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q);
   const todayStr=today();
   const nextJobFor=c=>{const upcoming=state.jobs.filter(j=>j.clientId===c.id&&j.scheduledDate&&j.scheduledDate>=todayStr&&!['Completed','Paid','Invoiced'].includes(j.status)).sort((a,b)=>a.scheduledDate.localeCompare(b.scheduledDate));return upcoming.length?upcoming[0].scheduledDate:'9999-99-99';};
   const active=state.clients.filter(c=>!c.archived&&matchSearch(c)).sort((a,b)=>{const af=a.serviceFinished?1:0,bf=b.serviceFinished?1:0;if(af!==bf)return af-bf;if(af&&bf)return 0;return nextJobFor(a).localeCompare(nextJobFor(b));});
@@ -2109,7 +2113,7 @@ function renderClients() {
     <div class="clist-bar">
       <div class="search-bar clist-search">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input id="client-search" placeholder="Search by name, phone, email or address" aria-label="Search clients" value="${esc(state.clientSearch)}">
+        <input id="client-search" type="search" placeholder="Search by name, phone, email or address" aria-label="Search clients" value="${esc(state.clientSearch)}">
       </div>
       <p class="clist-summary">${q?`${active.length} of ${activeTotal} active clients match`:`${activeTotal} active client${activeTotal!==1?'s':''}`}${archivedCount?`, ${archivedCount} archived`:''}</p>
       <button type="button" class="btn btn-ghost btn-sm" onclick="openPastClientModal()" title="Add a client whose visits are already done">+ Past client (work done)</button>
@@ -2376,7 +2380,8 @@ function clientCardHtml(c) {
     plan=`<span class="clist-track"><span class="clist-track-txt">${esc(tc)}${done?` · ${done} done`:''}</span></span>`;
   }
   const freq=c.frequency&&c.frequency!=='One-off'?c.frequency:(c.frequency||'');
-  const contact=[c.phone?esc(c.phone):'',c.email?esc(c.email):''].filter(Boolean).join('<span class="clist-sep" aria-hidden="true"></span>');
+  const stop='onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"';
+  const contact=[c.phone?`<a class="clist-link" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}" ${stop} title="Call ${esc(c.name)}">${esc(c.phone)}</a>`:'',c.email?`<a class="clist-link" href="mailto:${esc(c.email)}" ${stop} title="Email ${esc(c.name)}">${esc(c.email)}</a>`:''].filter(Boolean).join('<span class="clist-sep" aria-hidden="true"></span>');
   const nextHtml=nextJob
     ?`<span class="clist-next-k">Next visit</span><strong>${dayLabel(nextJob.scheduledDate)}${nextJob.scheduledTime?`<span>${fmtTime(nextJob.scheduledTime)}</span>`:''}</strong>`
     :c.serviceFinished?`<span class="clist-finished"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Package finished</span>`
@@ -2386,7 +2391,7 @@ function clientCardHtml(c) {
     <div class="clist-who">
       <div class="clist-name">${esc(c.name)}${c.tag?tagBadgeHtml(c.tag):''}${archivedBadge}</div>
       <div class="clist-contact">${contact||'<span class="clist-none">No contact details</span>'}</div>
-      ${c.address?`<div class="clist-contact clist-addr">${ico('pin')} ${esc(c.address)}</div>`:''}
+      ${c.address?`<div class="clist-contact clist-addr">${ico('pin')} <a class="clist-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}" target="_blank" rel="noopener" ${stop} title="Open in Maps">${esc(c.address)}</a></div>`:''}
       ${c.quote&&c.quote.status!=='Accepted'?`<div class="clist-quote">${ico('file')} Quote ${esc(c.quote.no)} · ${fmtAUD(c.quote.total)}${c.quote.perVisit?' per visit':''} · ${c.quote.validUntil<today()?'<strong style="color:var(--danger)">expired</strong>':'valid to '+fmtDate(c.quote.validUntil)}</div>`:''}
     </div>
     <div class="clist-plan">
@@ -3723,7 +3728,7 @@ function openJobModal(existing=null) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" inputmode="decimal" id="job-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=j.totalCleanings&&j.totalCleanings!=='Ongoing'&&j.totalCleanings!=='Once-off';const tcSel=j.totalCleanings?(tcIsNum?'number':j.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="job-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Set number</option></select><input type="number" inputmode="decimal" id="job-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?j.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Total Hours</label>
@@ -5335,7 +5340,9 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
   const isEdit=!!c.id&&!copyMode;
   const isArchived=isEdit&&!!c.archived;
   const svcChecks=state.serviceTypes.map(s=>`<label class="checkbox-label"><input type="checkbox" name="serviceTypes" value="${s}"${(c.serviceTypes||[]).includes(s)?' checked':''}>${s}</label>`).join('');
-  const tagOpts=['', ...state.clientTags].map(t=>`<option value="${esc(t)}"${(c.tag||'')===(t)?' selected':''}>${t||'— No tag —'}</option>`).join('');
+  // Maintenance tags plus any tag already on a client, so saving never wipes a tag missing from the list
+  const tagList=['', ...new Set([...state.clientTags, ...state.clients.map(x=>x.tag).filter(Boolean)])];
+  const tagOpts=tagList.map(t=>`<option value="${esc(t)}"${(c.tag||'')===(t)?' selected':''}>${t?esc(t):'— No tag —'}</option>`).join('');
   const modalTitle=copyMode?'Copy Client as New':isEdit?`Edit Client${isArchived?' (Archived)':''}`:' New Client';
 
   // Bottom-left action buttons (left of cancel/save)
@@ -5406,7 +5413,7 @@ function openClientModal(existing=null, copyMode=false, opts={}) {
           </div>
           <div class="form-group">
             <label class="form-label">Total Cleanings</label>
-            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Specific number</option></select><input type="number" inputmode="decimal" id="client-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
+            ${(()=>{const tcIsNum=c.totalCleanings&&c.totalCleanings!=='Ongoing'&&c.totalCleanings!=='Once-off';const tcSel=c.totalCleanings?(tcIsNum?'number':c.totalCleanings):'';return`<div style="display:flex;gap:8px;align-items:center;"><select class="form-input" id="client-tc-select" style="flex:1;"><option value="">Not specified</option><option value="Ongoing"${tcSel==='Ongoing'?' selected':''}>Ongoing</option><option value="Once-off"${tcSel==='Once-off'?' selected':''}>Once-off</option><option value="number"${tcSel==='number'?' selected':''}>Set number</option></select><input type="number" inputmode="decimal" id="client-tc-number" aria-label="Number of visits" class="form-input" min="1" max="999" placeholder="e.g. 4" value="${tcIsNum?c.totalCleanings:''}" style="width:90px;${tcSel==='number'?'':'display:none;'}"></div>`;})()}
           </div>
           <div class="form-group">
             <label class="form-label">Client Tag</label>
