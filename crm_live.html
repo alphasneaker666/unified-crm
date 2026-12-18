@@ -224,6 +224,7 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 /* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;padding:0;}
 .modal-overlay.center{align-items:center;justify-content:center;padding:20px;}
+.modal:focus{outline:none;}
 .modal{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:24px max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) 24px;animation:slideUp .25s ease;}
 .modal-overlay.center .modal{border-radius:var(--radius);max-width:580px;width:100%;padding:28px;animation:fadeIn .2s ease;}
 @keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
@@ -235,6 +236,11 @@ nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1;}
 /* Forms */
 .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;}
 .form-group{display:flex;flex-direction:column;gap:5px;}
+/* Asset form layout */
+.modal-body{display:flex;flex-direction:column;gap:14px;}
+.form-row{display:flex;flex-wrap:wrap;gap:14px;}
+.form-row>.form-group{flex:1 1 180px!important;min-width:0;}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
 .form-group.full{grid-column:1/-1;}
 .form-label{font-size:12.5px;font-weight:600;color:var(--text2);letter-spacing:.3px;}
 .form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none;min-width:0;max-width:100%;transition:border-color .15s;}
@@ -1020,9 +1026,34 @@ let modalHist=false, ignorePop=false;
 function openModal(html) {
   const c=document.getElementById('modal-container');
   if(!modalHist){ history.pushState({tab:state.tab,modal:1},''); modalHist=true; }
-  c.innerHTML=html;
-  c.querySelector('.modal-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+  if(!c.innerHTML) modalOpener=document.activeElement;
+  c.innerHTML=html; modalDirty=false;
+  c.querySelector('.modal-overlay')?.addEventListener('click',e=>{if(e.target===e.currentTarget)dismissModal();});
+  c.querySelector('.modal')?.addEventListener('input',e=>{ if(e.target.closest('form,.modal-body')) modalDirty=true; });
+  // Screen readers: announce it as a dialog with its title; keyboard focus moves into it
+  const m=c.querySelector('.modal'); if(!m) return;
+  m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.tabIndex=-1;
+  const t=m.querySelector('h1,h2,h3,h4,.modal-title');
+  if(t){ t.id=t.id||'modal-title'; m.setAttribute('aria-labelledby',t.id); }
+  m.querySelectorAll('button').forEach(b=>{ if(/^[✕×]$/.test(b.textContent.trim())&&!b.getAttribute('aria-label')) b.setAttribute('aria-label','Close'); });
+  m.focus({preventScroll:true});
 }
+let modalOpener=null, modalDirty=false;
+// Tap outside, Esc or Back: ask before throwing away typed changes
+function dismissModal(fromBack){
+  if(modalDirty&&!confirm('Discard the changes in this form?')) return false;
+  closeModal(fromBack); return true;
+}
+// Tab key stays inside the open pop-up
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab') return;
+  const m=document.querySelector('#modal-container .modal'); if(!m) return;
+  const f=[...m.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);
+  if(!f.length) return;
+  const first=f[0], last=f[f.length-1];
+  if(e.shiftKey&&(document.activeElement===first||document.activeElement===m)){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&(document.activeElement===last||!m.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+});
 let pendingClientCancel=null;
 function closeModal(fromBack) {
   if(fromBack) modalHist=false;
@@ -1034,6 +1065,8 @@ function closeModal(fromBack) {
   const cancelClient=document.querySelector('#modal-container #client-form')?pendingClientCancel:null;
   pendingClientCancel=null;
   document.getElementById('modal-container').innerHTML='';
+  // Back to the button that opened it, if it is still on screen
+  setTimeout(()=>{ if(!document.getElementById('modal-container').innerHTML&&modalOpener?.isConnected) modalOpener.focus({preventScroll:true}); },0);
   if(cancelClient){ setTimeout(cancelClient,0); return; }
   if(wasQueued&&jobQueue.items.length){ jobQueue.idx++; setTimeout(openQueuedJob,250); }
 }
@@ -1625,12 +1658,12 @@ history.replaceState({tab:state.tab},'');
 addEventListener('popstate',e=>{
   if(ignorePop){ ignorePop=false; return; }
   if(!document.getElementById('nav-more-sheet')?.hidden) toggleNavMore(false);
-  if(document.getElementById('modal-container').innerHTML){ closeModal(true); return; }
+  if(document.getElementById('modal-container').innerHTML){ if(!dismissModal(true)){ history.pushState({tab:state.tab,modal:1},''); modalHist=true; } return; }
   const t=e.state?.tab||'dashboard';
   if(t!==state.tab) setTab(t,true);
 });
 // Esc closes the open pop-up on desktop
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('modal-container').innerHTML&&!document.querySelector('#modal-container :focus[type="date"]')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('modal-container').innerHTML&&!document.querySelector('#modal-container :focus[type="date"]')) dismissModal(); });
 // Phone bottom bar: the less-used tabs sit behind "More"
 const MORE_TABS=['expenses','assets','settings'];
 function toggleNavMore(open){
@@ -3085,7 +3118,7 @@ function renderAssets(){
 
 function openAssetModal(a={}){
   const isEdit=!!a.id;
-  const html=`<div class="modal-backdrop" id="modal-bd">
+  const html=`<div class="modal-overlay center" id="modal-overlay">
     <div class="modal" style="max-width:520px;">
       <div class="modal-header">
         <h3>${isEdit?'Edit Asset':'Add Asset'}</h3>
@@ -3166,9 +3199,8 @@ function openAssetModal(a={}){
       </div>
     </div>
   </div>`;
-  document.getElementById('modal-container').innerHTML=html;
+  openModal(html);
   document.getElementById('modal-close').onclick=document.getElementById('a-cancel').onclick=()=>closeModal();
-  document.getElementById('modal-bd').onclick=e=>{if(e.target.id==='modal-bd')closeModal();};
   if(isEdit){
     document.getElementById('a-delete-btn').onclick=async()=>{
       if(!confirm('Delete this asset?')) return;
@@ -3177,7 +3209,7 @@ function openAssetModal(a={}){
   }
   document.getElementById('a-save').onclick=async()=>{
     const name=document.getElementById('a-name').value.trim();
-    if(!name){toast('Asset name is required','error');return;}
+    if(!name){toast('Asset name is required','error');document.getElementById('a-name').focus();return;}
     const data={
       id:a.id||uid(),
       name,
@@ -5736,6 +5768,7 @@ function openQuoteModal(clientId, fromJobId){
       </div>
     </div></div>`);
 
+  document.querySelector('#modal-container .modal')?.setAttribute('aria-label','Quote');
   const f=document.getElementById('quote-form');
   const val=n=>f.querySelector(`[name=${n}]`).value;
   function current(){
@@ -5832,6 +5865,7 @@ function openInvoiceModal(jobId) {
   </div>`;
 
   openModal(modalHtml);
+  document.querySelector('#modal-container .modal')?.setAttribute('aria-label','Invoice');
 
   document.getElementById('inv-gst-chk').addEventListener('change', function() {
     withGST = this.checked;
