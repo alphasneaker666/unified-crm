@@ -1900,7 +1900,7 @@ function jobsByClientHtml(list,dueFirst,ctx='jobs'){
   list.forEach(j=>{ const k=j.clientId||j.clientName||''; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(j); });
   return [...groups.values()].sort((a,b)=>(dueFirst?((a[0].scheduledDate||'9999')+(a[0].scheduledTime||'')).localeCompare((b[0].scheduledDate||'9999')+(b[0].scheduledTime||'')):0)||(a[0].clientName||'').localeCompare(b[0].clientName||'')).map(js=>`<div class="jobs-client">
       <div class="jobs-client-h">${esc(js[0].clientName||'No client')} <span>${js.length} job${js.length!==1?'s':''}</span></div>
-      <div class="item-list">${js.map(j=>jobCardHtml(j,ctx)).join('')}</div>
+      <div class="item-list">${js.map(j=>jobCardHtml(j,ctx,{inGroup:true})).join('')}</div>
     </div>`).join('');
 }
 
@@ -1933,13 +1933,14 @@ function renderJobs() {
   return exportBtn+chips+groupsHtml;
 }
 
-function jobCardHtml(j,ctx) {
+// inGroup: the card sits under a client heading, so it leaves out the client name
+function jobCardHtml(j,ctx,{inGroup=false}={}) {
   const jClient=state.clients.find(c=>c.id===j.clientId);
   const clientTagBadge=jClient&&jClient.tag?tagBadgeHtml(jClient.tag):'';
   return `<div class="job-card ${SVC_CLASS[j.serviceType]||'svc-other'}" data-jobid="${j.id}">
     <div class="job-main">
       <div class="job-top">
-        <span class="job-name">${esc(j.clientName||'Unknown')}</span>
+        ${inGroup?'':`<span class="job-name">${esc(j.clientName||'Unknown')}</span>`}
         ${clientTagBadge}
         <span class="badge ${ST_CLASS[j.status]||''}">${j.status}</span>
         ${srcBadgeHtml(j.leadSource||'')}
