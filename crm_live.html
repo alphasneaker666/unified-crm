@@ -5559,7 +5559,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
   const money=n=>'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
   const rateTxt='$'+(Number.isInteger(rateHr)?rateHr:rateHr.toFixed(2));
   const p=n=>String(n).padStart(2,'0');
-  const now=new Date();
+  const now=doc.date||new Date();
   const invDate=`${p(now.getDate())}/${p(now.getMonth()+1)}/${now.getFullYear()}`;
   const leadSource=(j.leadSource||jClient?.leadSource||'').trim();
   const isPrivate=!leadSource||leadSource.toLowerCase()==='private';
@@ -5664,7 +5664,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
           <tr><td style="padding:3px 0;color:${muted};vertical-align:top;">Account Name</td><td style="color:${muted};vertical-align:top;">:</td><td style="font-weight:700;">Unified Solution Services<br>(Bhaisaab Ent. Pty Ltd.)</td></tr>
           <tr><td style="padding:3px 0;color:${muted};">BSB</td><td style="color:${muted};">:</td><td>083 764</td></tr>
           <tr><td style="padding:3px 0;color:${muted};">Account Number</td><td style="color:${muted};">:</td><td>25 266 8947</td></tr>
-          <tr><td style="padding:3px 0;color:${muted};">Payment Reference</td><td style="color:${muted};">:</td><td>Invoice No.</td></tr>
+          <tr><td style="padding:3px 0;color:${muted};">Payment Reference</td><td style="color:${muted};">:</td><td>${isQuote?'Invoice No.':e(invNum)}</td></tr>
         </table>
       </div>
     </td>
@@ -5674,7 +5674,7 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
         <tr><td style="padding:9px 0;">${withGST?'GST (10%)':'GST FREE'}</td><td style="color:${muted};">:</td><td style="padding:9px 0;text-align:right;border-bottom:1px solid ${line};">${money(gstAmt)}</td></tr>
       </table>
       <div style="margin-top:44px;border:1.5px solid ${green};background:#f2f9ef;border-radius:5px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:700;color:${green};font-size:13px;">${isQuote&&doc.ongoing?"PER VISIT INCL. GST":"TOTAL INCL. GST"}</span>
+        <span style="font-weight:700;color:${green};font-size:13px;">${isQuote&&doc.ongoing?"PER VISIT":"TOTAL"}${withGST?" INCL. GST":""}</span>
         <span style="font-weight:700;color:${green};font-size:18px;">${money(total)}</span>
       </div>
     </td>
@@ -5698,6 +5698,15 @@ function buildInvoiceHtml(j, jClient, invNum, withGST, jobs=[j], doc={}) {
   const html=buildInvoiceHtml(a,null,'INV-X',false,[a,b]);
   console.assert(html.includes('$260.00')&&html.includes('2 Hrs x 2')&&html.includes('(4 Hours)')&&html.includes('done on 18/08, 25/08'),'combined invoice totals');
 })();
+
+// Shrink the 700px invoice/quote page so the whole page shows in a narrow pop-up (phone)
+function fitPagePreview(el){
+  if(!el) return;
+  const box=el.parentElement, cs=getComputedStyle(box);
+  const avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  el.style.zoom=Math.min(1,avail/700);
+}
+addEventListener('resize',()=>{ fitPagePreview(document.getElementById('invoice-preview')); fitPagePreview(document.getElementById('quote-preview')); });
 
 // One-page A4 PDF of an invoice/quote page. A plain copy is rendered at the top-left:
 // capturing it inside the centred, animated pop-up cut off the left side of the PDF.
@@ -5764,7 +5773,7 @@ function openQuoteModal(clientId, fromJobId){
         <p style="margin:8px 0 0;font-size:12px;color:var(--text2);">Leave "Number of visits" empty for an ongoing service: the quote then shows the price per visit.</p>
       </form>
       <div style="overflow-y:auto;max-height:calc(100vh - 330px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
-        <div id="quote-preview" style="box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;"></div>
+        <div id="quote-preview" style="align-self:flex-start;flex:none;box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;"></div>
       </div>
     </div></div>`);
 
@@ -5781,6 +5790,7 @@ function openQuoteModal(clientId, fromJobId){
   }
   function preview(){ const q=current(); document.getElementById('quote-preview').innerHTML=buildInvoiceHtml(q.one,c,quoteNo,q.gst,q.jobs,q.doc); }
   f.addEventListener('input',preview); f.addEventListener('change',preview); preview();
+  fitPagePreview(document.getElementById('quote-preview'));
 
   document.getElementById('quote-dl-btn').addEventListener('click',async function(){
     const q=current();
@@ -5838,6 +5848,9 @@ function openInvoiceModal(jobId) {
   // keep an existing number from the group (earliest), otherwise today's next number
   const invNum = (jobs.find(x=>x.invoiceNo&&/^INV-\d{6}(-\d+)?$/.test(x.invoiceNo))||{}).invoiceNo || invoiceNumberFor(j);
   let withGST = false; // GST free by default, as on the usual invoices
+  // re-generating keeps the date of the first invoice
+  const firstAt=jobs.map(x=>x.invoicedAt).filter(Boolean).sort()[0];
+  const doc=firstAt&&j.invoiceNo?{date:new Date(firstAt)}:{};
 
   const modalHtml = `<div class="modal-overlay" id="modal-overlay" style="align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);">
     <div class="modal" style="max-width:760px;border-radius:12px;padding:0;overflow:hidden;animation:fadeIn .2s ease;">
@@ -5857,8 +5870,8 @@ function openInvoiceModal(jobId) {
       </div>
       <!-- Invoice preview -->
       <div style="overflow-y:auto;max-height:calc(100vh - 160px);background:#e8edf2;padding:20px;display:flex;justify-content:center;">
-        <div id="invoice-preview" style="box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;">
-          ${buildInvoiceHtml(j, jClient, invNum, false, jobs)}
+        <div id="invoice-preview" style="align-self:flex-start;flex:none;box-shadow:0 4px 24px rgba(0,0,0,.18);border-radius:4px;overflow:hidden;">
+          ${buildInvoiceHtml(j, jClient, invNum, false, jobs, doc)}
         </div>
       </div>
     </div>
@@ -5866,13 +5879,15 @@ function openInvoiceModal(jobId) {
 
   openModal(modalHtml);
   document.querySelector('#modal-container .modal')?.setAttribute('aria-label','Invoice');
+  fitPagePreview(document.getElementById('invoice-preview'));
 
   document.getElementById('inv-gst-chk').addEventListener('change', function() {
     withGST = this.checked;
-    document.getElementById('invoice-preview').innerHTML = buildInvoiceHtml(j, jClient, invNum, withGST, jobs);
+    document.getElementById('invoice-preview').innerHTML = buildInvoiceHtml(j, jClient, invNum, withGST, jobs, doc);
   });
 
   document.getElementById('inv-dl-btn').addEventListener('click', async function() {
+    if(!jobs.some(x=>(parseFloat(x.hours)||0)*(parseFloat(x.ratePerHour)||0)>0)){ toast('⚠️ This job has no hours or rate per hour — add them before invoicing'); return; }
     this.disabled = true;
     this.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Generating…';
     try {
