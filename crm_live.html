@@ -452,9 +452,13 @@ textarea.form-input{resize:vertical;min-height:72px;}
 @container (max-width:620px){
   .clist .clist-row{grid-template-areas:"av who next" "av plan plan" "av act act";}
   .clist-actions{justify-content:flex-start;}
+  /* Contractor gets its own full-width line so the name isn't cut off */
+  .clist-actions{min-width:0;}
+  .clist-contractor{flex:1 1 100%;flex-direction:column;align-items:stretch;min-width:0;}
+  .clist-contractor select{width:100%;min-width:0;max-width:none;}
 }
 @container (max-width:470px){
-  .clist .clist-row{grid-template-columns:36px 1fr;grid-template-areas:"av who" "av next" "av plan" "av act";padding:12px;}
+  .clist .clist-row{grid-template-columns:36px 1fr;grid-template-areas:"av who" "av next" "av plan" "act act";padding:12px;}
   .clist-av{width:36px;height:36px;font-size:13px;}
   .clist-next{text-align:left;flex-direction:row;gap:6px;align-items:baseline;flex-wrap:wrap;}
 }
