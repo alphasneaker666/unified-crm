@@ -450,7 +450,9 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .clist-actions{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
 .clist-contractor{display:flex;flex-direction:column;gap:2px;}
 .clist-contractor-k{font-size:11px;color:var(--text2);}
-.clist-contractor select{width:auto;padding:5px 8px;font-size:12.5px;height:auto;max-width:170px;border-radius:8px;}
+.clist-contractor select{width:auto;padding:5px 8px;font-size:12.5px;height:auto;max-width:240px;border-radius:8px;}
+.clist-addr{flex-wrap:nowrap;align-items:flex-start;gap:4px;}
+.clist-addr .ico{margin-top:2px;}
 .clist-addjob{white-space:nowrap;}
 .clist-edit{color:var(--text2);}
 
@@ -566,7 +568,7 @@ textarea.form-input{resize:vertical;min-height:72px;}
 .dash-mini dd{margin:0;font-family:'Lexend',sans-serif;font-size:20px;font-weight:600;color:var(--b-ink);font-variant-numeric:tabular-nums;}
 .dash-bars{display:flex;align-items:flex-end;gap:8px;height:100px;}
 .dash-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;}
-.dash-bar-fill{width:100%;max-width:26px;border-radius:4px 4px 2px 2px;background:var(--surface2);}
+.dash-bar-fill{width:100%;max-width:26px;border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--b-leaf) 50%,var(--surface));}
 .dash-bar.is-now .dash-bar-fill{background:var(--b-leaf);}
 .dash-bar-val{font-size:10.5px;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .dash-bar.is-now .dash-bar-val{color:var(--b-leaf);font-weight:700;}
@@ -984,7 +986,7 @@ function fmtTime(t) {
   const [h,m2]=t.split(':'); const hr=+h; const ap=hr>=12?'pm':'am';
   return `${hr%12||12}:${m2}${ap}`;
 }
-function fmtAUD(v) { return '$'+Number(v||0).toFixed(2); }
+function fmtAUD(v) { return '$'+Number(v||0).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function dateAdd(d,days) {
   const dt=new Date(d+'T00:00:00'); dt.setDate(dt.getDate()+days);
   return localYmd(dt);
@@ -2374,6 +2376,7 @@ function renderCalendar() {
   }
   const jobsByDay={};
   state.jobs.forEach(j=>{ if(j.scheduledDate){(jobsByDay[j.scheduledDate]=jobsByDay[j.scheduledDate]||[]).push(j);}});
+  Object.values(jobsByDay).forEach(d=>d.sort((a,b)=>(a.scheduledTime||'99').localeCompare(b.scheduledTime||'99')));
   const selectedJobs=state.calDay?(jobsByDay[state.calDay]||[]):[];
 
   // Service type short labels for pills
@@ -2391,8 +2394,10 @@ function renderCalendar() {
     const extra=dayJobs.length-shown.length;
     const pills=shown.map(j=>{
       const color=SVC_DOT_COLOR[j.serviceType]||'#8b5cf6';
-      const label=SVC_SHORT[j.serviceType]||j.serviceType||'Job';
-      return `<div class="cal-job-pill" style="background:${color}" title="${esc(j.clientName||j.serviceType||'Job')}">${esc(label)}</div>`;
+      // Time and first name tell visits apart; the colour still shows the service
+      const who=(j.clientName||'').trim().split(/\s+/)[0];
+      const label=[fmtTime(j.scheduledTime).replace(':00',''),who].filter(Boolean).join(' ')||SVC_SHORT[j.serviceType]||j.serviceType||'Job';
+      return `<div class="cal-job-pill" style="background:${color}" title="${esc([fmtTime(j.scheduledTime),j.clientName,j.serviceType].filter(Boolean).join(' · ')||'Job')}">${esc(label)}</div>`;
     }).join('');
     const moreBadge=extra>0?`<div class="cal-more">+${extra} more</div>`:'';
     return `<div class="cal-day${!cell.inMonth?' other-month':''}${cell.iso===today2?' today':''}${cell.iso===state.calDay?' selected':''}" data-calday="${cell.iso}">
@@ -2808,7 +2813,7 @@ function renderPaySummary(monthPays,totalBilled,totalReceived,totalPlatformFees,
   const carry=contractorLedger(monthKey+'-01',monthKey+'-31').reduce((s,c)=>s+Math.max(0,c.carryOut),0);
   return `
     <div class="stat-grid">
-      <div class="stat-card"><div class="stat-label">Total Billed</div><div class="stat-value">${fmtAUD(totalBilled)}</div><div class="stat-sub">${monthPays.length} records</div></div>
+      <div class="stat-card"><div class="stat-label">Total Billed</div><div class="stat-value">${fmtAUD(totalBilled)}</div><div class="stat-sub">${monthPays.length} ${monthPays.length===1?'payment':'payments'}</div></div>
       <div class="stat-card highlight-green"><div class="stat-label">Received from Clients</div><div class="stat-value">${fmtAUD(totalReceived)}</div>${unpaidCount>0?`<div class="stat-sub" style="color:var(--danger)">${unpaidCount} unpaid</div>`:''}</div>
       <div class="stat-card highlight-amber"><div class="stat-label">Platform Fees</div><div class="stat-value">${fmtAUD(totalPlatformFees)}</div></div>
       <div class="stat-card highlight-red"><div class="stat-label">Contractor Paid Out</div><div class="stat-value">${fmtAUD(totalContractor)}</div><div class="stat-sub">paid this month${carry>0.004?` · <span style="color:var(--danger)">${fmtAUD(carry)} still to pay</span>`:''}</div></div>
