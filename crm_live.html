@@ -5718,8 +5718,9 @@ async function pagePdfBlob(pageEl){
   try {
     return await html2pdf().set({
       margin:[10,10,10,10],
-      image:{type:'jpeg',quality:0.95}, // PNG made multi-MB files
-      html2canvas:{scale:2.5,useCORS:true,logging:false,scrollX:0,scrollY:0}, // windowWidth shifted the page and cut off its left edge
+      // scale 4 = about 375 dpi on A4 (print quality, sharp when zoomed); PNG made 40+ MB files, JPEG 0.98 is ~0.7 MB
+      image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:4,useCORS:true,logging:false,scrollX:0,scrollY:0}, // windowWidth shifted the page and cut off its left edge
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
     }).from(holder.firstChild).output('blob');
   } finally { holder.remove(); }
