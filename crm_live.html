@@ -342,6 +342,15 @@ textarea.form-input{resize:vertical;min-height:72px;}
   .bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:none;border:none;color:var(--text2);font-size:10px;font-weight:500;cursor:pointer;position:relative;}
   .bottom-nav-item svg{width:22px;height:22px;}
   .bottom-nav-item.active{color:var(--primary);}
+  .bottom-nav-item{font-size:11px;}
+  /* "More" menu: Expenses, Assets, Settings */
+  .nav-more-sheet{position:absolute;right:8px;bottom:calc(100% + 8px);min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(10,37,86,.18);padding:6px;display:flex;flex-direction:column;}
+  .nav-more-sheet[hidden]{display:none;}
+  .nav-more-item{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:none;background:none;border-radius:10px;color:var(--text);font-size:15px;font-weight:500;cursor:pointer;text-align:left;}
+  .nav-more-item svg{width:20px;height:20px;color:var(--text2);}
+  .nav-more-item:hover,.nav-more-item:focus-visible{background:var(--surface2);}
+  .nav-more-item.active{color:var(--navy);font-weight:600;background:var(--primary-l);}
+  .nav-more-item.active svg{color:var(--primary);}
   .content{padding-bottom:max(80px,calc(env(safe-area-inset-bottom,0px)+72px));}
   .form-grid{grid-template-columns:minmax(0,1fr);}
   .stat-grid{grid-template-columns:repeat(2,1fr);}
@@ -784,24 +793,30 @@ select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://
   </button>
   <button class="bottom-nav-item" data-tab="calendar">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-    Cal
+    Calendar
   </button>
   <button class="bottom-nav-item" data-tab="payments">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-    Pay
+    Payments
   </button>
-  <button class="bottom-nav-item" data-tab="expenses">
+  <button class="bottom-nav-item" id="nav-more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-more-sheet">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    More
+  </button>
+  <div class="nav-more-sheet" id="nav-more-sheet" hidden>
+  <button class="nav-more-item" data-tab="expenses">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
-    Exp
+    Expenses
   </button>
-  <button class="bottom-nav-item" data-tab="assets">
+  <button class="nav-more-item" data-tab="assets">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
     Assets
   </button>
-  <button class="bottom-nav-item" data-tab="settings">
+  <button class="nav-more-item" data-tab="settings">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     Settings
   </button>
+  </div>
 </nav>
 
 <div id="modal-container"></div>
@@ -1495,6 +1510,8 @@ async function dbDel(col,id) { await state.db.collection(col).doc(id).delete(); 
 function setTab(t) {
   state.tab=t;
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));
+  document.getElementById('nav-more')?.classList.toggle('active',MORE_TABS.includes(t));
+  toggleNavMore(false);
   const titles={dashboard:'Dashboard',jobs:'Jobs',clients:'Clients',calendar:'Calendar',payments:'Payment Tracker',expenses:'Expenses',assets:'Assets',settings:'Maintenance'};
   const addLabels={dashboard:'Add Job',jobs:'Add Job',clients:'Add Client',calendar:'Add Job',payments:'Record Payment',expenses:'Add Expense',assets:'Add Asset'};
   document.getElementById('topbar-title').textContent=titles[t]||t;
@@ -1505,6 +1522,18 @@ function setTab(t) {
   render();
 }
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>setTab(el.dataset.tab)));
+// Phone bottom bar: the less-used tabs sit behind "More"
+const MORE_TABS=['expenses','assets','settings'];
+function toggleNavMore(open){
+  const btn=document.getElementById('nav-more'), sheet=document.getElementById('nav-more-sheet');
+  if(!btn||!sheet) return;
+  open=open??sheet.hidden;
+  sheet.hidden=!open; btn.setAttribute('aria-expanded',String(open));
+  if(open) sheet.querySelector('.nav-more-item')?.focus();
+}
+document.getElementById('nav-more')?.addEventListener('click',e=>{ e.stopPropagation(); toggleNavMore(); });
+document.addEventListener('click',e=>{ if(!e.target.closest('#nav-more-sheet')) toggleNavMore(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.getElementById('nav-more-sheet')?.hidden){ toggleNavMore(false); document.getElementById('nav-more').focus(); } });
 document.getElementById('add-btn').addEventListener('click',()=>{
   if(state.tab==='clients') openClientModal();
   else if(state.tab==='payments') openPaymentModal();
